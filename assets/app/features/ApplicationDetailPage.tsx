@@ -9,6 +9,7 @@ const END_OF_COLUMN = Number.MAX_SAFE_INTEGER;
 import type { Activity, ApplicationDetail, HistoryEntry, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
 import { ApplicationFollowUps } from './ApplicationFollowUps';
+import { CompensationSection } from './CompensationSection';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
 export function ApplicationDetailPage() {
@@ -267,6 +268,8 @@ export function ApplicationDetailPage() {
       </section>
 
       <ApplicationFollowUps applicationId={application.id} onChanged={() => void load()} />
+
+      <CompensationSection applicationId={application.id} onChanged={() => void load()} />
 
       <section aria-labelledby="titre-suppression" className="panel danger-zone">
         <h2 id="titre-suppression">Supprimer définitivement</h2>

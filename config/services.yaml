@@ -25,6 +25,11 @@ services:
     # Recherche : Elasticsearch en production et développement (ARCHITECTURE §16).
     App\Recruitment\Search\ApplicationSearchIndex: '@App\Recruitment\Search\ElasticsearchApplicationIndex'
 
+    # Documents : stockage privé, hors public/ (BR-43). Volume Docker en production.
+    App\Document\Service\DocumentStorage:
+        arguments:
+            $rootDir: '%kernel.project_dir%/var/storage/documents'
+
 when@test:
     services:
         # En test, l'index est remplacé par un double en mémoire : les tests ne dépendent pas d'Elasticsearch.

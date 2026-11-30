@@ -1,6 +1,6 @@
 # Roadmap
 
-Statut global : **Phase 3 livrée** (tâches, relances, entretiens, tests techniques, agenda, tableau de bord, export CSV). Phases 0, 1 et 2 terminées (limites de la phase 2 dans `README.md`). (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
+Statut global : **Phase 4 livrée** (documents, propositions salariales, export et suppression de compte, en-têtes de sécurité, audit d'accessibilité automatisé, sauvegarde et restauration vérifiées). Déploiement HTTPS réel à faire. Phases 0 à 3 terminées (limites dans `README.md`). (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
 
 Source : CLAUDE.md, section « Roadmap ». Les ajustements proposés sont signalés et listés dans `PHASE0_REVIEW.md`.
 

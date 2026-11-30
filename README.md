@@ -4,7 +4,7 @@ Application personnelle, auto-hébergeable, en français : suivi des candidature
 
 Architecture : **monolithe** Symfony + React dans un seul dépôt. Symfony sert la page de l'interface (React compilé par Vite) et l'API JSON, sur la même origine. Voir `docs/ARCHITECTURE.md`.
 
-Statut : **phase 3 (tâches, relances, entretiens, agenda, tableau de bord, export CSV)** livrée. Phase 2 livrée en grande partie. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
+Statut : **phase 4 (documents, propositions salariales, export et suppression de compte, sécurité, sauvegarde)** livrée, déploiement réel restant à faire. Procédures d'exploitation dans `docs/OPERATIONS.md`. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
 
 ## Prérequis
 
@@ -62,6 +62,15 @@ php -S 127.0.0.1:8000 -t public
 
 Puis ouvrez http://127.0.0.1:8000. Le serveur de développement Vite (`npm run dev`) n'est pas utilisé pour l'instant : l'interface est servie par Symfony, comme en production.
 
+## Sauvegarde et restauration
+
+```bash
+scripts/backup.sh backups                                   # dump PostgreSQL + archive des documents
+scripts/restore.sh backups/<dossier> postulo_restore_check  # restauration dans une base nommée
+```
+
+Détails, vérifications et déploiement HTTPS : `docs/OPERATIONS.md`.
+
 ## Commandes métier
 
 ```bash
@@ -99,6 +108,14 @@ La CI (`.github/workflows/ci.yml`) exécute ces vérifications sur chaque push e
 - Limitation des tentatives : 5 échecs par identifiant et par réseau sur 15 minutes, puis réponse `429`.
 - Pas d'inscription publique : les comptes sont créés par la commande ci-dessus.
 - Les messages d'erreur de connexion sont génériques.
+
+## Limites de la phase 4
+
+- Le déploiement HTTPS (Caddy) est configuré mais n'a pas encore été exécuté sur un serveur réel.
+- Export de compte : JSON uniquement ; les fichiers des documents se téléchargent un par un (pas encore d'archive complète).
+- Pas de 2FA (YAGNI en MVP) ; la politique CSP autorise les styles en ligne (nécessaires à dnd-kit).
+- Conformité RGPD : pas de certification revendiquée. Les fonctions d'export et de suppression sont en place.
+- Téléversement : l'interface envoie directement le fichier à l'API (pas de retour de progression).
 
 ## Limites de la phase 3
 

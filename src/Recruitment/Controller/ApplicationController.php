@@ -61,6 +61,8 @@ final class ApplicationController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly ApiInput $input,
         private readonly TaskRepository $tasks,
+        private readonly \App\Document\Repository\DocumentRepository $documents,
+        private readonly \App\Document\Service\DocumentStorage $documentStorage,
     ) {
     }
 
@@ -266,8 +268,13 @@ final class ApplicationController extends AbstractController
         ));
 
         $stage = $application->getStage();
+        // Fichiers des documents rattachés : supprimés après la base (BR-49).
+        $paths = array_map(static fn ($d) => $d->getStoragePath(), $this->documents->findForApplication($application));
         $this->entityManager->remove($application);
         $this->entityManager->flush();
+        foreach ($paths as $path) {
+            $this->documentStorage->delete($path);
+        }
         $this->renumber($this->applications->findBoardColumn($stage));
         $this->indexer->remove($application);
 

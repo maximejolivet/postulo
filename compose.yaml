@@ -32,6 +32,10 @@ services:
       DEFAULT_URI: http://localhost:8000
     ports:
       - "127.0.0.1:8000:80"
+    volumes:
+      # Documents privés et sessions : persistants entre les reconstructions d'image.
+      - documents_data:/app/var/storage
+      - sessions_data:/app/var/sessions
     command: ["sh", "-c", "php bin/console doctrine:migrations:migrate --no-interaction && exec frankenphp run --config /etc/frankenphp/Caddyfile"]
 
   search:
@@ -60,3 +64,5 @@ services:
 volumes:
   database_data:
   search_data:
+  documents_data:
+  sessions_data:

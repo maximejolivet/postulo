@@ -36,7 +36,7 @@ export function DashboardPage({ displayName }: { displayName: string }) {
             <Kpi label="Taux d’entretien" value={formatRate(data.sent.interviewRate)} note={`${data.sent.withInterview} candidature(s) avec entretien sur ${data.sent.count}`} />
             <Kpi label="Entretiens à venir" value={String(data.upcomingInterviews)} note="Planifiés, à partir de maintenant" />
             <Kpi label="Relances dues" value={String(data.followUps.due)} note={`dont ${data.followUps.overdue} en retard`} />
-            <Kpi label="Propositions" value="—" note="Disponible avec la rémunération (phase 4)" />
+            <Kpi label="Propositions en cours" value={String(data.proposals?.live ?? 0)} note="Reçues, en négociation ou acceptées" />
           </div>
         </>
       )}

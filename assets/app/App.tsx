@@ -5,6 +5,8 @@ import { Layout } from './components/Layout';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
 import { AgendaPage } from './features/AgendaPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
+import { DocumentsPage } from './features/DocumentsPage';
+import { SettingsPage } from './features/SettingsPage';
 import { TasksPage } from './features/TasksPage';
 import { CompaniesPage, ContactsPage, OffersPage } from './features/resources';
 import { DashboardPage } from './pages/DashboardPage';
@@ -57,6 +59,8 @@ export function App() {
         <Route path="/offres" element={<OffersPage />} />
         <Route path="/taches" element={<TasksPage />} />
         <Route path="/agenda" element={<AgendaPage />} />
+        <Route path="/documents" element={<DocumentsPage />} />
+        <Route path="/parametres" element={<SettingsPage onAccountDeleted={handleLogout} />} />
       </Route>
       <Route path="/connexion" element={<Navigate to="/" replace />} />
     </Routes>

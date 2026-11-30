@@ -8,6 +8,8 @@ const NAV = [
   { to: '/offres', label: 'Offres', end: false },
   { to: '/taches', label: 'Tâches', end: false },
   { to: '/agenda', label: 'Agenda', end: false },
+  { to: '/documents', label: 'Documents', end: false },
+  { to: '/parametres', label: 'Paramètres', end: false },
 ] as const;
 
 interface LayoutProps {

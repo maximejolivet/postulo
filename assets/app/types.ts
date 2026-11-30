@@ -185,5 +185,5 @@ export interface Dashboard {
   };
   upcomingInterviews: number;
   followUps: { due: number; overdue: number };
-  proposals: null;
+  proposals: { live: number } | null;
 }

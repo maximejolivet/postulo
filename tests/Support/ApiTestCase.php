@@ -23,7 +23,7 @@ abstract class ApiTestCase extends WebTestCase
 
     /** @var array<string, string> email => mot de passe, pour reconnexion */
     private array $passwords = [];
-    private string $csrfToken = '';
+    protected string $csrfToken = '';
 
     protected function setUp(): void
     {
@@ -33,6 +33,9 @@ abstract class ApiTestCase extends WebTestCase
         $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         DatabaseReset::reset(static::$kernel, $this->entityManager);
         static::getContainer()->get('cache.app')->clear();
+        // Fichiers de documents laissés par les tests précédents : répertoire de test uniquement.
+        $documents = static::getContainer()->getParameter('kernel.project_dir').'/var/storage/documents';
+        (new \Symfony\Component\Filesystem\Filesystem())->remove($documents);
     }
 
     protected function tearDown(): void
@@ -125,5 +128,28 @@ abstract class ApiTestCase extends WebTestCase
         }
 
         return $this->api('POST', '/api/applications', $body)['data'];
+    }
+
+    /**
+     * Téléversement multipart avec jeton CSRF.
+     * @param array<string, string> $fields
+     * @return array{status: int, data: mixed}
+     */
+    protected function upload(string $uri, array $fields, \Symfony\Component\HttpFoundation\File\UploadedFile $file): array
+    {
+        $this->client->request('POST', $uri, $fields, ['file' => $file], ['HTTP_X_CSRF_TOKEN' => $this->csrfToken]);
+        $response = $this->client->getResponse();
+        $content = (string) $response->getContent();
+
+        return ['status' => $response->getStatusCode(), 'data' => '' === $content || !str_starts_with($content, '{') && !str_starts_with($content, '[') ? null : json_decode($content, true, 512, \JSON_THROW_ON_ERROR)];
+    }
+
+    /** Fichier temporaire de contenu donné, nommé comme sur le poste de l'utilisateur. */
+    protected function tempFile(string $content, string $name, string $mime): \Symfony\Component\HttpFoundation\File\UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'pstl');
+        file_put_contents($path, $content);
+
+        return new \Symfony\Component\HttpFoundation\File\UploadedFile($path, $name, $mime, null, true);
     }
 }

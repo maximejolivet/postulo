@@ -94,8 +94,8 @@ class JobOffer
         $this->description = $this->nullIfBlank($description);
         $this->location = $this->nullIfBlank($location);
         $this->contractType = $this->nullIfBlank($contractType);
-        $this->announcedSalaryMin = $salaryMin;
-        $this->announcedSalaryMax = $salaryMax;
+        $this->announcedSalaryMin = \App\Shared\Api\Money::normalize($salaryMin);
+        $this->announcedSalaryMax = \App\Shared\Api\Money::normalize($salaryMax);
         $this->publishedOn = $publishedOn;
         $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }

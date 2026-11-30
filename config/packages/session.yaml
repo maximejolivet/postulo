@@ -1,5 +1,7 @@
 framework:
     session:
+        # Sessions dans var/ : elles survivent à une reconstruction de l'image (avec le volume Docker).
+        save_path: '%kernel.project_dir%/var/sessions'
         cookie_httponly: true
         cookie_samesite: lax
         cookie_secure: auto

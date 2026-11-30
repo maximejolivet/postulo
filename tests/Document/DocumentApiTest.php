@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Document;
+
+use App\Document\Service\DocumentStorage;
+use App\Tests\Support\ApiTestCase;
+
+/** Documents : type réel, taille, stockage privé, téléchargement réservé au propriétaire (UC-16, BR-43 à BR-46). */
+final class DocumentApiTest extends ApiTestCase
+{
+    private const PDF = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n";
+
+    public function testUploadStoresPrivatelyWithGeneratedNameAndCleanLabel(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $app = $this->createApplication('Dev');
+
+        $file = $this->tempFile(self::PDF, '../../mon CV.pdf', 'application/pdf');
+        $response = $this->upload('/api/documents', ['type' => 'CV', 'applicationId' => (string) $app['id']], $file);
+
+        self::assertSame(201, $response['status']);
+        self::assertSame('mon CV.pdf', $response['data']['originalName'], 'nom affiché nettoyé, sans chemin (BR-44)');
+        self::assertSame('application/pdf', $response['data']['mimeType']);
+
+        $stored = $this->entityManager->getRepository(\App\Document\Entity\Document::class)->find($response['data']['id']);
+        self::assertNotNull($stored);
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}\.pdf$/', $stored->getStoragePath(), 'nom physique généré');
+        self::assertStringNotContainsString('public', (string) static::getContainer()->getParameter('kernel.project_dir').'/'.$stored->getStoragePath(), 'hors public/ (BR-43)');
+    }
+
+    public function testRejectsDisallowedTypeAndOversizeFile(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+
+        $script = $this->upload('/api/documents', ['type' => 'autre'], $this->tempFile("#!/bin/sh\necho ok\n", 'run.sh', 'application/x-sh'));
+        self::assertSame(422, $script['status'], 'type réel non autorisé (BR-45)');
+
+        $huge = $this->upload('/api/documents', ['type' => 'autre'], $this->tempFile(self::PDF.str_repeat('a', DocumentStorage::MAX_BYTES), 'gros.pdf', 'application/pdf'));
+        self::assertSame(422, $huge['status'], 'taille maximale 10 Mo (BR-45)');
+    }
+
+    public function testOnlyOwnerCanDownloadWithSafeHeaders(): void
+    {
+        $this->loginAs($this->createUser('owner@example.test'));
+        $doc = $this->upload('/api/documents', ['type' => 'CV'], $this->tempFile(self::PDF, 'cv.pdf', 'application/pdf'))['data'];
+
+        $this->client->request('GET', '/api/documents/'.$doc['id'].'/download');
+        $response = $this->client->getResponse();
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        self::assertStringStartsWith('attachment', (string) $response->headers->get('Content-Disposition'));
+        self::assertSame(self::PDF, file_get_contents($response->getFile()->getPathname()));
+
+        $this->loginAs($this->createUser('intrus@example.test'));
+        $this->client->request('GET', '/api/documents/'.$doc['id'].'/download');
+        self::assertSame(404, $this->client->getResponse()->getStatusCode(), 'téléchargement non autorisé refusé (BR-46)');
+    }
+
+    public function testDeletingApplicationRemovesItsFiles(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $app = $this->createApplication('Dev');
+        $doc = $this->upload('/api/documents', ['type' => 'offre', 'applicationId' => (string) $app['id']], $this->tempFile(self::PDF, 'offre.pdf', 'application/pdf'))['data'];
+        $stored = $this->entityManager->getRepository(\App\Document\Entity\Document::class)->find($doc['id']);
+        $storage = static::getContainer()->get(DocumentStorage::class);
+        self::assertTrue($storage->exists($stored->getStoragePath()));
+
+        $this->api('DELETE', '/api/applications/'.$app['id'], ['confirm' => true]);
+
+        self::assertFalse($storage->exists($stored->getStoragePath()), 'fichier supprimé avec la candidature (BR-49)');
+    }
+}

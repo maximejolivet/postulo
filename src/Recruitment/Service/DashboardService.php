@@ -8,6 +8,7 @@ use App\Identity\Entity\User;
 use App\Interview\Repository\InterviewRepository;
 use App\Recruitment\Entity\Application;
 use App\Recruitment\Repository\ApplicationRepository;
+use App\Recruitment\Repository\CompensationOfferRepository;
 use App\Recruitment\Repository\StageHistoryRepository;
 use App\Task\Repository\TaskRepository;
 
@@ -25,6 +26,7 @@ final class DashboardService
         private readonly StageHistoryRepository $histories,
         private readonly InterviewRepository $interviews,
         private readonly TaskRepository $tasks,
+        private readonly CompensationOfferRepository $offers,
     ) {
     }
 
@@ -50,8 +52,8 @@ final class DashboardService
             ],
             'upcomingInterviews' => $this->interviews->countUpcomingPlanned($user, $now),
             'followUps' => ['due' => $followUps['due'], 'overdue' => $followUps['overdue']],
-            // Propositions salariales (BR-59) : disponibles avec la rémunération, phase 4.
-            'proposals' => null,
+            // Propositions en cours ou retenues (BR-59).
+            'proposals' => ['live' => $this->offers->countLive($user)],
         ];
     }
 

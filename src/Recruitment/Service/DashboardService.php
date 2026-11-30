@@ -83,4 +83,27 @@ final class DashboardService
     {
         return 0 === $denominator ? null : round($numerator / $denominator, 4) + 0.0;
     }
+
+    /**
+     * Envois par jour sur la période, jours sans envoi compris (courbe du tableau de bord).
+     * @return list<array{date: string, sent: int}>
+     */
+    public function sentSeries(User $user, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        $counts = [];
+        foreach ($this->applications->findSentBetween($user, $from, $to) as $application) {
+            $key = $application->getSentOn()?->format('Y-m-d');
+            if (null !== $key) {
+                $counts[$key] = ($counts[$key] ?? 0) + 1;
+            }
+        }
+
+        $series = [];
+        for ($day = $from; $day <= $to; $day = $day->modify('+1 day')) {
+            $key = $day->format('Y-m-d');
+            $series[] = ['date' => $key, 'sent' => $counts[$key] ?? 0];
+        }
+
+        return $series;
+    }
 }

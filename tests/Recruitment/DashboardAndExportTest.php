@@ -55,4 +55,18 @@ final class DashboardAndExportTest extends ApiTestCase
         $this->client->request('GET', '/api/applications/export.csv');
         self::assertStringNotContainsString('HYPERLINK', (string) $this->client->getResponse()->getContent(), 'export limité à l’utilisateur (BR-01)');
     }
+
+    public function testSeriesCountsSentDaysAndKeepsEmptyDays(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $this->createApplication('Une', 'Candidature envoyée', $this->day(-2));
+        $this->createApplication('Deux', 'Candidature envoyée', $this->day(-2));
+
+        $items = $this->api('GET', '/api/dashboard/series?from='.$this->day(-3).'&to='.$this->day(0))['data']['items'];
+
+        self::assertCount(4, $items, 'un point par jour, jours vides compris');
+        self::assertSame($this->day(-2), $items[1]['date']);
+        self::assertSame(2, $items[1]['sent']);
+        self::assertSame(0, $items[0]['sent']);
+    }
 }

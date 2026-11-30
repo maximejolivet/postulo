@@ -35,6 +35,21 @@ final class DashboardController extends AbstractController
         return $this->json($this->dashboard->metrics($user, $from, $to, $today, Clock::nowUtc()));
     }
 
+    #[Route('/api/dashboard/series', name: 'api_dashboard_series', methods: ['GET'])]
+    public function series(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $today = Clock::today($user);
+        $to = $this->date($request->query->getString('to'), $today);
+        $from = $this->date($request->query->getString('from'), $today->modify('-89 days'));
+        if ($to < $from || $from->diff($to)->days > 366) {
+            throw new DomainRuleViolation('Période invalide (1 an maximum).');
+        }
+
+        return $this->json(['items' => $this->dashboard->sentSeries($user, $from, $to)]);
+    }
+
     private function date(string $value, \DateTimeImmutable $default): \DateTimeImmutable
     {
         if ('' === $value) {

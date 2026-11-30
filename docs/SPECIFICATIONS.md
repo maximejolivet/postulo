@@ -146,7 +146,8 @@ Critères :
 ### UC-13 Recherche, filtres et tris (P0, Phase 2 pour les candidatures ; Phase 3 pour le reste)
 
 Critères :
-- Recherche textuelle sur intitulé, entreprise, notes.
+- Recherche textuelle sur intitulé, entreprise, contacts et notes, via Elasticsearch avec analyseur français : accents, pluriels et élisions sont gérés (BR-67).
+- Si Elasticsearch est indisponible, la recherche affiche un message d'erreur explicite ; les listes, filtres et le Kanban restent utilisables (BR-66).
 - Filtres : étape, priorité, origine, canal, mode de recrutement, archivées, « À relancer ».
 - Tris : date d'envoi, date de création, priorité, dernière activité, entreprise.
 - Les filtres sont visibles et réinitialisables ; leur état est dans l'URL pour être partageable entre onglets.
@@ -236,7 +237,7 @@ Chaque écran de liste ou de données prévoit :
 - Un seul utilisateur par instance dans l'usage prévu, mais le modèle reste multi-comptes (`[À VALIDER]` D-01).
 - Un usage personnel : pas de charge importante (quelques milliers de lignes par utilisateur au maximum).
 - L'utilisateur saisit lui-même ses données ; aucune donnée n'est importée automatiquement au MVP.
-- Le français est la seule langue d'interface (D-13).
+- Le français est la seule langue : interface, messages d'erreur, et analyseurs de recherche (D-13).
 
 ## 9. Hors périmètre de cette phase
 

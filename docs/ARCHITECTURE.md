@@ -44,6 +44,7 @@ Frontend : application React (TypeScript, Vite) compilée en fichiers statiques,
 | Frontend | React, TypeScript (mode strict), Vite | Demandé par CLAUDE.md | **à figer en Phase 1** |
 | UI | Tailwind CSS, shadcn/ui | Demandé ; composants accessibles de base | **à figer en Phase 1** |
 | Glisser-déposer | dnd-kit | Demandé ; support clavier natif | **à figer en Phase 1** |
+| Recherche plein texte | Elasticsearch (index dérivé de PostgreSQL, analyseur français) | Demandé ; ADR-010 | **à figer en Phase 1** |
 | Graphiques | Recharts | Uniquement si le tableau de bord en a besoin (YAGNI) | Phase 3 |
 | Tests backend | PHPUnit | Demandé | **à figer en Phase 1** |
 | Tests frontend | Vitest (+ Testing Library) | Demandé | **à figer en Phase 1** |
@@ -159,6 +160,7 @@ Les fixtures sont **exclusivement fictives** (CLAUDE.md, « Sécurité »).
 Services prévus (Phase 1) :
 - `app` : PHP + serveur web (option A : FrankenPHP/Caddy dans un seul conteneur ; option B : php-fpm + nginx). `[À VALIDER]` D-14 — recommandation : option A pour limiter le nombre de services (KISS).
 - `db` : PostgreSQL, volume nommé.
+- `search` : Elasticsearch, single-node, volume nommé, mémoire JVM limitée, contrôle de santé, port non publié (réseau Docker interne uniquement).
 - Pas de service d'envoi d'email, de cache ou de file (non requis par le périmètre MVP).
 
 Les commandes réelles seront documentées dans `README.md` au fur et à mesure (CLAUDE.md : ne pas supposer qu'un script existe).
@@ -193,8 +195,9 @@ Les commandes réelles seront documentées dans `README.md` au fur et à mesure 
 | ADR-005 | Instants UTC, dates sans heure distinctes | Proposé |
 | ADR-006 | Pas de relation polymorphe ; FK nullables et `CHECK` | Proposé |
 | ADR-007 | Documents hors `public/`, accès contrôlé | Proposé |
-| ADR-008 | Pas de SSR, pas de 2FA, pas de recherche dédiée en MVP | Proposé |
+| ADR-008 | Pas de SSR, pas de 2FA en MVP | Proposé |
 | ADR-009 | Versions de la stack figées en Phase 1 après vérification | Proposé |
+| ADR-010 | Elasticsearch pour la recherche plein texte, index dérivé de PostgreSQL, analyseur français (remplace D-12 initial) | Validé sur demande utilisateur, 2026-11-30 |
 
 Chaque ADR validé sera détaillé dans `docs/adr/` si nécessaire (non créé en phase 0 pour éviter la sur-documentation).
 
@@ -207,3 +210,70 @@ Chaque ADR validé sera détaillé dans `docs/adr/` si nécessaire (non créé e
 | Perte de documents ou de base | Élevé | Sauvegardes testées (section 12) |
 | Accessibilité du Kanban au clavier | Moyen | Alternative clavier et vue tableau dès la Phase 2 (BACKLOG) |
 | Complexité prématurée (SSR, files, microservices) | Moyen | Refus explicite dans ADR-008 |
+| Elasticsearch : consommation mémoire et désynchronisation avec PostgreSQL | Moyen | Index dérivé, réindexation par commande, dégradation gracieuse (section 16) |
+
+## 16. Recherche plein texte (Elasticsearch)
+
+### 16.1 Rôle
+
+- Elasticsearch ne sert **qu'à la recherche textuelle**. Les listes, filtres, tris, Kanban et tableau de bord restent calculés par PostgreSQL.
+- Une recherche textuelle renvoie des identifiants classés et des extraits surlignés ; l'application recharge ensuite les données depuis PostgreSQL et applique les filtres SQL combinés (BR-63).
+
+### 16.2 Index `applications` (MVP)
+
+| Champ | Type | Remarque |
+|---|---|---|
+| `id` | long | identifiant PostgreSQL |
+| `owner_id` | long | filtre obligatoire (BR-64) |
+| `title` | text, analyseur `francais_recherche` | intitulé |
+| `company_name` | text, analyseur français | entreprise recruteuse |
+| `end_client_company_name` | text, analyseur français | client final (ESN) |
+| `offer_title` | text, analyseur français | intitulé de l'offre liée |
+| `contact_names` | text, analyseur français | noms des contacts participants |
+| `notes` | text, analyseur français | notes de la candidature et activités texte |
+| `updated_at` | date | pour la réindexation incrémentale |
+
+Index à étendre en Phase 2 aux entreprises et contacts (recherche globale, P1), selon le même modèle.
+
+### 16.3 Analyseur français
+
+Chaîne d'analyse `francais_recherche` :
+1. tokenizer standard ;
+2. minuscules ;
+3. élisions françaises (`l'`, `d'`, `qu'`) ;
+4. mots vides français (`_french_`) ;
+5. racinisation française (filtre `french_stemmer` ou `light_french`, à choisir et tester en Phase 2) ;
+6. repli des accents (`asciifolding`).
+
+Le même analyseur s'applique à l'indexation et à la requête. Les tests de mapping couvrent : accents (« école » / « ecole »), pluriels (« développeurs » / « développeur »), élisions (« l'entreprise »), mots vides (« le », « de »).
+
+### 16.4 Requête
+
+- `bool` : `filter` sur `owner_id` (obligatoire, injecté côté serveur) ; `must` en `multi_match` sur les champs texte, `operator: and`, `fuzziness` limité (BR-67 et tests de bruit).
+- `highlight` sur les champs affichés.
+- Pagination `from`/`size` avec un plafond identique à l'API (100 par page).
+- Les filtres SQL (étape, priorité, archivage, « À relancer ») sont appliqués par PostgreSQL sur les identifiants renvoyés.
+
+### 16.5 Synchronisation
+
+- Écriture : après commit PostgreSQL, indexation synchrone du document (pas de file de messages, conforme à CLAUDE.md). Un échec est journalisé et n'annule pas l'écriture (BR-65).
+- Suppression : suppression du document après commit, en même temps que la suppression définitive (BR-49).
+- Réindexation complète : commande dédiée prévue en Phase 2 (nom à fixer lors de l'implémentation), qui reconstruit l'index à partir de PostgreSQL. Elle est lancée manuellement ; aucune réindexation automatique n'est planifiée au MVP.
+
+### 16.6 Exploitation et sécurité
+
+- Réseau Docker interne, port non publié sur l'hôte.
+- Authentification activée sur Elasticsearch ; identifiants uniquement via variables d'environnement (CLAUDE.md, « Sécurité »).
+- Données personnelles (notes, noms de contacts) : aucune copie chez un service externe ; index sur la machine d'hébergement uniquement. Journaux sans contenu indexé (BR-62).
+- Sauvegarde : l'index n'est pas sauvegardé comme source. La restauration reconstruit l'index depuis PostgreSQL (section 12).
+- Ressources : single-node, mémoire JVM limitée à une valeur à mesurer en Phase 1.
+
+### 16.7 Licence et version
+
+- La version et la licence d'Elasticsearch sont à vérifier en Phase 1, avant installation (ADR-009). La licence applicable pour un usage auto-hébergé doit être confirmée ; OpenSearch (licence Apache 2.0) est l'alternative de repli (D-21).
+
+### 16.8 Tests
+
+- PHPUnit contre un Elasticsearch de test lancé par Docker Compose : mapping, analyseur, requêtes, isolation entre utilisateurs (BR-64).
+- Test de dégradation : Elasticsearch arrêté → `503` Problem Details, écritures PostgreSQL toujours réussies (BR-65, BR-66).
+- Test de réindexation : index supprimé puis reconstruit, résultats identiques.

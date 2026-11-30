@@ -305,6 +305,7 @@ Index : `(owner_id, application_id)`.
 | Relances dues | tâches `relance` à faire avec `due_on` ≤ aujourd'hui | `task(owner_id, status, due_on)` |
 | Agenda | entretiens à venir | `interview(owner_id, starts_at)` |
 | Historique | transitions d'une candidature | `stage_history(application_id, changed_at)` |
+| Recherche textuelle | index Elasticsearch `applications`, dérivé de PostgreSQL (ARCHITECTURE §16) | — (hors PostgreSQL) |
 | Tableau de bord | envoyées sur période, avec réponses et entretiens | `application(owner_id, sent_on)` (à ajouter si nécessaire) |
 
 Règle N+1 (CLAUDE.md) : le Kanban et les listes chargent leurs relations (entreprise, étape, indicateurs) en requêtes groupées, jamais dans une boucle. Vérification en PHPUnit par comptage de requêtes.
@@ -319,4 +320,4 @@ Règle N+1 (CLAUDE.md) : le Kanban et les listes chargent leurs relations (entre
 
 - Mode multi-utilisateur (D-01) : la table `user` et `owner_id` sont prévus dans les deux cas, ce qui limite le coût de la décision.
 - Table `user_preference` séparée : non retenue (YAGNI), les préférences sont dans `user`.
-- Recherche plein texte : index GIN à ajouter en Phase 3 si la recherche `ILIKE` est trop lente (D-12).
+- Recherche plein texte : assurée par Elasticsearch (BR-63 à BR-67, ARCHITECTURE §16). PostgreSQL ne porte aucun index plein texte.

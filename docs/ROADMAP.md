@@ -41,7 +41,7 @@ Sortie : validation écrite de l'utilisateur sur les décisions D-xx et sur l'or
 
 Contenu :
 - Dépôt structuré (`src/`, `assets/`, `migrations/`, `tests/`, `docs/`, `public/`).
-- Docker Compose : application et PostgreSQL. Commandes documentées dans `README.md`.
+- Docker Compose : application, PostgreSQL et Elasticsearch (single-node, port non publié). Commandes documentées dans `README.md`.
 - Symfony, Doctrine, migrations versionnées. React, TypeScript strict, Vite, Tailwind, shadcn/ui.
 - Authentification : formulaire, session sécurisée, CSRF, limitation des tentatives. Commande de création de compte (D-01).
 - Données initiales du pipeline (migration de données fictives ou seed sans donnée personnelle).
@@ -64,7 +64,7 @@ Contenu :
 - Kanban avec glisser-déposer, alternative clavier et vue tableau (UC-06).
 - Historique des étapes, activités et notes (UC-07).
 - Archivage, suppression confirmée (UC-11).
-- Recherche et filtres sur les candidatures (UC-13, partie candidatures).
+- Recherche plein texte Elasticsearch avec analyseur français, commande de réindexation, et filtres sur les candidatures (UC-13, partie candidatures).
 - Paramètres : étapes configurables, fuseau, thème (UC-18).
 
 Critères de sortie :

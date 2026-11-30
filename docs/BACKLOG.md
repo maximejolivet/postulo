@@ -18,6 +18,7 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-006 | P0 | En tant que développeur, j'applique les migrations versionnées sur une base vide. | DATABASE §1 |
 | US-007 | P0 | En tant que développeur, la CI exécute lint, types, tests et build. | Tests §11 |
 | US-008 | P1 | En tant qu'utilisateur, je choisis un thème clair, sombre ou système. | BR-03, DESIGN_SYSTEM §3 |
+| US-009 | P0 | En tant qu'exploitant, Elasticsearch démarre avec Docker Compose et répond à un contrôle de santé. | ARCHITECTURE §16 |
 
 ## Phase 2 : entreprises, contacts, offres, candidatures, pipeline
 
@@ -47,6 +48,9 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-122 | P0 | En tant qu'utilisateur, j'archive une candidature et je la restaure. | BR-48, UC-11 |
 | US-123 | P0 | En tant qu'utilisateur, je supprime définitivement une candidature après une confirmation qui décrit son impact. | BR-49, UC-11 |
 | US-124 | P0 | En tant qu'utilisateur, je filtre et trie les candidatures, et l'état des filtres est dans l'URL. | UC-13 |
+| US-127 | P0 | En tant qu'utilisateur, je recherche une candidature par mots-clés (accents, pluriels et élisions gérés). | BR-67, UC-13, ARCHITECTURE §16 |
+| US-128 | P0 | En tant qu'utilisateur, je vois un message clair si la recherche est indisponible, le reste de l'application restant utilisable. | BR-66, UC-13 |
+| US-129 | P0 | En tant qu'exploitant, je reconstruis l'index de recherche à partir de la base par une commande. | BR-63, BR-65, ARCHITECTURE §16.5 |
 | US-125 | P1 | En tant qu'utilisateur, je modifie mes étapes (renommer, réordonner, ajouter, désactiver). | BR-20, UC-18 |
 | US-126 | P1 | En tant qu'utilisateur, je modifie mon fuseau horaire. | BR-03, BR-41, UC-18 |
 
@@ -103,7 +107,7 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 |---|---|---|
 | TECH-01 | Tests d'accès inter-utilisateurs sur chaque endpoint (scénario de non-régression) | 2 (continu) |
 | TECH-02 | Vérification automatique des contraintes N+1 sur le Kanban et les listes | 2 |
-| TECH-03 | Index de recherche plein texte si `ILIKE` devient lent (D-12) | 3 |
+| TECH-03 | Mise en place de l'index Elasticsearch `applications` : mapping, analyseur français, tests d'isolation (D-12, ARCHITECTURE §16) | 2 |
 | TECH-04 | Revue de dépendances et audit de sécurité | 4 |
 | TECH-05 | Audit d'accessibilité avec outil automatisé et revue manuelle | 4 |
 | TECH-06 | Données de démonstration fictives pour le portfolio | 4 |

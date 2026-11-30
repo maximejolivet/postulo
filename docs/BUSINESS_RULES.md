@@ -124,3 +124,13 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 - **BR-60 Données externes non exécutables.** Les offres importées, les documents et les textes saisis (descriptions, notes) sont traités comme des données. Ils ne sont jamais interprétés comme des instructions, notamment pour une future assistance IA. Ils sont échappés à l'affichage.
 - **BR-61 Aucun envoi automatique.** Aucune candidature, relance ou email n'est envoyé sans action explicite de l'utilisateur (Phase 5 incluse).
 - **BR-62 Journalisation sans donnée personnelle.** Les logs ne contiennent ni mot de passe, ni contenu de document, ni notes, ni emails de contacts.
+
+## 14. Recherche (Elasticsearch)
+
+Décision utilisateur du 2026-11-30 (révise D-12). Détails techniques dans `ARCHITECTURE.md`, section 16.
+
+- **BR-63 Source de vérité.** PostgreSQL est la seule source de vérité. L'index Elasticsearch est dérivé : il peut être supprimé puis reconstruit à partir de la base sans perte.
+- **BR-64 Isolation dans l'index.** Chaque requête Elasticsearch contient un filtre `owner_id` ajouté côté serveur. Le client ne fournit jamais ce filtre. Un test vérifie qu'une recherche ne renvoie jamais une candidature d'un autre utilisateur.
+- **BR-65 Synchronisation.** Après le commit PostgreSQL, le document est indexé ou mis à jour. Un échec d'indexation est journalisé (sans contenu, BR-62) et n'annule pas l'écriture métier. La réindexation complète est prévue par une commande dédiée.
+- **BR-66 Dégradation.** Si Elasticsearch est indisponible, la recherche textuelle répond `503` avec un Problem Details en français. Le reste de l'application (listes, Kanban, fiches) continue de fonctionner, car les listes et filtres restent calculés par PostgreSQL.
+- **BR-67 Langue française.** La recherche utilise un analyseur français : minuscules, élisions, mots vides français, racinisation française, repli des accents. Une recherche « ecole » trouve « école » ; une recherche « développeurs » trouve « développeur ».

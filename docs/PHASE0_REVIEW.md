@@ -42,7 +42,7 @@ Ce document accompagne la phase 0. Il liste ce qui doit être **validé par l'ut
 - **Intégrité** : contraintes `CHECK` en base (dates, montants, motifs de clôture, rattachements) en plus des validations applicatives.
 - **Historique** : `stage_history` est append-only et conservé à l'archivage ; seule la suppression définitive l'efface, après confirmation.
 - **Accessibilité** : un modèle de glisser-déposer clavier précis (DESIGN_SYSTEM §2.1) et une vue tableau livrée avant le Kanban complet, comme repli.
-- **Simplicité** : pas de SSR, pas de file de messages, pas de moteur de recherche dédié, pas de 2FA ni d'i18n en MVP (ADR-008, D-12, D-13).
+- **Simplicité** : pas de SSR, pas de file de messages, pas de 2FA ni d'i18n en MVP (ADR-008, D-13). Elasticsearch est accepté par décision utilisateur, avec un index dérivé et reconstructible (ADR-010).
 - **Qualité** : tests de comptage de requêtes pour prévenir les N+1 ; tests d'accès inter-utilisateurs dès la phase 2.
 - **Exploitation** : sauvegardes testées par restauration, pas seulement planifiées.
 
@@ -67,6 +67,7 @@ Ce document accompagne la phase 0. Il liste ce qui doit être **validé par l'ut
 Chaque décision indique la **recommandation par défaut**. Une réponse « OK » valide la recommandation.
 
 **Statut : D-01 à D-20 validés selon les recommandations par défaut, le 2026-11-30.**
+**Modifications du 2026-11-30 sur demande utilisateur :** D-12 révisé (Elasticsearch au lieu de PostgreSQL seul), D-13 précisé (français seul, y compris analyseurs), D-21 ajouté (licence, à confirmer).
 
 | ID | Décision | Recommandation | Alternative |
 |---|---|---|---|
@@ -81,8 +82,8 @@ Chaque décision indique la **recommandation par défaut**. Une réponse « OK �
 | D-09 | Fichiers | Hors `public/`, PDF/DOCX/PNG/JPEG, 10 Mo max, MIME vérifié par contenu | Liste plus large (images, ODT) ; taille différente |
 | D-10 | Export CSV | UTF-8 avec BOM, séparateur `;`, en-têtes français | Séparateur `,` (standard, moins adapté à Excel en français) |
 | D-11 | Suppression entreprise ou contact | Entreprise refusée si liée à une candidature ; contact supprimé et détaché | Suppression en cascade avec confirmation renforcée |
-| D-12 | Recherche | PostgreSQL (`ILIKE`, puis index trigram ou GIN si besoin) | Moteur de recherche dédié (non justifié, YAGNI) |
-| D-13 | Internationalisation | Interface en français directement dans le code, sans framework i18n | Framework i18n dès le MVP |
+| D-12 | Recherche (révisé) | **Elasticsearch** : index dérivé de PostgreSQL, PostgreSQL reste la source de vérité, analyseur français (ARCHITECTURE §16, ADR-010) | PostgreSQL seul (`ILIKE`, GIN) |
+| D-13 | Langue (précisé) | **Français seul** : interface, messages d'erreur et analyseurs de recherche ; aucun framework i18n | Framework i18n dès le MVP |
 | D-14 | Déploiement | Docker Compose, reverse proxy HTTPS (Caddy proposé), auto-hébergement | Autre reverse proxy, hébergement distant |
 | D-15 | Nom du projet | Nom de travail « postulo » (nom du dossier), nom commercial à définir | Choisir le nom commercial avant la Phase 1 |
 | D-16 | Tests E2E | Non en MVP ; ajout si les parcours critiques ne sont plus couverts | Playwright dès la Phase 2 |
@@ -90,6 +91,7 @@ Chaque décision indique la **recommandation par défaut**. Une réponse « OK �
 | D-18 | Maquettes | Wireframes décrits dans `DESIGN_SYSTEM.md`, validation avant la Phase 2 | Maquettes haute fidélité dans un outil à choisir |
 | D-19 | Git | Initialiser le dépôt Git en Phase 1 (premier commit validé par l'utilisateur) | Initialiser maintenant |
 | D-20 | Priorité du tableau de bord | Pas de graphique en MVP ; tableaux et indicateurs chiffrés. Recharts seulement si besoin réel. | Graphiques dès la Phase 3 |
+| D-21 | Licence d'Elasticsearch | **À confirmer.** Elasticsearch, comme demandé ; vérifier la licence applicable à un auto-hébergement avant installation. | OpenSearch (Apache 2.0) si la licence pose problème |
 
 ## 7. Risques identifiés
 
@@ -101,7 +103,8 @@ Chaque décision indique la **recommandation par défaut**. Une réponse « OK �
 | Fuite de données entre utilisateurs | Faible à moyenne | Élevé | Contrôle d'appartenance systématique et tests dédiés |
 | Perte de documents ou de base | Faible | Élevé | Sauvegardes et restauration testées (Phase 4, mais procédure dès la Phase 2) |
 | Données personnelles dans un dépôt public (portfolio) | Moyenne | Élevé | Fixtures fictives, `.env` ignoré, vérification avant publication |
-| Sur-ingénierie | Moyenne | Moyen | Refus explicite de SSR, file, microservices, moteur de recherche (ADR-008) |
+| Sur-ingénierie | Moyenne | Moyen | Refus explicite de SSR, file, microservices (ADR-008) |
+| Elasticsearch : consommation mémoire, désynchronisation avec PostgreSQL, licence | Moyenne | Moyen | Index dérivé, réindexation par commande, dégradation gracieuse (BR-63, BR-66), licence à confirmer (D-21) |
 
 ## 8. Questions à l'utilisateur
 

@@ -4,7 +4,7 @@ Application personnelle, auto-hébergeable, en français : suivi des candidature
 
 Architecture : **monolithe** Symfony + React dans un seul dépôt. Symfony sert la page de l'interface (React compilé par Vite) et l'API JSON, sur la même origine. Voir `docs/ARCHITECTURE.md`.
 
-Statut : **phase 1 (socle)** en cours. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
+Statut : **phase 2 (entreprises, contacts, offres, candidatures, Kanban)** livrée en grande partie. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
 
 ## Prérequis
 
@@ -62,6 +62,16 @@ php -S 127.0.0.1:8000 -t public
 
 Puis ouvrez http://127.0.0.1:8000. Le serveur de développement Vite (`npm run dev`) n'est pas utilisé pour l'instant : l'interface est servie par Symfony, comme en production.
 
+## Commandes métier
+
+```bash
+# Crée le pipeline initial pour les comptes qui n'en ont pas (idempotent)
+php bin/console app:pipeline:seed
+
+# Reconstruit l'index Elasticsearch des candidatures à partir de PostgreSQL
+php bin/console app:search:reindex
+```
+
 ## Tests et vérifications
 
 ```bash
@@ -89,6 +99,13 @@ La CI (`.github/workflows/ci.yml`) exécute ces vérifications sur chaque push e
 - Limitation des tentatives : 5 échecs par identifiant et par réseau sur 15 minutes, puis réponse `429`.
 - Pas d'inscription publique : les comptes sont créés par la commande ci-dessus.
 - Les messages d'erreur de connexion sont génériques.
+
+## Limites de la phase 2
+
+- Pas encore de configuration des étapes (renommer, réordonner, désactiver) : US-125, reporté.
+- Le déplacement au clavier passe par la liste « Étape » de chaque carte ; le glisser-déposer clavier complet (flèches entre colonnes) n'est pas implémenté.
+- Les activités sont rattachées aux candidatures uniquement (pas encore aux entreprises).
+- Le tableau de bord reste un écran provisoire (phase 3).
 
 ## Limites de la phase 1
 

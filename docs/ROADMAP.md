@@ -1,6 +1,6 @@
 # Roadmap
 
-Statut global : **Phase 1 en cours (socle presque complet)** ; Phase 0 terminée et validée (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
+Statut global : **Phase 2 livrée en grande partie** (voir `README.md`, section « Limites de la phase 2 »). Phases 0 et 1 terminées. (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
 
 Source : CLAUDE.md, section « Roadmap ». Les ajustements proposés sont signalés et listés dans `PHASE0_REVIEW.md`.
 

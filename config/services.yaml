@@ -21,3 +21,11 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Recherche : Elasticsearch en production et développement (ARCHITECTURE §16).
+    App\Recruitment\Search\ApplicationSearchIndex: '@App\Recruitment\Search\ElasticsearchApplicationIndex'
+
+when@test:
+    services:
+        # En test, l'index est remplacé par un double en mémoire : les tests ne dépendent pas d'Elasticsearch.
+        App\Recruitment\Search\ApplicationSearchIndex: '@App\Recruitment\Search\InMemoryApplicationSearchIndex'

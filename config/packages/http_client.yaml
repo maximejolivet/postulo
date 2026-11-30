@@ -1,0 +1,9 @@
+framework:
+    http_client:
+        scoped_clients:
+            elasticsearch:
+                base_uri: '%env(ELASTICSEARCH_URL)%'
+                auth_basic: '%env(ELASTICSEARCH_USER)%:%env(ELASTICSEARCH_PASSWORD)%'
+                headers:
+                    Accept: 'application/json'
+                timeout: 5

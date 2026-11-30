@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { apiRequest } from './api';
+import { apiRequest, resetCsrfToken } from './api';
+import { Layout } from './components/Layout';
+import { ApplicationDetailPage } from './features/ApplicationDetailPage';
+import { ApplicationsPage } from './features/ApplicationsPage';
+import { CompaniesPage, ContactsPage, OffersPage } from './features/resources';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import type { CurrentUser } from './types';
 
-type SessionState =
-  | { status: 'loading' }
-  | { status: 'anonymous' }
-  | { status: 'authenticated'; user: CurrentUser };
+type SessionState = { status: 'loading' } | { status: 'anonymous' } | { status: 'authenticated'; user: CurrentUser };
 
 export function App() {
   const [session, setSession] = useState<SessionState>({ status: 'loading' });
@@ -20,11 +21,15 @@ export function App() {
   }, []);
 
   const handleLogin = useCallback((user: CurrentUser) => setSession({ status: 'authenticated', user }), []);
-  const handleLogout = useCallback(() => setSession({ status: 'anonymous' }), []);
+
+  const handleLogout = useCallback(() => {
+    resetCsrfToken();
+    setSession({ status: 'anonymous' });
+  }, []);
 
   if (session.status === 'loading') {
     return (
-      <main id="contenu" aria-busy="true">
+      <main id="contenu" aria-busy="true" className="content">
         <p>Chargement…</p>
       </main>
     );
@@ -41,8 +46,15 @@ export function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<DashboardPage user={session.user} onLogout={handleLogout} />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route element={<Layout onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} />}>
+        <Route path="/" element={<DashboardPage displayName={session.user.displayName} />} />
+        <Route path="/candidatures" element={<ApplicationsPage />} />
+        <Route path="/candidatures/:id" element={<ApplicationDetailPage />} />
+        <Route path="/entreprises" element={<CompaniesPage />} />
+        <Route path="/contacts" element={<ContactsPage />} />
+        <Route path="/offres" element={<OffersPage />} />
+      </Route>
+      <Route path="/connexion" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

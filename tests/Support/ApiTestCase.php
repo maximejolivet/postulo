@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Support;
+
+use App\Identity\Entity\User;
+use App\Recruitment\Service\PipelineStageSeeder;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+/**
+ * Base des tests d'API : base réinitialisée par migrations, comptes de test, appels JSON avec jeton CSRF.
+ */
+abstract class ApiTestCase extends WebTestCase
+{
+    protected const PASSWORD = 'mot-de-passe-de-test-long';
+
+    protected KernelBrowser $client;
+    protected EntityManagerInterface $entityManager;
+
+    /** @var array<string, string> email => mot de passe, pour reconnexion */
+    private array $passwords = [];
+    private string $csrfToken = '';
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        // Même noyau pour toutes les requêtes d'un test : session, limitation et index de recherche persistent.
+        $this->client->disableReboot();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        DatabaseReset::reset(static::$kernel, $this->entityManager);
+        static::getContainer()->get('cache.app')->clear();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->entityManager->close();
+        parent::tearDown();
+    }
+
+    protected function createUser(string $email, string $name = 'Utilisateur de test'): User
+    {
+        $user = new User($email, $name);
+        $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD));
+        $this->entityManager->persist($user);
+        $this->entityManager->flush();
+        static::getContainer()->get(PipelineStageSeeder::class)->seedDefaults($user);
+        $this->passwords[$email] = self::PASSWORD;
+
+        return $user;
+    }
+
+    protected function loginAs(User $user): void
+    {
+        $this->client->request('GET', '/api/csrf-token');
+        $token = $this->decode()['token'];
+        $this->client->request(
+            'POST',
+            '/api/login',
+            server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token],
+            content: json_encode(['email' => $user->getEmail(), 'password' => $this->passwords[$user->getEmail()] ?? self::PASSWORD], \JSON_THROW_ON_ERROR),
+        );
+        $this->csrfToken = '';
+        $this->client->request('GET', '/api/csrf-token');
+        $this->csrfToken = $this->decode()['token'];
+    }
+
+    /**
+     * @param array<string, mixed>|null $body
+     * @return array{status: int, data: mixed}
+     */
+    protected function api(string $method, string $uri, ?array $body = null): array
+    {
+        $server = [];
+        if ('GET' !== $method) {
+            $server['HTTP_X_CSRF_TOKEN'] = $this->csrfToken;
+            $server['CONTENT_TYPE'] = 'application/json';
+        }
+        $this->client->request($method, $uri, server: $server, content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR));
+        $response = $this->client->getResponse();
+        $content = (string) $response->getContent();
+
+        return [
+            'status' => $response->getStatusCode(),
+            'data' => '' === $content ? null : json_decode($content, true, 512, \JSON_THROW_ON_ERROR),
+        ];
+    }
+
+    /** @return array<string, string> libellé d'étape => identifiant, pour l'utilisateur connecté */
+    protected function stageIds(): array
+    {
+        $ids = [];
+        foreach ($this->api('GET', '/api/pipeline-stages')['data'] as $stage) {
+            $ids[$stage['label']] = (string) $stage['id'];
+        }
+
+        return $ids;
+    }
+
+    /** @return array<string, mixed> */
+    protected function decode(): array
+    {
+        return json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+    }
+}

@@ -2,11 +2,14 @@
 
 export class ApiError extends Error {
   readonly status: number;
+  /** Erreurs par champ (422), telles que renvoyées par l'API. */
+  readonly errors: Record<string, string>;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, errors: Record<string, string> = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.errors = errors;
   }
 }
 
@@ -31,13 +34,26 @@ async function getCsrfToken(): Promise<string> {
 const MESSAGES: Record<number, string> = {
   401: 'Adresse email ou mot de passe incorrect.',
   403: 'Session expirée. Rechargez la page et réessayez.',
+  404: 'Élément introuvable.',
   429: 'Trop de tentatives. Réessayez dans quelques minutes.',
+  503: 'La recherche est momentanément indisponible. Le reste de l’application reste utilisable.',
 };
 
-export async function apiRequest<T>(
-  path: string,
-  options: { method?: 'GET' | 'POST'; body?: unknown } = {},
-): Promise<T> {
+interface ProblemBody {
+  title?: unknown;
+  errors?: unknown;
+}
+
+function parseErrors(value: unknown): Record<string, string> {
+  if (typeof value !== 'object' || value === null) {
+    return {};
+  }
+  return Object.fromEntries(Object.entries(value).filter(([, message]) => typeof message === 'string')) as Record<string, string>;
+}
+
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
+export async function apiRequest<T>(path: string, options: { method?: HttpMethod; body?: unknown } = {}): Promise<T> {
   const method = options.method ?? 'GET';
   const headers: Record<string, string> = { Accept: 'application/json' };
 
@@ -60,7 +76,10 @@ export async function apiRequest<T>(
     if (response.status === 403) {
       resetCsrfToken();
     }
-    throw new ApiError(response.status, MESSAGES[response.status] ?? 'Une erreur est survenue. Réessayez.');
+    const problem = (await response.json().catch(() => ({}))) as ProblemBody;
+    const title = typeof problem.title === 'string' ? problem.title : undefined;
+    const message = title ?? MESSAGES[response.status] ?? 'Une erreur est survenue. Réessayez.';
+    throw new ApiError(response.status, message, parseErrors(problem.errors));
   }
   return (await response.json()) as T;
 }

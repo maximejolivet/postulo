@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Recruitment;
+
+use App\Tests\Support\ApiTestCase;
+
+/** Candidatures : spontanée, ESN, historique, clôture, archivage, Kanban, confirmation (UC-05 à UC-11). */
+final class ApplicationApiTest extends ApiTestCase
+{
+    private string $companyId;
+
+    /** @return array<string, mixed> */
+    private function baseFields(array $overrides = []): array
+    {
+        return $overrides + [
+            'title' => 'Développeur PHP',
+            'companyId' => $this->companyId,
+            'stageId' => $this->stageIds()['À contacter'],
+            'origin' => 'spontanée',
+            'channel' => 'LinkedIn',
+            'recruitmentMode' => 'direct',
+        ];
+    }
+
+    private function connectWithCompany(string $email): void
+    {
+        $this->loginAs($this->createUser($email));
+        $this->companyId = (string) $this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id'];
+    }
+
+    public function testSpontaneousApplicationWithoutOfferAndWithoutSentDate(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+
+        $response = $this->api('POST', '/api/applications', $this->baseFields());
+
+        self::assertSame(201, $response['status']);
+        self::assertNull($response['data']['jobOffer'], 'candidature spontanée sans offre');
+        self::assertNull($response['data']['sentOn'], 'création et envoi distincts (BR-08)');
+        self::assertSame('spontanée', $response['data']['origin']);
+    }
+
+    public function testEsnApplicationWithOptionalEndClientDistinctFromRecruiter(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $client = (string) $this->api('POST', '/api/companies', ['name' => 'Client Final', 'type' => 'client final'])['data']['id'];
+
+        $withClient = $this->api('POST', '/api/applications', $this->baseFields(['endClientCompanyId' => $client]));
+        self::assertSame(201, $withClient['status']);
+        self::assertSame('Client Final', $withClient['data']['endClientCompany']['name']);
+
+        $sameCompany = $this->api('POST', '/api/applications', $this->baseFields(['endClientCompanyId' => $this->companyId]));
+        self::assertSame(422, $sameCompany['status'], 'le client final doit différer de la recruteuse (BR-13)');
+    }
+
+    public function testMovingStageRecordsHistoryAndRepositionsCards(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $stages = $this->stageIds();
+        $first = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'Premier']))['data'];
+        $second = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'Second']))['data'];
+
+        $moved = $this->api('POST', '/api/applications/'.$first['id'].'/move', ['stageId' => $stages['Entretien technique'], 'position' => 0]);
+        self::assertSame(200, $moved['status']);
+        self::assertSame('Entretien technique', $moved['data']['stage']['label']);
+
+        $history = $this->api('GET', '/api/applications/'.$first['id'].'/history')['data'];
+        self::assertCount(2, $history, 'création + changement d’étape');
+        self::assertNull($history[0]['from']);
+        self::assertSame('Entretien technique', $history[1]['to']['label']);
+
+        $board = $this->api('GET', '/api/applications/board')['data']['columns'];
+        $todo = array_values(array_filter($board, static fn (array $c): bool => 'À contacter' === $c['label']))[0];
+        self::assertSame([(string) $second['id']], array_map(static fn (array $a): string => (string) $a['id'], $todo['applications']));
+        self::assertSame(0, $todo['applications'][0]['kanbanPosition'], 'positions renumérotées sans trou');
+    }
+
+    public function testReorderingWithinColumnKeepsContiguousPositions(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $stageId = $this->stageIds()['À contacter'];
+        $a = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'A']))['data'];
+        $b = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'B']))['data'];
+        $c = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'C']))['data'];
+
+        $this->api('POST', '/api/applications/'.$c['id'].'/move', ['stageId' => $stageId, 'position' => 0]);
+
+        $column = $this->api('GET', '/api/applications/board')['data']['columns'];
+        $ordered = array_values(array_filter($column, static fn (array $col): bool => 'À contacter' === $col['label']))[0]['applications'];
+        self::assertSame([(string) $c['id'], (string) $a['id'], (string) $b['id']], array_map(static fn (array $x): string => (string) $x['id'], $ordered));
+        self::assertSame([0, 1, 2], array_map(static fn (array $x): int => $x['kanbanPosition'], $ordered));
+    }
+
+    public function testClosingRequiresReasonAndReopeningClearsIt(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $stages = $this->stageIds();
+        $app = $this->api('POST', '/api/applications', $this->baseFields())['data'];
+
+        $missing = $this->api('POST', '/api/applications/'.$app['id'].'/move', ['stageId' => $stages['Refusé'], 'position' => 0]);
+        self::assertSame(422, $missing['status'], 'motif de clôture requis (BR-19)');
+
+        $closed = $this->api('POST', '/api/applications/'.$app['id'].'/move', ['stageId' => $stages['Refusé'], 'position' => 0, 'closingReason' => 'refus entreprise']);
+        self::assertSame(200, $closed['status']);
+        self::assertTrue($closed['data']['closed']);
+        self::assertSame('refus entreprise', $closed['data']['closingReason']);
+
+        $reopened = $this->api('POST', '/api/applications/'.$app['id'].'/move', ['stageId' => $stages['En attente de réponse'], 'position' => 0]);
+        self::assertFalse($reopened['data']['closed']);
+        self::assertNull($reopened['data']['closingReason']);
+    }
+
+    public function testArchiveHidesFromActiveListAndRestoreBringsBack(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $app = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'À archiver']))['data'];
+
+        self::assertSame(200, $this->api('POST', '/api/applications/'.$app['id'].'/archive')['status']);
+        $active = $this->api('GET', '/api/applications?archived=0')['data'];
+        self::assertSame(0, $active['total']);
+        $archived = $this->api('GET', '/api/applications?archived=1')['data'];
+        self::assertSame(1, $archived['total']);
+        self::assertSame(0, $this->countBoardCards(), 'archivée : absente du Kanban');
+
+        $this->api('POST', '/api/applications/'.$app['id'].'/restore');
+        self::assertSame(1, $this->api('GET', '/api/applications?archived=0')['data']['total']);
+    }
+
+    public function testDuplicateIsReportedWithoutBlocking(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $first = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'Développeur PHP']))['data'];
+
+        $second = $this->api('POST', '/api/applications', $this->baseFields(['title' => '  développeur php ']));
+
+        self::assertSame(201, $second['status']);
+        self::assertSame([(string) $first['id']], $second['data']['possibleDuplicateIds']);
+    }
+
+    public function testFutureSentDateIsRejected(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $future = (new \DateTimeImmutable('+10 days'))->format('Y-m-d');
+
+        $response = $this->api('POST', '/api/applications', $this->baseFields(['sentOn' => $future]));
+
+        self::assertSame(422, $response['status']);
+    }
+
+    public function testDeleteRequiresExplicitConfirmation(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $app = $this->api('POST', '/api/applications', $this->baseFields())['data'];
+
+        self::assertSame(422, $this->api('DELETE', '/api/applications/'.$app['id'], [])['status']);
+        self::assertSame(204, $this->api('DELETE', '/api/applications/'.$app['id'], ['confirm' => true])['status']);
+        self::assertSame(404, $this->api('GET', '/api/applications/'.$app['id'])['status']);
+    }
+
+    public function testOtherUsersCannotAccessApplications(): void
+    {
+        $this->connectWithCompany('owner@example.test');
+        $app = $this->api('POST', '/api/applications', $this->baseFields())['data'];
+        $intruder = $this->createUser('intrus@example.test');
+
+        $this->loginAs($intruder);
+
+        self::assertSame(404, $this->api('GET', '/api/applications/'.$app['id'])['status']);
+        self::assertSame(404, $this->api('POST', '/api/applications/'.$app['id'].'/move', ['stageId' => $this->stageIds()['Refusé'], 'position' => 0, 'closingReason' => 'autre'])['status']);
+        self::assertSame(404, $this->api('GET', '/api/applications/'.$app['id'].'/history')['status']);
+        self::assertSame(0, $this->api('GET', '/api/applications')['data']['total']);
+    }
+
+    public function testFullTextSearchOnlyReturnsOwnersApplications(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $mine = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'Ingénieur données']))['data'];
+        $this->api('POST', '/api/applications', $this->baseFields(['title' => 'Chef de projet']));
+
+        $found = $this->api('GET', '/api/applications?q=donnees')['data'];
+
+        self::assertSame(1, $found['total'], 'accent ignoré, un seul résultat');
+        self::assertSame((string) $mine['id'], $found['items'][0]['id']);
+
+        $other = $this->createUser('bob@example.test');
+        $this->loginAs($other);
+        self::assertSame(0, $this->api('GET', '/api/applications?q=donnees')['data']['total'], 'recherche isolée par utilisateur (BR-64)');
+    }
+
+    public function testSearchUnavailableReturns503WhileWritesStillWork(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $index = static::getContainer()->get(\App\Recruitment\Search\InMemoryApplicationSearchIndex::class);
+        $index->setUnavailable(true);
+
+        $search = $this->api('GET', '/api/applications?q=test');
+        self::assertSame(503, $search['status']);
+
+        $write = $this->api('POST', '/api/applications', $this->baseFields(['title' => 'Écriture pendant panne']));
+        self::assertSame(201, $write['status'], 'BR-65 : l\'écriture PostgreSQL réussit');
+        $index->setUnavailable(false);
+    }
+
+    private function countBoardCards(): int
+    {
+        $count = 0;
+        foreach ($this->api('GET', '/api/applications/board')['data']['columns'] as $column) {
+            $count += \count($column['applications']);
+        }
+
+        return $count;
+    }
+}

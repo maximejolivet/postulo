@@ -6,6 +6,7 @@ namespace App\Identity\Command;
 
 use App\Identity\Entity\User;
 use App\Identity\Repository\UserRepository;
+use App\Recruitment\Service\PipelineStageSeeder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -28,6 +29,7 @@ final class CreateUserCommand extends Command
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly ValidatorInterface $validator,
+        private readonly PipelineStageSeeder $pipelineStageSeeder,
     ) {
         parent::__construct();
     }
@@ -73,6 +75,7 @@ final class CreateUserCommand extends Command
         $user->setPassword($this->passwordHasher->hashPassword($user, $password));
         $this->entityManager->persist($user);
         $this->entityManager->flush();
+        $this->pipelineStageSeeder->seedDefaults($user);
 
         $io->success('Compte créé.');
 

@@ -30,6 +30,11 @@ class Document
     #[ORM\JoinColumn(name: 'application_id', nullable: true, onDelete: 'CASCADE')]
     private ?Application $application = null;
 
+    /** Offre d'emploi à laquelle le document se rattache (annonce, pièce jointe). */
+    #[ORM\ManyToOne(targetEntity: \App\Company\Entity\JobOffer::class)]
+    #[ORM\JoinColumn(name: 'job_offer_id', nullable: true, onDelete: 'SET NULL')]
+    private ?\App\Company\Entity\JobOffer $jobOffer = null;
+
     #[ORM\Column(type: 'string', enumType: DocumentType::class, length: 30)]
     private DocumentType $type;
 
@@ -73,6 +78,8 @@ class Document
     public function getOwner(): User { return $this->owner; }
     public function getApplication(): ?Application { return $this->application; }
     public function getType(): DocumentType { return $this->type; }
+    public function getJobOffer(): ?\App\Company\Entity\JobOffer { return $this->jobOffer; }
+    public function linkToJobOffer(?\App\Company\Entity\JobOffer $offer): void { $this->jobOffer = $offer; }
     public function getLabel(): string { return $this->label; }
     public function getStoragePath(): string { return $this->storagePath; }
     public function getOriginalName(): string { return $this->originalName; }

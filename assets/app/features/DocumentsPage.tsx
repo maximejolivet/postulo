@@ -1,7 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
-import type { ApplicationSummary, Page } from '../types';
+import type { ApplicationSummary, JobOffer, Page } from '../types';
 import { Select } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ interface DocumentItem {
   mimeType: string;
   uploadedAt: string;
   application: { id: string; title: string } | null;
+  jobOffer: { id: string; title: string } | null;
 }
 
 function formatSize(bytes: number): string {
@@ -34,6 +35,8 @@ export function DocumentsPage() {
   const [file, setFile] = useState<File | null>(null);
   const [type, setType] = useState<string>('CV');
   const [applicationId, setApplicationId] = useState('');
+  const [jobOfferId, setJobOfferId] = useState('');
+  const [offers, setOffers] = useState<JobOffer[]>([]);
   const [label, setLabel] = useState('');
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
@@ -45,6 +48,7 @@ export function DocumentsPage() {
 
   useEffect(() => {
     load();
+    apiRequest<Page<JobOffer>>('/api/offers?perPage=100').then((page) => setOffers(page.items)).catch(() => setOffers([]));
     apiRequest<Page<ApplicationSummary>>('/api/applications?perPage=100&archived=0')
       .then((page) => setApplications(page.items))
       .catch(() => setApplications([]));
@@ -62,6 +66,7 @@ export function DocumentsPage() {
     body.append('type', type);
     if (label.trim()) body.append('label', label.trim());
     if (applicationId) body.append('applicationId', applicationId);
+    if (jobOfferId) body.append('jobOfferId', jobOfferId);
 
     try {
       const token = await fetch('/api/csrf-token', { credentials: 'same-origin' }).then((r) => r.json() as Promise<{ token: string }>);
@@ -72,6 +77,7 @@ export function DocumentsPage() {
       }
       setFile(null);
       setLabel('');
+      setJobOfferId('');
       setAnnouncement('Document téléversé.');
       load();
     } catch (caught) {
@@ -136,6 +142,18 @@ export function DocumentsPage() {
             </Select>
           )}
         </Field>
+        <Field label="Offre d’emploi (facultative)">
+          {({ id, describedBy }) => (
+            <Select id={id} value={jobOfferId} aria-describedby={describedBy} onChange={(e) => setJobOfferId(e.target.value)}>
+              <option value="">Aucune</option>
+              {offers.map((offer) => (
+                <option key={offer.id} value={offer.id}>
+                  {offer.title} — {offer.company.name}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit">Téléverser</Button>
         </div>
@@ -150,6 +168,7 @@ export function DocumentsPage() {
               <p>
                 <strong>{doc.label}</strong><span className="text-muted-foreground">{doc.type}</span><span className="tabular-nums text-muted-foreground">{formatSize(doc.sizeBytes)}</span>
                 {doc.application && <a href={`/candidatures/${doc.application.id}`} className="underline-offset-4 hover:underline">{doc.application.title}</a>}
+                {doc.jobOffer && <span className="text-muted-foreground">Offre : {doc.jobOffer.title}</span>}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <a className="inline-flex h-10 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${doc.id}/download`}>

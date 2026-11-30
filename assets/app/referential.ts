@@ -35,3 +35,17 @@ export function categoryLabel(category: string): string {
       return 'Ouverte';
   }
 }
+
+/** Teinte de catégorie d'étape (onglets de classeur). Toujours doublée d'un libellé. */
+export function categoryTone(category: string): 'teal' | 'ochre' | 'olive' | 'plum' {
+  switch (category) {
+    case 'gagnée':
+      return 'olive';
+    case 'perdue':
+      return 'plum';
+    case 'suspendue':
+      return 'ochre';
+    default:
+      return 'teal';
+  }
+}

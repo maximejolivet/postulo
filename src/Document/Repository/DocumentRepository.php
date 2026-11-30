@@ -40,6 +40,12 @@ class DocumentRepository extends ServiceEntityRepository
         return $this->findBy($criteria, ['uploadedAt' => 'DESC', 'id' => 'DESC']);
     }
 
+    /** @return list<Document> documents rattachés à une offre */
+    public function findForJobOffer(User $owner, \App\Company\Entity\JobOffer $offer): array
+    {
+        return $this->findBy(['owner' => $owner, 'jobOffer' => $offer], ['uploadedAt' => 'DESC', 'id' => 'DESC']);
+    }
+
     /** @return list<Document> tous les documents d'un utilisateur, pour l'export et la suppression de compte */
     public function findAllForOwner(User $owner): array
     {

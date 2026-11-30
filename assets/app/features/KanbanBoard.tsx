@@ -5,7 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { categoryLabel, label } from '../referential';
+import { categoryLabel, categoryTone, label } from '../referential';
+
+/** Classes complètes : Tailwind ne compile pas les classes construites dynamiquement. */
+const TONE_BORDER = { teal: 'border-t-teal', ochre: 'border-t-ochre', olive: 'border-t-olive', plum: 'border-t-plum' } as const;
+const TONE_TEXT = { teal: 'text-teal', ochre: 'text-ochre', olive: 'text-olive', plum: 'text-plum' } as const;
 import type { ApplicationSummary, BoardColumn, Stage } from '../types';
 
 export interface MoveRequest {
@@ -75,19 +79,20 @@ interface KanbanColumnProps {
 function KanbanColumn({ column, stages, onSelectStage }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `stage-${column.id}`, data: { stageId: column.id } });
   const closed = column.category === 'gagnée' || column.category === 'perdue';
+  const tone = categoryTone(column.category);
 
   return (
     <section
       ref={setNodeRef}
       role="listitem"
       aria-labelledby={`col-${column.id}`}
-      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-lg border bg-muted/40 p-3 transition-colors', isOver ? 'border-ring' : 'border-border', closed && 'opacity-90')}
+      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-lg border border-border border-t-4 bg-muted/40 p-3 transition-colors', isOver && 'ring-2 ring-ring', closed && 'opacity-90', TONE_BORDER[tone])}
     >
       <header className="border-b border-border pb-2">
-        <h2 id={`col-${column.id}`} className="grid gap-0.5 text-sm">
+        <h2 id={`col-${column.id}`} className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <span className="font-semibold">{column.label}</span>
-          <span className="text-xs font-normal text-muted-foreground">
-            <span>({column.applications.length})</span>
+          <span className={cn('text-xs font-semibold', TONE_TEXT[tone])}>
+            <span className="tabular-nums text-muted-foreground">({column.applications.length})</span>
             <span>{categoryLabel(column.category)}</span>
           </span>
         </h2>

@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { label } from '../referential';
-import type { Interview, Page, TaskItem, TechnicalTest } from '../types';
+import type { Interview, TechnicalTest } from '../types';
 import { Textarea } from '@/components/ui/textarea';
 import { Select } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -17,7 +17,6 @@ const TEST_RESULTS = ['en attente', 'réussi', 'échoué', 'non communiqué'] as
 export function ApplicationFollowUps({ applicationId, onChanged }: { applicationId: string; onChanged: () => void }) {
   return (
     <>
-      <TasksSection applicationId={applicationId} onChanged={onChanged} />
       <InterviewsSection applicationId={applicationId} onChanged={onChanged} />
       <TestsSection applicationId={applicationId} onChanged={onChanged} />
     </>
@@ -30,93 +29,6 @@ function ErrorLine({ message }: { message: string | null }) {
       {message}
     </p>
   ) : null;
-}
-
-function TasksSection({ applicationId, onChanged }: { applicationId: string; onChanged: () => void }) {
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
-  const [title, setTitle] = useState('');
-  const [dueOn, setDueOn] = useState('');
-  const [type, setType] = useState<string>('relance');
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(() => {
-    apiRequest<Page<TaskItem>>(`/api/tasks?perPage=100&status=all&applicationId=${applicationId}`)
-      .then((page) => setTasks(page.items))
-      .catch((caught: unknown) => setError(caught instanceof ApiError ? caught.message : 'Chargement impossible.'));
-  }, [applicationId]);
-
-  useEffect(load, [load]);
-
-  async function add(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!title.trim() || !dueOn) {
-      setError('L’intitulé et l’échéance sont obligatoires.');
-      return;
-    }
-    try {
-      await apiRequest('/api/tasks', { method: 'POST', body: { title, type, dueOn, applicationId } });
-      setTitle('');
-      setDueOn('');
-      setError(null);
-      load();
-      onChanged();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Ajout impossible.');
-    }
-  }
-
-  async function toggle(task: TaskItem) {
-    try {
-      await apiRequest(`/api/tasks/${task.id}/${task.status === 'terminée' ? 'reopen' : 'complete'}`, { method: 'POST' });
-      load();
-      onChanged();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'Action impossible.');
-    }
-  }
-
-  return (
-    <section aria-labelledby="titre-relances" className="grid gap-3 rounded-lg border border-border bg-card p-5">
-      <h2 id="titre-relances">Relances et tâches</h2>
-      <ErrorLine message={error} />
-      {tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucune tâche pour cette candidature.</p>
-      ) : (
-        <ul>
-          {tasks.map((task) => (
-            <li key={task.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="font-medium">{task.title}</span><span className="text-muted-foreground">{label(task.type)}</span><span className="text-muted-foreground">échéance {task.dueOn}</span>
-              {task.overdue && <span className="font-semibold text-signal">En retard</span>}
-              {task.status === 'terminée' && <span className="text-muted-foreground">Terminée</span>}{' '}
-              <Button type="button" variant="outline" onClick={() => void toggle(task)}>
-                {task.status === 'terminée' ? 'Rouvrir' : 'Terminer'}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Ajouter une tâche">
-        <Field label="Intitulé">
-          {({ id, describedBy }) => <Input id={id} value={title} aria-describedby={describedBy} onChange={(e) => setTitle(e.target.value)} />}
-        </Field>
-        <Field label="Type">
-          {({ id, describedBy }) => (
-            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
-              {['relance', 'préparation', 'envoi', 'autre'].map((value) => (
-                <option key={value} value={value}>
-                  {label(value)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Échéance">
-          {({ id, describedBy }) => <Input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
-        </Field>
-        <Button type="submit">Ajouter</Button>
-      </form>
-    </section>
-  );
 }
 
 function InterviewsSection({ applicationId, onChanged }: { applicationId: string; onChanged: () => void }) {

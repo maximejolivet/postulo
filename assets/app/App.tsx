@@ -4,12 +4,10 @@ import { apiRequest, resetCsrfToken } from './api';
 import { applyTheme } from '@/lib/theme';
 import { AppShell } from '@/components/admin/app-shell';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
-import { AgendaPage } from './features/AgendaPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
 import { AdminPage } from './features/AdminPage';
 import { DocumentsPage } from './features/DocumentsPage';
 import { SettingsPage } from './features/SettingsPage';
-import { TasksPage } from './features/TasksPage';
 import { CompaniesPage, ContactsPage, OffersPage } from './features/resources';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -65,8 +63,6 @@ export function App() {
         <Route path="/entreprises" element={<CompaniesPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/offres" element={<OffersPage />} />
-        <Route path="/taches" element={<TasksPage />} />
-        <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/admin" element={session.user.isAdmin ? <AdminPage /> : <Navigate to="/" replace />} />
         <Route path="/parametres" element={<SettingsPage onAccountDeleted={handleLogout} user={session.user} onPreferencesChanged={(user) => setSession({ status: 'authenticated', user })} />} />

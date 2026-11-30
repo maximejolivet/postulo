@@ -71,4 +71,19 @@ final class DocumentApiTest extends ApiTestCase
 
         self::assertFalse($storage->exists($stored->getStoragePath()), 'fichier supprimé avec la candidature (BR-49)');
     }
+
+    public function testDocumentIsLinkedToJobOfferAndListedWithIt(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $companyId = (string) $this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id'];
+        $offer = $this->api('POST', '/api/offers', ['title' => 'Dev PHP', 'companyId' => $companyId])['data'];
+
+        $doc = $this->upload('/api/documents', ['type' => 'offre', 'jobOfferId' => (string) $offer['id']], $this->tempFile(self::PDF, 'annonce.pdf', 'application/pdf'))['data'];
+        $this->upload('/api/documents', ['type' => 'CV'], $this->tempFile(self::PDF, 'cv.pdf', 'application/pdf'));
+
+        self::assertSame('Dev PHP', $doc['jobOffer']['title']);
+        $linked = $this->api('GET', '/api/documents?jobOfferId='.$offer['id'])['data'];
+        self::assertCount(1, $linked, 'seul le document rattaché à l’offre est listé');
+        self::assertSame($doc['id'], $linked[0]['id']);
+    }
 }

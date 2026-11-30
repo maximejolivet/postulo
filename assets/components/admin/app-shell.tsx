@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Briefcase, Building2, CalendarDays, CheckSquare, ChevronsUpDown, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
+import { Briefcase, Building2, ChevronsUpDown, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
@@ -12,8 +12,6 @@ const STORAGE_KEY = 'postulo.sidebar.collapsed';
 const NAV = [
   { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/candidatures', label: 'Candidatures', icon: Briefcase, end: false },
-  { to: '/taches', label: 'Tâches', icon: CheckSquare, end: false },
-  { to: '/agenda', label: 'Agenda', icon: CalendarDays, end: false },
   { to: '/entreprises', label: 'Entreprises', icon: Building2, end: false },
   { to: '/contacts', label: 'Contacts', icon: Users, end: false },
   { to: '/offres', label: 'Offres', icon: Handshake, end: false },
@@ -23,8 +21,6 @@ const NAV = [
 const TITLES: Record<string, string> = {
   '/': 'Aujourd’hui',
   '/candidatures': 'Candidatures',
-  '/taches': 'Tâches',
-  '/agenda': 'Agenda',
   '/entreprises': 'Entreprises',
   '/contacts': 'Contacts',
   '/offres': 'Offres',

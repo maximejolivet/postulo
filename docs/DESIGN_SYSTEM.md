@@ -167,7 +167,9 @@ Statut : **implémenté** (2026-11-30). Composants dans `assets/components/ui/` 
 
 Contrastes texte calculés : au moins 5,3:1 sur fond clair et 8,1:1 sur fond sombre (WCAG 1.4.3 respecté).
 
-**Typographie** : IBM Plex Sans (interface) et IBM Plex Serif (titres, noms de colonnes et d'entreprises), auto-hébergées via `@fontsource` (la CSP interdit les polices externes).
+**Typographie** : Atkinson Hyperlegible (interface, dessinée pour la lisibilité) et Newsreader (titres, éditorial). Auto-hébergées via `@fontsource` (la CSP interdit les polices externes). Échelle : corps 16 px, titres 36 / 22 / 17 px.
+
+**Teintes de catégorie** : sarcelle (ouverte), ochre (en pause), olive (gagnée), prune (perdue), et sable-bleu pour les graphiques. Chaque teinte est doublée d'un libellé et atteint au moins 4,5:1 sur le fond, en clair comme en sombre.
 
 **Règles appliquées**
 - Une information d'état porte toujours un libellé (badge texte), jamais la couleur seule.

@@ -8,6 +8,8 @@ use App\Document\Entity\Document;
 use App\Document\Enum\DocumentType;
 use App\Document\Repository\DocumentRepository;
 use App\Document\Service\DocumentStorage;
+use App\Company\Entity\JobOffer;
+use App\Company\Repository\JobOfferRepository;
 use App\Identity\Entity\User;
 use App\Recruitment\Entity\Application;
 use App\Recruitment\Repository\ApplicationRepository;
@@ -32,6 +34,7 @@ final class DocumentController extends AbstractController
         private readonly ApplicationRepository $applications,
         private readonly DocumentStorage $storage,
         private readonly EntityManagerInterface $entityManager,
+        private readonly JobOfferRepository $offers,
     ) {
     }
 
@@ -41,6 +44,10 @@ final class DocumentController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
         $application = $request->query->has('applicationId') ? $this->ownedApplication($request->query->getString('applicationId')) : null;
+        $offer = $request->query->has('jobOfferId') ? $this->ownedOffer($request->query->getString('jobOfferId')) : null;
+        if (null !== $offer) {
+            return $this->json(array_map([$this, 'serialize'], $this->documents->findForJobOffer($user, $offer)));
+        }
 
         return $this->json(array_map([$this, 'serialize'], $this->documents->findLibrary($user, $application)));
     }
@@ -69,7 +76,11 @@ final class DocumentController extends AbstractController
         }
 
         $label = trim($request->request->getString('label')) ?: $this->cleanName($file->getClientOriginalName());
+        $offer = $request->request->has('jobOfferId') && '' !== $request->request->getString('jobOfferId')
+            ? $this->ownedOffer($request->request->getString('jobOfferId'))
+            : null;
         $document = new Document($user, $application, $type, mb_substr($label, 0, 200), $stored['path'], $this->cleanName($file->getClientOriginalName()), $stored['size'], $stored['mime'], $stored['sha256'], Clock::nowUtc());
+        $document->linkToJobOffer($offer);
         $this->entityManager->persist($document);
         $this->entityManager->flush();
 
@@ -112,6 +123,14 @@ final class DocumentController extends AbstractController
         return $this->documents->findOwned($user, $id) ?? throw new NotFoundHttpException();
     }
 
+    private function ownedOffer(string $id): JobOffer
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+
+        return $this->offers->findOwned($user, $id) ?? throw new NotFoundHttpException();
+    }
+
     private function ownedApplication(string $id): Application
     {
         /** @var User $user */
@@ -140,6 +159,7 @@ final class DocumentController extends AbstractController
             'mimeType' => $document->getMimeType(),
             'uploadedAt' => $document->getUploadedAt()->format(\DATE_ATOM),
             'application' => $document->getApplication() ? ['id' => $document->getApplication()->getId(), 'title' => $document->getApplication()->getTitle()] : null,
+            'jobOffer' => $document->getJobOffer() ? ['id' => $document->getJobOffer()->getId(), 'title' => $document->getJobOffer()->getTitle()] : null,
         ];
     }
 }

@@ -84,10 +84,10 @@ function TasksSection({ applicationId, onChanged }: { applicationId: string; onC
       ) : (
         <ul>
           {tasks.map((task) => (
-            <li key={task.id}>
-              {task.title} · {label(task.type)} · échéance {task.dueOn}
-              {task.overdue && <span className="text-sm font-semibold text-signal"> · En retard</span>}
-              {task.status === 'terminée' && <span> · Terminée</span>}{' '}
+            <li key={task.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="font-medium">{task.title}</span><span className="text-muted-foreground">{label(task.type)}</span><span className="text-muted-foreground">échéance {task.dueOn}</span>
+              {task.overdue && <span className="font-semibold text-signal">En retard</span>}
+              {task.status === 'terminée' && <span className="text-muted-foreground">Terminée</span>}{' '}
               <Button type="button" variant="outline" onClick={() => void toggle(task)}>
                 {task.status === 'terminée' ? 'Rouvrir' : 'Terminer'}
               </Button>
@@ -175,9 +175,9 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
         <ul className="grid gap-3 text-sm">
           {interviews.map((interview) => (
             <li key={interview.id}>
-              <p>
-                <strong>Entretien {interview.type}</strong> · <time dateTime={interview.startsAt}>{new Date(interview.startsAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
-                {interview.location && <> · {interview.location}</>}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <strong>Entretien {interview.type}</strong><time className="tabular-nums text-muted-foreground" dateTime={interview.startsAt}>{new Date(interview.startsAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
+                {interview.location && <span className="text-muted-foreground">{interview.location}</span>}
               </p>
               <Field label="Statut">
                 {({ id, describedBy }) => (
@@ -279,9 +279,9 @@ function TestsSection({ applicationId, onChanged }: { applicationId: string; onC
         <ul>
           {tests.map((test) => (
             <li key={test.id}>
-              <p>
-                {test.platform ?? 'Test'} · échéance {test.dueOn ?? 'non fixée'}
-                {test.overdue && <span className="text-sm font-semibold text-signal"> · En retard</span>}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="font-medium">{test.platform ?? 'Test'}</span><span className="text-muted-foreground">échéance {test.dueOn ?? 'non fixée'}</span>
+                {test.overdue && <span className="font-semibold text-signal">En retard</span>}
               </p>
               <Field label="Statut">
                 {({ id, describedBy }) => (

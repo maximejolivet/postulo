@@ -91,7 +91,7 @@ export function ApplicationDetailPage() {
 
   if (status === 'notfound') {
     return (
-      <section>
+      <section className="grid gap-3">
         <h1>Candidature introuvable</h1>
         <p>Elle n’existe pas ou ne vous appartient pas.</p>
         <Link to="/candidatures">Retour aux candidatures</Link>
@@ -99,7 +99,7 @@ export function ApplicationDetailPage() {
     );
   }
   if (status === 'loading') {
-    return <p aria-busy="true">Chargement…</p>;
+    return <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>;
   }
   if (status === 'error' || !application) {
     return (
@@ -117,7 +117,7 @@ export function ApplicationDetailPage() {
       <h1 id="titre-fiche">{application.title}</h1>
       <p className="text-muted-foreground">
         {application.company.name}
-        {application.endClientCompany && <> · pour le client final {application.endClientCompany.name}</>}
+        {application.endClientCompany && <span className="block text-sm">Pour le client final {application.endClientCompany.name}</span>}
       </p>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -261,7 +261,7 @@ export function ApplicationDetailPage() {
             {activities.map((activity) => (
               <li key={activity.id}>
                 <p>
-                  <strong>{label(activity.type)}</strong> · <time dateTime={activity.occurredAt}>{new Date(activity.occurredAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
+                  <strong>{label(activity.type)}</strong>{' '}<time className="tabular-nums text-muted-foreground" dateTime={activity.occurredAt}>{new Date(activity.occurredAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
                 </p>
                 {activity.content && <p className="whitespace-pre-wrap text-sm">{activity.content}</p>}
               </li>

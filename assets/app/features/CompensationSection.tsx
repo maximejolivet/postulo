@@ -93,16 +93,16 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
         <ul>
           {offers.map((offer) => (
             <li key={offer.id} className="grid gap-1 py-3 text-sm">
-              <p>
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <strong>{offer.fixedSalaryAnnual ? `${offer.fixedSalaryAnnual} ${offer.currency} brut / an` : 'Montant non renseigné'}</strong>
-                {offer.variableAmount && <> · variable {offer.variableAmount} {offer.currency}</>}
-                {offer.receivedOn && <> · reçue le {offer.receivedOn}</>}
+                {offer.variableAmount && <span>Variable {offer.variableAmount} {offer.currency}</span>}
+                {offer.receivedOn && <span>Reçue le {offer.receivedOn}</span>}
               </p>
-              <p className="text-xs text-muted-foreground">
-                Statut cadre/ETAM : {label(offer.employeeCategory)}
-                {offer.remoteDaysPerWeek !== null && <> · télétravail {offer.remoteDaysPerWeek} j/sem</>}
-                {offer.rttDays !== null && <> · RTT {offer.rttDays} j</>}
-                {offer.paidLeaveDays !== null && <> · congés {offer.paidLeaveDays} j</>}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <span>Statut cadre/ETAM : {label(offer.employeeCategory)}</span>
+                {offer.remoteDaysPerWeek !== null && <span>Télétravail {offer.remoteDaysPerWeek} j/sem</span>}
+                {offer.rttDays !== null && <span>RTT {offer.rttDays} j</span>}
+                {offer.paidLeaveDays !== null && <span>Congés {offer.paidLeaveDays} j</span>}
               </p>
               <Field label="Statut">
                 {({ id, describedBy }) => (

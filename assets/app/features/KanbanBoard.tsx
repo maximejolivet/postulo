@@ -87,7 +87,8 @@ function KanbanColumn({ column, stages, onSelectStage }: KanbanColumnProps) {
         <h2 id={`col-${column.id}`} className="grid gap-0.5 text-sm">
           <span className="font-semibold">{column.label}</span>
           <span className="text-xs font-normal text-muted-foreground">
-            ({column.applications.length}) · {categoryLabel(column.category)}
+            <span>({column.applications.length})</span>
+            <span>{categoryLabel(column.category)}</span>
           </span>
         </h2>
       </header>

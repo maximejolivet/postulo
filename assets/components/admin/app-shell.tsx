@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Briefcase, Building2, CalendarDays, CheckSquare, ChevronsUpDown, FileText, Handshake, LayoutDashboard, LogOut, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, CheckSquare, ChevronsUpDown, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
@@ -60,6 +61,7 @@ interface AppShellProps {
  */
 export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const title = TITLES[location.pathname] ?? (location.pathname.startsWith('/candidatures/') ? 'Candidature' : 'Postulo');
   const initials = userName.split(' ').map((part) => part.charAt(0)).join('').slice(0, 2).toUpperCase();
@@ -71,10 +73,16 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
     });
   }
 
+  // Les liens du tiroir mobile ignorent le mode replié (préférence de bureau).
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'flex h-10 items-center gap-2.5 rounded-md border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
+      'flex h-10 w-full items-center justify-start gap-2.5 rounded-md border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
       collapsed && 'justify-center px-0',
+      isActive ? 'border-primary bg-accent font-semibold' : 'border-transparent text-muted-foreground',
+    );
+  const drawerLinkClass = ({ isActive }: { isActive: boolean }) =>
+    cn(
+      'flex h-10 w-full items-center justify-start gap-2.5 rounded-md border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
       isActive ? 'border-primary bg-accent font-semibold' : 'border-transparent text-muted-foreground',
     );
 
@@ -87,13 +95,13 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
       <aside
         id="sidebar-toggle-target"
         aria-label="Barre latérale"
-        className={cn('flex flex-col gap-4 border-b border-border bg-card/60 px-3 py-3 transition-[width] md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r md:py-4', collapsed ? 'md:w-16' : 'md:w-60')}
+        className={cn('hidden flex-col gap-4 border-r border-border bg-card/60 px-3 py-4 transition-[width] md:sticky md:top-0 md:flex md:h-screen', collapsed ? 'md:w-16' : 'md:w-60')}
       >
         <div className={cn('flex items-center gap-2 px-2', collapsed && 'justify-center px-0')}>
           <span className={cn('font-serif text-xl font-semibold tracking-tight', collapsed && 'sr-only')}>Postulo</span>
         </div>
-        <nav aria-label="Navigation principale" className="-mx-1 overflow-x-auto md:overflow-visible">
-          <ul className="flex gap-1 md:grid md:gap-0.5">
+        <nav aria-label="Navigation principale" className="-mx-1">
+          <ul className="grid gap-0.5">
             {NAV.map((item) => (
               <li key={item.to} className="shrink-0">
                 <NavLink to={item.to} end={item.end} className={linkClass} title={collapsed ? item.label : undefined}>
@@ -122,6 +130,9 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6">
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawerOpen(true)} aria-label="Ouvrir la navigation" aria-haspopup="dialog">
+            <Menu />
+          </Button>
           <Button variant="ghost" size="icon" onClick={toggle} aria-expanded={!collapsed} aria-controls="sidebar-toggle-target" aria-label={collapsed ? 'Afficher la barre latérale' : 'Réduire la barre latérale'} className="hidden md:inline-flex">
             <PanelLeft />
           </Button>
@@ -166,6 +177,38 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
             </DropdownMenu>
           </div>
         </header>
+        <Dialog open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <DialogContent className="left-0 top-0 h-dvh w-72 max-w-[85vw] translate-x-0 translate-y-0 content-start justify-items-stretch rounded-none border-y-0 border-l-0 p-5 text-left md:hidden">
+            <DialogTitle className="font-serif text-xl">Postulo</DialogTitle>
+            <DialogDescription className="sr-only">Navigation principale</DialogDescription>
+            <nav aria-label="Navigation mobile" onClick={() => setDrawerOpen(false)}>
+              <ul className="mt-4 grid w-full gap-0.5">
+                {NAV.map((item) => (
+                  <li key={item.to}>
+                    <NavLink to={item.to} end={item.end} className={drawerLinkClass}>
+                      <item.icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  </li>
+                ))}
+                {isAdmin && (
+                  <li>
+                    <NavLink to="/admin" className={drawerLinkClass}>
+                      <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
+                      <span>Administration</span>
+                    </NavLink>
+                  </li>
+                )}
+                <li>
+                  <NavLink to="/parametres" className={drawerLinkClass}>
+                    <Settings className="size-4 shrink-0" aria-hidden="true" />
+                    <span>Paramètres</span>
+                  </NavLink>
+                </li>
+              </ul>
+            </nav>
+          </DialogContent>
+        </Dialog>
         <main id="contenu" className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
           <Outlet />
         </main>

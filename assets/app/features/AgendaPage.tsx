@@ -53,7 +53,7 @@ export function AgendaPage() {
   const todayKey = dayKey(new Date());
 
   return (
-    <section aria-labelledby="titre-agenda">
+    <section className="grid gap-6" aria-labelledby="titre-agenda">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 id="titre-agenda">Agenda</h1>
         <div role="group" aria-label="Affichage" className="inline-flex rounded-md border border-input bg-card p-0.5">
@@ -93,8 +93,8 @@ export function AgendaPage() {
               <ul>
                 {agenda.overdue.map((entry) => (
                   <li key={`${entry.kind}-${entry.id}`}>
-                    <strong>{entry.title}</strong> · échéance {entry.date} <span className="text-sm font-semibold text-signal">· En retard</span>
-                    {entry.application && <> · <Link to={`/candidatures/${entry.application.id}`}>{entry.application.title}</Link></>}
+                    <strong>{entry.title}</strong><span className="text-muted-foreground">échéance {entry.date}</span><span className="font-semibold text-signal">En retard</span>
+                    {entry.application && <Link to={`/candidatures/${entry.application.id}`} className="underline-offset-4 hover:underline">{entry.application.title}</Link>}
                   </li>
                 ))}
               </ul>
@@ -108,8 +108,8 @@ export function AgendaPage() {
               <ul>
                 {agenda.items.filter((entry) => !entry.overdue).map((entry) => (
                   <li key={`${entry.kind}-${entry.id}`}>
-                    <time dateTime={entry.date ?? undefined}>{formatWhen(entry)}</time> · {entry.title}
-                    {entry.application && <> · <Link to={`/candidatures/${entry.application.id}`}>{entry.application.title}</Link></>}
+                    <time dateTime={entry.date ?? undefined} className="tabular-nums text-muted-foreground">{formatWhen(entry)}</time><span>{entry.title}</span>
+                    {entry.application && <Link to={`/candidatures/${entry.application.id}`} className="underline-offset-4 hover:underline">{entry.application.title}</Link>}
                   </li>
                 ))}
               </ul>

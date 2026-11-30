@@ -45,7 +45,7 @@ export function TasksPage() {
   }
 
   return (
-    <section aria-labelledby="titre-taches">
+    <section className="grid gap-6" aria-labelledby="titre-taches">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 id="titre-taches">Tâches et relances</h1>
         <div role="group" aria-label="Filtrer" className="inline-flex rounded-md border border-input bg-card p-0.5">
@@ -67,16 +67,18 @@ export function TasksPage() {
 
       <TaskForm onCreated={() => { setAnnouncement('Tâche créée.'); void load(); }} />
 
-      {loading && <p aria-busy="true">Chargement…</p>}
+      {loading && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
       {!loading && tasks.length === 0 && <p className="text-sm text-muted-foreground">Aucune tâche dans cette vue.</p>}
       {!loading && tasks.length > 0 && (
         <ul className="divide-y divide-border border-y border-border">
           {tasks.map((task) => (
             <li key={task.id} className="grid gap-1 py-3 text-sm">
-              <p>
-                <strong>{task.title}</strong> · {label(task.type)} · échéance {task.dueOn}
-                {task.overdue && <span className="text-sm font-semibold text-signal"> · En retard</span>}
-                {task.status === 'terminée' && <span> · Terminée</span>}
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <strong>{task.title}</strong>
+                <span className="text-muted-foreground">{label(task.type)}</span>
+                <span className="text-muted-foreground">échéance {task.dueOn}</span>
+                {task.overdue && <span className="font-semibold text-signal">En retard</span>}
+                {task.status === 'terminée' && <span className="text-muted-foreground">Terminée</span>}
               </p>
               {task.application && <p className="text-xs text-muted-foreground">Candidature : {task.application.title}</p>}
               <div className="flex flex-wrap items-center gap-2">

@@ -49,7 +49,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
   }
 
   return (
-    <section aria-labelledby="titre-parametres">
+    <section className="grid gap-6" aria-labelledby="titre-parametres">
       <h1 id="titre-parametres">Paramètres</h1>
 
       <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-apparence">
@@ -86,7 +86,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
       <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-export">
         <h2 id="titre-export">Exporter mes données</h2>
         <p>Un fichier JSON contient vos entreprises, contacts, offres, candidatures, historiques, activités, tâches, entretiens, tests et propositions. Les fichiers des documents se téléchargent depuis la rubrique Documents.</p>
-        <a className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90" href="/api/account/export">
+        <a className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 justify-self-start" href="/api/account/export">
           Télécharger l’export (JSON)
         </a>
       </section>
@@ -101,7 +101,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
             {error}
           </p>
         )}
-        <form onSubmit={handleDelete} noValidate>
+        <form onSubmit={handleDelete} noValidate className="grid max-w-xl gap-4">
           <Field label={`Tapez exactement « ${CONFIRMATION} »`} error={errors.confirm}>
             {({ id, describedBy, invalid }) => <Input id={id} value={confirm} autoComplete="off" aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setConfirm(e.target.value)} />}
           </Field>

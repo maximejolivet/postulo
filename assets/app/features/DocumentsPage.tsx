@@ -91,7 +91,7 @@ export function DocumentsPage() {
   }
 
   return (
-    <section aria-labelledby="titre-documents">
+    <section className="grid gap-6" aria-labelledby="titre-documents">
       <h1 id="titre-documents">Documents</h1>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -148,8 +148,8 @@ export function DocumentsPage() {
           {documents.map((doc) => (
             <li key={doc.id} className="grid gap-1 py-3 text-sm">
               <p>
-                <strong>{doc.label}</strong> · {doc.type} · {formatSize(doc.sizeBytes)}
-                {doc.application && <> · <a href={`/candidatures/${doc.application.id}`}>{doc.application.title}</a></>}
+                <strong>{doc.label}</strong><span className="text-muted-foreground">{doc.type}</span><span className="tabular-nums text-muted-foreground">{formatSize(doc.sizeBytes)}</span>
+                {doc.application && <a href={`/candidatures/${doc.application.id}`} className="underline-offset-4 hover:underline">{doc.application.title}</a>}
               </p>
               <div className="flex flex-wrap items-center gap-2">
                 <a className="inline-flex h-10 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${doc.id}/download`}>

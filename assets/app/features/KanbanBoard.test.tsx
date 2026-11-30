@@ -22,6 +22,7 @@ function application(id: string, title: string, stageId: string, stageLabel: str
     closingReason: null,
     archived: false,
     sentDateMissing: false,
+    needsFollowUp: false,
     updatedAt: '2026-11-30T10:00:00+00:00',
   };
 }

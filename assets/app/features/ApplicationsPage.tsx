@@ -98,6 +98,9 @@ export function ApplicationsPage() {
               Tableau
             </button>
           </div>
+          <a className="button-link secondary" href={`/api/applications/export.csv?${query.slice(1)}${showArchived ? '&archived=1' : ''}`}>
+            Exporter en CSV
+          </a>
           <button type="button" onClick={() => setCreating((current) => !current)}>
             {creating ? 'Fermer' : 'Nouvelle candidature'}
           </button>

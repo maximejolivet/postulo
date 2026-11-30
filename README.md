@@ -4,7 +4,7 @@ Application personnelle, auto-hébergeable, en français : suivi des candidature
 
 Architecture : **monolithe** Symfony + React dans un seul dépôt. Symfony sert la page de l'interface (React compilé par Vite) et l'API JSON, sur la même origine. Voir `docs/ARCHITECTURE.md`.
 
-Statut : **phase 2 (entreprises, contacts, offres, candidatures, Kanban)** livrée en grande partie. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
+Statut : **phase 3 (tâches, relances, entretiens, agenda, tableau de bord, export CSV)** livrée. Phase 2 livrée en grande partie. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
 
 ## Prérequis
 
@@ -99,6 +99,13 @@ La CI (`.github/workflows/ci.yml`) exécute ces vérifications sur chaque push e
 - Limitation des tentatives : 5 échecs par identifiant et par réseau sur 15 minutes, puis réponse `429`.
 - Pas d'inscription publique : les comptes sont créés par la commande ci-dessus.
 - Les messages d'erreur de connexion sont génériques.
+
+## Limites de la phase 3
+
+- Le tableau de bord n'affiche pas encore les propositions salariales (phase 4, rémunération).
+- Une tâche doit être rattachée à une candidature dans l'interface (l'API accepte aussi une entreprise).
+- Les entretiens se saisissent en heure de Paris ; le calendrier est mensuel, sans vue semaine.
+- Les indicateurs de période utilisent les 90 derniers jours par défaut ; la période n'est pas encore modifiable dans l'interface.
 
 ## Limites de la phase 2
 

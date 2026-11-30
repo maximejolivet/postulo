@@ -1,6 +1,6 @@
 # Roadmap
 
-Statut global : **Phase 2 livrée en grande partie** (voir `README.md`, section « Limites de la phase 2 »). Phases 0 et 1 terminées. (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
+Statut global : **Phase 3 livrée** (tâches, relances, entretiens, tests techniques, agenda, tableau de bord, export CSV). Phases 0, 1 et 2 terminées (limites de la phase 2 dans `README.md`). (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
 
 Source : CLAUDE.md, section « Roadmap ». Les ajustements proposés sont signalés et listés dans `PHASE0_REVIEW.md`.
 

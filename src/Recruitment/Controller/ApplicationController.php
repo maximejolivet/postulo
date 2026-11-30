@@ -24,6 +24,8 @@ use App\Recruitment\Repository\StageHistoryRepository;
 use App\Recruitment\Search\ApplicationIndexer;
 use App\Recruitment\Search\ApplicationSearchIndex;
 use App\Recruitment\Service\ApplicationPipeline;
+use App\Shared\Api\Clock;
+use App\Task\Repository\TaskRepository;
 use App\Shared\Api\ApiInput;
 use App\Shared\Api\DomainRuleViolation;
 use App\Shared\Api\Page;
@@ -58,6 +60,7 @@ final class ApplicationController extends AbstractController
         private readonly ApplicationSearchIndex $searchIndex,
         private readonly EntityManagerInterface $entityManager,
         private readonly ApiInput $input,
+        private readonly TaskRepository $tasks,
     ) {
     }
 
@@ -75,7 +78,9 @@ final class ApplicationController extends AbstractController
 
         [$items, $total] = $this->applications->paginate($user, $ids, $stage, $archived, $closed, $page, $perPage);
 
-        return $this->json((new Page(array_map([$this, 'serializeSummary'], $items), $total, $page, $perPage))->toArray());
+        $followUps = $this->followUpIds($user);
+
+        return $this->json((new Page(array_map(fn (Application $a) => $this->serializeSummary($a, $followUps), $items), $total, $page, $perPage))->toArray());
     }
 
     /** Tableau Kanban : colonnes des étapes actives, cartes non archivées, dans l'ordre (UC-06). */
@@ -86,6 +91,7 @@ final class ApplicationController extends AbstractController
         $user = $this->getUser();
         $ids = $this->searchIds($user, $request->query->getString('q'));
         $cards = $this->applications->findBoardForOwner($user, $ids);
+        $followUps = $this->followUpIds($user);
 
         $columns = [];
         foreach ($this->stages->findActiveForOwner($user) as $stage) {
@@ -99,7 +105,7 @@ final class ApplicationController extends AbstractController
         foreach ($cards as $card) {
             $key = (string) $card->getStage()->getId();
             if (isset($columns[$key])) {
-                $columns[$key]['applications'][] = $this->serializeSummary($card);
+                $columns[$key]['applications'][] = $this->serializeSummary($card, $followUps);
             }
         }
 
@@ -381,9 +387,20 @@ final class ApplicationController extends AbstractController
     }
 
     /** @return array<string, mixed> */
-    private function serializeSummary(Application $application): array
+    /** @return list<string> candidatures « À relancer » (BR-30) */
+    private function followUpIds(User $user): array
+    {
+        return $this->tasks->applicationIdsNeedingFollowUp($user, Clock::today($user));
+    }
+
+    /**
+     * @param list<string> $followUpIds
+     * @return array<string, mixed>
+     */
+    private function serializeSummary(Application $application, array $followUpIds = []): array
     {
         return [
+            'needsFollowUp' => \in_array((string) $application->getId(), $followUpIds, true),
             'id' => $application->getId(),
             'title' => $application->getTitle(),
             'company' => ['id' => $application->getCompany()->getId(), 'name' => $application->getCompany()->getName()],
@@ -409,7 +426,12 @@ final class ApplicationController extends AbstractController
     {
         $jobOffer = $application->getJobOffer();
 
-        return array_merge($this->serializeSummary($application), [
+        $user = $application->getOwner();
+        $followUps = $this->followUpIds($user);
+        $nextAction = $this->tasks->nextOpenDueDate($application);
+
+        return array_merge($this->serializeSummary($application, $followUps), [
+            'nextActionOn' => $nextAction?->format('Y-m-d'),
             'notes' => $application->getNotes(),
             'jobOffer' => $jobOffer ? ['id' => $jobOffer->getId(), 'title' => $jobOffer->getTitle()] : null,
             'contacts' => array_values(array_map(

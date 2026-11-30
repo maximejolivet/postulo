@@ -105,4 +105,25 @@ abstract class ApiTestCase extends WebTestCase
     {
         return json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
     }
+
+    /** Jour courant dans le fuseau de l'utilisateur de test (Europe/Paris), décalé de $days. */
+    protected function day(int $days = 0): string
+    {
+        return (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->modify(sprintf('%+d days', $days))->format('Y-m-d');
+    }
+
+    /** Crée une entreprise et une candidature ; retourne la candidature. @return array<string, mixed> */
+    protected function createApplication(string $title, string $stageLabel = 'À contacter', ?string $sentOn = null, string $company = 'Acme'): array
+    {
+        $companyId = (string) ($this->api('POST', '/api/companies', ['name' => $company, 'type' => 'ESN'])['data']['id'] ?? '');
+        if ('' === $companyId) {
+            $companyId = (string) $this->api('GET', '/api/companies?q='.rawurlencode($company))['data']['items'][0]['id'];
+        }
+        $body = ['title' => $title, 'companyId' => $companyId, 'stageId' => $this->stageIds()[$stageLabel], 'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'direct'];
+        if (null !== $sentOn) {
+            $body['sentOn'] = $sentOn;
+        }
+
+        return $this->api('POST', '/api/applications', $body)['data'];
+    }
 }

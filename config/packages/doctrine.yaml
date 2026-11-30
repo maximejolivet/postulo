@@ -34,6 +34,16 @@ doctrine:
                 is_bundle: false
                 dir: '%kernel.project_dir%/src/Activity/Entity'
                 prefix: 'App\Activity\Entity'
+            Task:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Task/Entity'
+                prefix: 'App\Task\Entity'
+            Interview:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Interview/Entity'
+                prefix: 'App\Interview\Entity'
 
 when@test:
     doctrine:

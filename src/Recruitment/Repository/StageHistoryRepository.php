@@ -22,4 +22,21 @@ class StageHistoryRepository extends ServiceEntityRepository
     {
         return $this->findBy(['application' => $application], ['changedAt' => 'ASC', 'id' => 'ASC']);
     }
+
+    /**
+     * Historique de plusieurs candidatures en une requête (tableau de bord, évite le N+1).
+     * @param list<Application> $applications
+     * @return list<StageHistory>
+     */
+    public function findForApplications(array $applications): array
+    {
+        if ([] === $applications) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('h')
+            ->where('h.application IN (:apps)')->setParameter('apps', $applications)
+            ->orderBy('h.changedAt', 'ASC')
+            ->getQuery()->getResult();
+    }
 }

@@ -86,6 +86,7 @@ export interface ApplicationSummary {
   closingReason: string | null;
   archived: boolean;
   sentDateMissing: boolean;
+  needsFollowUp: boolean;
   updatedAt: string;
 }
 
@@ -97,6 +98,7 @@ export interface ApplicationDetail extends ApplicationSummary {
   archivedAt: string | null;
   createdAt: string;
   possibleDuplicateIds?: string[];
+  nextActionOn: string | null;
 }
 
 export interface BoardColumn {
@@ -119,4 +121,69 @@ export interface Activity {
   content: string | null;
   contacts: { id: string; displayName: string }[];
   createdAt: string;
+}
+
+export interface TaskItem {
+  id: string;
+  title: string;
+  type: string;
+  status: string;
+  dueOn: string;
+  overdue: boolean;
+  completedAt: string | null;
+  application: { id: string; title: string } | null;
+  company: NamedRef | null;
+}
+
+export interface Interview {
+  id: string;
+  type: string;
+  status: string;
+  startsAt: string;
+  endsAt: string | null;
+  location: string | null;
+  report: string | null;
+  participants: { id: string; displayName: string }[];
+}
+
+export interface TechnicalTest {
+  id: string;
+  platform: string | null;
+  instructions: string | null;
+  dueOn: string | null;
+  status: string;
+  result: string;
+  notes: string | null;
+  overdue: boolean;
+}
+
+export interface AgendaEntry {
+  kind: 'task' | 'test' | 'interview';
+  id: string;
+  title: string;
+  /** Jour (AAAA-MM-JJ) pour les tâches et tests, instant ISO local pour les entretiens. */
+  date: string | null;
+  overdue: boolean;
+  application: { id: string; title: string } | null;
+}
+
+export interface Agenda {
+  period: { from: string; to: string };
+  overdue: AgendaEntry[];
+  items: AgendaEntry[];
+}
+
+export interface Dashboard {
+  period: { from: string; to: string };
+  activeApplications: number;
+  sent: {
+    count: number;
+    responded: number;
+    responseRate: number | null;
+    withInterview: number;
+    interviewRate: number | null;
+  };
+  upcomingInterviews: number;
+  followUps: { due: number; overdue: number };
+  proposals: null;
 }

@@ -197,3 +197,25 @@ textarea { min-height: 5rem; }
   .board { grid-auto-columns: 85%; }
   .toolbar-actions { width: 100%; }
 }
+
+/* Tableau de bord, agenda, suivi (phase 3) */
+.kpis { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); margin-top: 1rem; }
+.kpi { border: 1px solid var(--color-border); border-radius: 10px; padding: 0.9rem; }
+.kpi h2 { font-size: 0.95rem; margin: 0 0 0.25rem; }
+.kpi-value { font-size: 1.9rem; font-weight: 700; margin: 0.1rem 0; }
+.kpi .hint { font-size: 0.85rem; margin: 0; }
+.month-label { font-weight: 600; min-width: 10rem; text-align: center; text-transform: capitalize; }
+.calendar { table-layout: fixed; }
+.calendar th { font-size: 0.85rem; }
+.calendar td { border: 1px solid var(--color-border); height: 6.5rem; vertical-align: top; width: 14%; padding: 0.3rem; }
+.calendar td.outside { color: var(--color-text-muted); }
+.calendar td ul { font-size: 0.8rem; margin: 0.25rem 0 0; padding-left: 1rem; }
+.calendar td[aria-current="date"] { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.day-number { font-weight: 600; }
+.inline-form { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.inline-form .field { margin-bottom: 0; min-width: 9rem; }
+.task-list { list-style: none; padding: 0; }
+.task { border-bottom: 1px solid var(--color-border); padding: 0.6rem 0; }
+.task p { margin: 0.1rem 0; }
+.button-link { border-radius: 6px; display: inline-block; font-weight: 600; line-height: 1; min-height: 44px; padding: 0.7rem 1rem; text-decoration: none; box-sizing: border-box; }
+.button-link.secondary { border: 1px solid var(--color-border); color: var(--color-text); }

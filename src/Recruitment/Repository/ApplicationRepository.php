@@ -66,12 +66,33 @@ class ApplicationRepository extends ServiceEntityRepository
      */
     public function paginate(User $owner, ?array $ids, ?PipelineStage $stage, ?bool $archived, ?bool $closed, int $page, int $perPage): array
     {
+        $qb = $this->filtered($owner, $ids, $stage, $archived, $closed);
+        $total = (int) (clone $qb)->select('COUNT(a.id)')->getQuery()->getSingleScalarResult();
+        $items = $qb->orderBy('a.updatedAt', 'DESC')->addOrderBy('a.id', 'DESC')
+            ->setFirstResult(Page::offset($page, $perPage))
+            ->setMaxResults($perPage)
+            ->getQuery()->getResult();
+
+        return [$items, $total];
+    }
+
+    /** Toutes les candidatures correspondant aux filtres, pour l'export CSV (BR-50). @return list<Application> */
+    public function findAllFiltered(User $owner, ?array $ids, ?PipelineStage $stage, ?bool $archived, ?bool $closed): array
+    {
+        return $this->filtered($owner, $ids, $stage, $archived, $closed)
+            ->orderBy('a.updatedAt', 'DESC')->addOrderBy('a.id', 'DESC')
+            ->getQuery()->getResult();
+    }
+
+    private function filtered(User $owner, ?array $ids, ?PipelineStage $stage, ?bool $archived, ?bool $closed): \Doctrine\ORM\QueryBuilder
+    {
         $qb = $this->createQueryBuilder('a')->where('a.owner = :owner')->setParameter('owner', $owner);
         if (null !== $ids) {
-            if ([] === $ids) {
-                return [[], 0];
+            // Recherche sans résultat : on force une condition vide plutôt que de ne rien filtrer.
+            $qb->andWhere([] === $ids ? '1 = 0' : 'a.id IN (:ids)');
+            if ([] !== $ids) {
+                $qb->setParameter('ids', $ids);
             }
-            $qb->andWhere('a.id IN (:ids)')->setParameter('ids', $ids);
         }
         if (null !== $stage) {
             $qb->andWhere('a.stage = :stage')->setParameter('stage', $stage);
@@ -82,13 +103,8 @@ class ApplicationRepository extends ServiceEntityRepository
         if (null !== $closed) {
             $qb->andWhere($closed ? 'a.closedAt IS NOT NULL' : 'a.closedAt IS NULL');
         }
-        $total = (int) (clone $qb)->select('COUNT(a.id)')->getQuery()->getSingleScalarResult();
-        $items = $qb->orderBy('a.updatedAt', 'DESC')->addOrderBy('a.id', 'DESC')
-            ->setFirstResult(Page::offset($page, $perPage))
-            ->setMaxResults($perPage)
-            ->getQuery()->getResult();
 
-        return [$items, $total];
+        return $qb;
     }
 
     /**
@@ -130,4 +146,25 @@ class ApplicationRepository extends ServiceEntityRepository
     {
         return $this->findBy([], ['id' => 'ASC']);
     }
+
+    /** Candidatures envoyées dont la date d'envoi tombe dans la période (BR-53). @return list<Application> */
+    public function findSentBetween(User $owner, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.owner = :owner')->andWhere('a.sentOn BETWEEN :from AND :to')
+            ->setParameter('owner', $owner)->setParameter('from', $from)->setParameter('to', $to)
+            ->orderBy('a.sentOn', 'ASC')->addOrderBy('a.id', 'ASC')
+            ->getQuery()->getResult();
+    }
+
+    /** Candidatures actives : ni clôturées ni archivées (BR-52). */
+    public function countActive(User $owner): int
+    {
+        return (int) $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->where('a.owner = :owner')->andWhere('a.closedAt IS NULL')->andWhere('a.archivedAt IS NULL')
+            ->setParameter('owner', $owner)
+            ->getQuery()->getSingleScalarResult();
+    }
+
 }

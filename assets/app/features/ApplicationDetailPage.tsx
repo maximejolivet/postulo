@@ -8,6 +8,7 @@ import { ACTIVITY_TYPES, CLOSING_REASONS, closesApplication, label } from '../re
 const END_OF_COLUMN = Number.MAX_SAFE_INTEGER;
 import type { Activity, ApplicationDetail, HistoryEntry, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
+import { ApplicationFollowUps } from './ApplicationFollowUps';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
 export function ApplicationDetailPage() {
@@ -124,6 +125,7 @@ export function ApplicationDetailPage() {
       )}
       {application.archived && <p className="warning">Cette candidature est archivée.</p>}
       {application.sentDateMissing && <p className="warning">Étape avancée sans date d’envoi renseignée.</p>}
+      {application.needsFollowUp && <p className="warning">À relancer : une relance est due.</p>}
 
       <section aria-labelledby="titre-resume" className="panel">
         <h2 id="titre-resume">Résumé</h2>
@@ -263,6 +265,8 @@ export function ApplicationDetailPage() {
           </ul>
         )}
       </section>
+
+      <ApplicationFollowUps applicationId={application.id} onChanged={() => void load()} />
 
       <section aria-labelledby="titre-suppression" className="panel danger-zone">
         <h2 id="titre-suppression">Supprimer définitivement</h2>

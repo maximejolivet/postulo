@@ -114,6 +114,7 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
           <span>{label(application.origin)}</span>
           <span> · Priorité : {label(application.priority)}</span>
           {application.sentDateMissing && <span className="warning"> · Date d’envoi manquante</span>}
+          {application.needsFollowUp && <span className="warning"> · À relancer</span>}
           {application.archived && <span> · Archivée</span>}
         </p>
         <label className="card-stage">

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { apiRequest, resetCsrfToken } from './api';
 import { applyTheme } from '@/lib/theme';
-import { Layout } from './components/Layout';
+import { AppShell } from '@/components/admin/app-shell';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
 import { AgendaPage } from './features/AgendaPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
@@ -58,7 +58,7 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<Layout onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} isAdmin={session.user.isAdmin} />}>
+      <Route element={<AppShell onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} isAdmin={session.user.isAdmin} />}>
         <Route path="/" element={<DashboardPage displayName={session.user.displayName} />} />
         <Route path="/candidatures" element={<ApplicationsPage />} />
         <Route path="/candidatures/:id" element={<ApplicationDetailPage />} />

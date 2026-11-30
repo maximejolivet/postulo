@@ -54,4 +54,17 @@ final class AccountApiTest extends ApiTestCase
         self::assertSame(1, $this->api('GET', '/api/applications')['data']['total'], 'les données des autres comptes sont intactes');
         self::assertNull($this->entityManager->getRepository(\App\Identity\Entity\User::class)->findOneByEmail('ada@example.test'));
     }
+
+    public function testPreferencesAcceptKnownThemeAndTimezoneOnly(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+
+        $ok = $this->api('PATCH', '/api/account/preferences', ['theme' => 'dark', 'timezone' => 'Europe/London']);
+        self::assertSame(200, $ok['status']);
+        self::assertSame('dark', $ok['data']['theme']);
+        self::assertSame('Europe/London', $this->api('GET', '/api/me')['data']['timezone'], 'préférence enregistrée (BR-03)');
+
+        self::assertSame(422, $this->api('PATCH', '/api/account/preferences', ['theme' => 'néon'])['status']);
+        self::assertSame(422, $this->api('PATCH', '/api/account/preferences', ['timezone' => 'Mars/Olympus'])['status']);
+    }
 }

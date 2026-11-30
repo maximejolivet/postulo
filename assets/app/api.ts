@@ -51,7 +51,7 @@ function parseErrors(value: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(value).filter(([, message]) => typeof message === 'string')) as Record<string, string>;
 }
 
-export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export async function apiRequest<T>(path: string, options: { method?: HttpMethod; body?: unknown } = {}): Promise<T> {
   const method = options.method ?? 'GET';

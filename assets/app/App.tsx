@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { apiRequest, resetCsrfToken } from './api';
+import { applyTheme } from '@/lib/theme';
 import { Layout } from './components/Layout';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
 import { AgendaPage } from './features/AgendaPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
+import { AdminPage } from './features/AdminPage';
 import { DocumentsPage } from './features/DocumentsPage';
 import { SettingsPage } from './features/SettingsPage';
 import { TasksPage } from './features/TasksPage';
@@ -23,6 +25,12 @@ export function App() {
       .then((user) => setSession({ status: 'authenticated', user }))
       .catch(() => setSession({ status: 'anonymous' }));
   }, []);
+
+  useEffect(() => {
+    if (session.status === 'authenticated') {
+      applyTheme(session.user.theme);
+    }
+  }, [session]);
 
   const handleLogin = useCallback((user: CurrentUser) => setSession({ status: 'authenticated', user }), []);
 
@@ -50,7 +58,7 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<Layout onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} />}>
+      <Route element={<Layout onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} isAdmin={session.user.isAdmin} />}>
         <Route path="/" element={<DashboardPage displayName={session.user.displayName} />} />
         <Route path="/candidatures" element={<ApplicationsPage />} />
         <Route path="/candidatures/:id" element={<ApplicationDetailPage />} />
@@ -60,7 +68,8 @@ export function App() {
         <Route path="/taches" element={<TasksPage />} />
         <Route path="/agenda" element={<AgendaPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
-        <Route path="/parametres" element={<SettingsPage onAccountDeleted={handleLogout} />} />
+        <Route path="/admin" element={session.user.isAdmin ? <AdminPage /> : <Navigate to="/" replace />} />
+        <Route path="/parametres" element={<SettingsPage onAccountDeleted={handleLogout} user={session.user} onPreferencesChanged={(user) => setSession({ status: 'authenticated', user })} />} />
       </Route>
       <Route path="/connexion" element={<Navigate to="/" replace />} />
     </Routes>

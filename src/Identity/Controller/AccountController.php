@@ -27,6 +27,7 @@ final class AccountController extends AbstractController
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly ApiInput $input,
         private readonly TokenStorageInterface $tokenStorage,
+        private readonly \Doctrine\ORM\EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -40,6 +41,24 @@ final class AccountController extends AbstractController
         $response->headers->set('Cache-Control', 'no-store');
 
         return $response;
+    }
+
+    #[Route('/api/account/preferences', name: 'api_account_preferences', methods: ['PATCH'])]
+    public function preferences(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        $data = $this->input->validate($this->input->body($request), new Assert\Collection(
+            fields: [
+                'theme' => new Assert\Optional([new Assert\Choice(choices: ['light', 'dark', 'system'], message: 'Thème inconnu.')]),
+                'timezone' => new Assert\Optional([new Assert\Timezone(message: 'Fuseau horaire inconnu.')]),
+            ],
+            allowExtraFields: false,
+        ));
+        $user->updatePreferences((string) ($data['timezone'] ?? $user->getTimezone()), (string) ($data['theme'] ?? $user->getTheme()));
+        $this->entityManager->flush();
+
+        return $this->json(['timezone' => $user->getTimezone(), 'theme' => $user->getTheme()]);
     }
 
     #[Route('/api/account', name: 'api_account_delete', methods: ['DELETE'])]

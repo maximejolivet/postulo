@@ -12,6 +12,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Bundle\SecurityBundle\Security;
+use App\Identity\Entity\User;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 
 /**
@@ -20,7 +22,7 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  */
 final class ApiExceptionSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private readonly LoggerInterface $logger)
+    public function __construct(private readonly LoggerInterface $logger, private readonly Security $security)
     {
     }
 
@@ -37,7 +39,15 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         }
 
         $exception = $event->getThrowable();
-        if ($exception instanceof AuthenticationException || $exception instanceof AccessDeniedException) {
+        if ($exception instanceof AuthenticationException) {
+            return;
+        }
+        // Utilisateur connecté sans le rôle requis : 403 en JSON. Un visiteur anonyme reste géré par le pare-feu (401).
+        if ($exception instanceof AccessDeniedException) {
+            if ($this->security->getUser() instanceof User) {
+                $event->setResponse($this->problem(403, 'Accès réservé aux administrateurs.'));
+            }
+
             return;
         }
 

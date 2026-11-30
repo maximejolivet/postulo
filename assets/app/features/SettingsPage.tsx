@@ -1,13 +1,35 @@
 import { type FormEvent, useState } from 'react';
 import { ApiError, apiRequest, resetCsrfToken } from '../api';
 import { Field } from '../components/Field';
+import { Select } from '@/components/ui/select';
+import type { CurrentUser } from '../types';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
 
 /** Paramètres : export des données et suppression du compte (UC-19). */
-export function SettingsPage({ onAccountDeleted }: { onAccountDeleted: () => void }) {
+const THEMES = [
+  { value: 'system', label: 'Suivre le système' },
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+] as const;
+
+const TIMEZONES = ['Europe/Paris', 'Europe/London', 'Europe/Berlin', 'America/Montreal', 'UTC'] as const;
+
+export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: { onAccountDeleted: () => void; user: CurrentUser; onPreferencesChanged: (user: CurrentUser) => void }) {
+  const [prefError, setPrefError] = useState<string | null>(null);
+
+  async function savePreferences(patch: { theme?: string; timezone?: string }) {
+    setPrefError(null);
+    try {
+      await apiRequest('/api/account/preferences', { method: 'PATCH', body: patch });
+      onPreferencesChanged({ ...user, ...patch } as CurrentUser);
+    } catch (caught) {
+      setPrefError(caught instanceof ApiError ? caught.message : 'Enregistrement impossible.');
+    }
+  }
+
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +51,37 @@ export function SettingsPage({ onAccountDeleted }: { onAccountDeleted: () => voi
   return (
     <section aria-labelledby="titre-parametres">
       <h1 id="titre-parametres">Paramètres</h1>
+
+      <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-apparence">
+        <h2 id="titre-apparence">Apparence et fuseau horaire</h2>
+        {prefError && (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            {prefError}
+          </p>
+        )}
+        <Field label="Thème">
+          {({ id, describedBy }) => (
+            <Select id={id} value={user.theme} aria-describedby={describedBy} onChange={(e) => void savePreferences({ theme: e.target.value })}>
+              {THEMES.map((theme) => (
+                <option key={theme.value} value={theme.value}>
+                  {theme.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Fuseau horaire" hint="Sert au calcul des retards et à l'affichage des horaires d'entretien.">
+          {({ id, describedBy }) => (
+            <Select id={id} value={user.timezone} aria-describedby={describedBy} onChange={(e) => void savePreferences({ timezone: e.target.value })}>
+              {TIMEZONES.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </section>
 
       <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-export">
         <h2 id="titre-export">Exporter mes données</h2>

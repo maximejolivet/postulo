@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Briefcase, Building2, CalendarDays, CheckSquare, FileText, LayoutDashboard, LogOut, Settings, Users, Handshake } from 'lucide-react';
+import { Briefcase, Building2, CalendarDays, CheckSquare, FileText, LayoutDashboard, LogOut, Settings, ShieldCheck, Users, Handshake } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -17,13 +17,14 @@ const NAV = [
 interface LayoutProps {
   onLogout: () => void;
   userName: string;
+  isAdmin: boolean;
 }
 
 /**
  * Structure : navigation latérale sur bureau, en tête compacte sur mobile.
  * L'élément actif est repéré par une barre et le gras, pas seulement par la couleur.
  */
-export function Layout({ onLogout, userName }: LayoutProps) {
+export function Layout({ onLogout, userName, isAdmin }: LayoutProps) {
   return (
     <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-2">
@@ -50,6 +51,14 @@ export function Layout({ onLogout, userName }: LayoutProps) {
                 </NavLink>
               </li>
             ))}
+            {isAdmin && (
+              <li className="shrink-0">
+                <NavLink to="/admin" className={({ isActive }) => cn('flex h-10 items-center gap-2.5 rounded-md border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent', isActive ? 'border-primary bg-accent font-semibold' : 'border-transparent text-muted-foreground')}>
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                  Administration
+                </NavLink>
+              </li>
+            )}
             <li className="shrink-0">
               <NavLink
                 to="/parametres"

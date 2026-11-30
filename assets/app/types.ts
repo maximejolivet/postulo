@@ -6,6 +6,18 @@ export interface CurrentUser {
   displayName: string;
   timezone: string;
   theme: 'light' | 'dark' | 'system';
+  isAdmin: boolean;
+}
+
+export interface AdminAccount {
+  id: string;
+  email: string;
+  displayName: string;
+  isAdmin: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+  applications: number;
+  documents: number;
 }
 
 export interface Page<T> {

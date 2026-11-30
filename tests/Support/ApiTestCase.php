@@ -56,7 +56,7 @@ abstract class ApiTestCase extends WebTestCase
         return $user;
     }
 
-    protected function loginAs(User $user): void
+    protected function loginAs(User $user, ?string $password = null): void
     {
         $this->client->request('GET', '/api/csrf-token');
         $token = $this->decode()['token'];
@@ -64,7 +64,7 @@ abstract class ApiTestCase extends WebTestCase
             'POST',
             '/api/login',
             server: ['CONTENT_TYPE' => 'application/json', 'HTTP_X_CSRF_TOKEN' => $token],
-            content: json_encode(['email' => $user->getEmail(), 'password' => $this->passwords[$user->getEmail()] ?? self::PASSWORD], \JSON_THROW_ON_ERROR),
+            content: json_encode(['email' => $user->getEmail(), 'password' => $password ?? $this->passwords[$user->getEmail()] ?? self::PASSWORD], \JSON_THROW_ON_ERROR),
         );
         $this->csrfToken = '';
         $this->client->request('GET', '/api/csrf-token');
@@ -88,7 +88,7 @@ abstract class ApiTestCase extends WebTestCase
 
         return [
             'status' => $response->getStatusCode(),
-            'data' => '' === $content ? null : json_decode($content, true, 512, \JSON_THROW_ON_ERROR),
+            'data' => str_starts_with($content, '{') || str_starts_with($content, '[') ? json_decode($content, true, 512, \JSON_THROW_ON_ERROR) : null,
         ];
     }
 

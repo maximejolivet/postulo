@@ -108,6 +108,38 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->touch();
     }
 
+    /** Préférences d'affichage (BR-03). */
+    public function updatePreferences(string $timezone, string $theme): void
+    {
+        $this->timezone = $timezone;
+        $this->theme = $theme;
+        $this->touch();
+    }
+
+    public function isAdmin(): bool
+    {
+        return \in_array('ROLE_ADMIN', $this->roles, true);
+    }
+
+    public function grantAdmin(): void
+    {
+        if (!$this->isAdmin()) {
+            $this->roles[] = 'ROLE_ADMIN';
+            $this->touch();
+        }
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getLastLoginAt(): ?\DateTimeImmutable
+    {
+        return $this->lastLoginAt;
+    }
+
+    /** Nouveau mot de passe, déjà haché (réinitialisation par un administrateur). */
     public function markLogin(): void
     {
         $this->lastLoginAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));

@@ -24,3 +24,9 @@
 ###> postulo backups ###
 /backups/
 ###< postulo backups ###
+
+###> playwright artifacts ###
+/.playwright-mcp/
+*.png
+!docs/**/*.png
+###< playwright artifacts ###

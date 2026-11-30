@@ -1,6 +1,6 @@
 # Roadmap
 
-Statut global : **Phase 0 terminée et validée** (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
+Statut global : **Phase 1 en cours (socle presque complet)** ; Phase 0 terminée et validée (décisions D-01 à D-20 validées selon les recommandations par défaut, le 2026-11-30). La phase 1 n'a pas encore démarré.
 
 Source : CLAUDE.md, section « Roadmap ». Les ajustements proposés sont signalés et listés dans `PHASE0_REVIEW.md`.
 
@@ -38,6 +38,8 @@ Sortie : validation écrite de l'utilisateur sur les décisions D-xx et sur l'or
 ## Phase 1 : socle
 
 **Objectif** : une application vide mais exploitable, bien outillée.
+
+État au 2026-11-30 : authentification, CSRF, limitation, commande de création, migration initiale, interface React servie par Symfony, pile Docker (PostgreSQL 18, Elasticsearch 9.5.7, application), tests PHPUnit et Vitest, CI. Les points non faits sont listés dans `README.md`, section « Limites de la phase 1 ».
 
 Contenu :
 - Dépôt structuré (`src/`, `assets/`, `migrations/`, `tests/`, `docs/`, `public/`).

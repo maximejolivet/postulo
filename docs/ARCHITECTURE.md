@@ -266,7 +266,8 @@ Le même analyseur s'applique à l'indexation et à la requête. Les tests de ma
 - Authentification activée sur Elasticsearch ; identifiants uniquement via variables d'environnement (CLAUDE.md, « Sécurité »).
 - Données personnelles (notes, noms de contacts) : aucune copie chez un service externe ; index sur la machine d'hébergement uniquement. Journaux sans contenu indexé (BR-62).
 - Sauvegarde : l'index n'est pas sauvegardé comme source. La restauration reconstruit l'index depuis PostgreSQL (section 12).
-- Ressources : single-node, mémoire JVM limitée à une valeur à mesurer en Phase 1.
+- Ressources : single-node, mémoire JVM limitée à 512 Mo (`ES_JAVA_OPTS`) ; à mesurer.
+- Seuils de disque explicites en développement (`compose.yaml`) : les seuils par défaut (85 %) empêchent l'allocation des shards sur un disque presque plein, ce qui bloque l'authentification du compte `elastic`. Constaté sur la VM Docker locale en phase 1. Ces seuils ne sont pas à reprendre en production sans revue.
 
 ### 16.7 Licence et version
 

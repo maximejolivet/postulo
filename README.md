@@ -1,0 +1,110 @@
+# Postulo : CRM personnel de recherche d'emploi
+
+Application personnelle, auto-hébergeable, en français : suivi des candidatures, des entreprises, des contacts, des relances et des entretiens.
+
+Architecture : **monolithe** Symfony + React dans un seul dépôt. Symfony sert la page de l'interface (React compilé par Vite) et l'API JSON, sur la même origine. Voir `docs/ARCHITECTURE.md`.
+
+Statut : **phase 1 (socle)** en cours. Le périmètre fonctionnel est décrit dans `docs/SPECIFICATIONS.md` et `docs/ROADMAP.md`.
+
+## Prérequis
+
+- Docker et Docker Compose
+- PHP 8.4 et Composer (développement local sans conteneur applicatif)
+- Node.js 24 et npm
+
+## Configuration
+
+Les secrets ne sont jamais versionnés.
+
+```bash
+cp .env.example .env.local
+```
+
+Remplacez les valeurs de `.env.local` :
+
+- `APP_SECRET` : chaîne aléatoire longue (`openssl rand -hex 32`) ;
+- `POSTGRES_PASSWORD` et `ELASTICSEARCH_PASSWORD` : mots de passe locaux.
+
+Pour les tests, créez aussi `.env.test.local` avec `POSTGRES_PASSWORD` (même valeur que `.env.local`). Ce fichier est ignoré par Git.
+
+## Démarrage avec Docker (pile complète)
+
+Docker Compose lit uniquement `.env` : passez `.env.local` explicitement.
+
+```bash
+docker compose --env-file .env.local up -d --build
+```
+
+- Application : http://127.0.0.1:8000 (les migrations s'exécutent au démarrage)
+- PostgreSQL 18 : 127.0.0.1:5432 (publié pour le développement)
+- Elasticsearch 9.5.7 : réseau Docker interne uniquement, non publié
+
+Créer un compte (pas d'inscription publique) :
+
+```bash
+docker compose --env-file .env.local exec app php bin/console app:user:create vous@example.test "Votre nom"
+```
+
+Arrêter : `docker compose --env-file .env.local down` (les données restent dans les volumes ; `down -v` les supprime, à ne faire qu'en connaissance de cause).
+
+## Développement local (sans conteneur applicatif)
+
+Les services de données tournent dans Docker, l'application sur votre machine :
+
+```bash
+docker compose --env-file .env.local up -d database search
+composer install
+npm install
+php bin/console doctrine:migrations:migrate --no-interaction
+npx vite build --watch        # compile l'interface dans public/build, à laisser tourner
+php -S 127.0.0.1:8000 -t public
+```
+
+Puis ouvrez http://127.0.0.1:8000. Le serveur de développement Vite (`npm run dev`) n'est pas utilisé pour l'instant : l'interface est servie par Symfony, comme en production.
+
+## Tests et vérifications
+
+```bash
+# Base de test (une fois)
+php bin/console doctrine:database:create --if-not-exists --env=test
+
+# Backend
+composer validate --strict
+php bin/console lint:container
+php bin/console doctrine:schema:validate --skip-sync
+php bin/phpunit
+
+# Frontend
+npm run typecheck
+npm test
+npm run build
+```
+
+La CI (`.github/workflows/ci.yml`) exécute ces vérifications sur chaque push et pull request.
+
+## Sécurité (état actuel)
+
+- Connexion par session sécurisée (cookie `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS).
+- Protection CSRF : toute mutation de l'API exige l'en-tête `X-CSRF-TOKEN`.
+- Limitation des tentatives : 5 échecs par identifiant et par réseau sur 15 minutes, puis réponse `429`.
+- Pas d'inscription publique : les comptes sont créés par la commande ci-dessus.
+- Les messages d'erreur de connexion sont génériques.
+
+## Limites de la phase 1
+
+- Pas encore de sauvegarde ni de restauration (phase 4).
+- Pas encore de déploiement HTTPS documenté (phase 4, D-14).
+- Elasticsearch est démarré et vérifié, mais l'index de recherche n'est pas encore alimenté (phase 2).
+- Les versions de la stack sont fixées dans `docs/adr/ADR-009-versions.md`.
+
+## Structure
+
+```text
+src/Identity/      comptes, authentification, commande de création
+src/Shared/        sécurité transverse (CSRF), contrôleur de l'interface
+assets/            interface React (TypeScript, Vite, Tailwind)
+templates/         page HTML unique qui charge l'interface
+migrations/        migrations Doctrine versionnées
+tests/             PHPUnit (intégration sur PostgreSQL)
+docs/              spécifications, architecture, règles métier, backlog
+```

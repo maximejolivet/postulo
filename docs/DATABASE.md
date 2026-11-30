@@ -4,7 +4,7 @@ Statut : **proposition de phase 0**. Le schéma sera implémenté par des migrat
 
 ## 1. Conventions
 
-- **Identifiants** : `bigint` généré par la base (identity). Pas d'identifiant exposé comme secret : l'accès est protégé par le contrôle d'appartenance (BR-01). `[À VALIDER]` D-02
+- **Identifiants** : `bigint` généré par la base (identity), exposé en chaîne côté PHP (Doctrine renvoie les `bigint` en chaîne). Pas d'identifiant exposé comme secret : l'accès est protégé par le contrôle d'appartenance (BR-01). `[À VALIDER]` D-02
 - **Nommage** : tables et colonnes en `snake_case` anglais, singulier pour les tables (`application`, `stage_history`).
 - **Propriétaire** : `owner_id` `NOT NULL` sur toutes les tables métier, clé étrangère vers `user`, avec index.
 - **Temps** :
@@ -42,7 +42,10 @@ erDiagram
 
 ## 3. Tables
 
-### 3.1 `user`
+### 3.1 `app_user`
+
+Nommée `app_user` et non `user` : « user » est un mot réservé de PostgreSQL. Écart avec le nom logique de la phase 0, sans effet sur les règles.
+
 
 | Colonne | Type | Contraintes |
 |---|---|---|

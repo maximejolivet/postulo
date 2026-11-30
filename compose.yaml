@@ -1,0 +1,62 @@
+# Services de développement. Ne pas utiliser en production tel quel.
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postulo}
+      POSTGRES_USER: ${POSTGRES_USER:-postulo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env.local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postulo} -d ${POSTGRES_DB:-postulo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - database_data:/var/lib/postgresql
+
+  app:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+      search:
+        condition: service_healthy
+    environment:
+      APP_SECRET: ${APP_SECRET:?Définir APP_SECRET dans .env.local}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postulo}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-postulo}?serverVersion=18&charset=utf8
+      ELASTICSEARCH_URL: http://search:9200
+      ELASTICSEARCH_USER: elastic
+      ELASTICSEARCH_PASSWORD: ${ELASTICSEARCH_PASSWORD}
+      DEFAULT_URI: http://localhost:8000
+    ports:
+      - "127.0.0.1:8000:80"
+    command: ["sh", "-c", "php bin/console doctrine:migrations:migrate --no-interaction && exec frankenphp run --config /etc/frankenphp/Caddyfile"]
+
+  search:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    environment:
+      discovery.type: single-node
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # Développement uniquement : seuils de disque explicites. Les seuils par défaut (85 %) bloquent
+      # l'allocation des shards, y compris de l'index .security, sur un disque presque plein.
+      cluster.routing.allocation.disk.watermark.low: "1gb"
+      cluster.routing.allocation.disk.watermark.high: "500mb"
+      cluster.routing.allocation.disk.watermark.flood_stage: "200mb"
+      xpack.security.enabled: "true"
+      ELASTIC_PASSWORD: ${ELASTICSEARCH_PASSWORD:?Définir ELASTICSEARCH_PASSWORD dans .env.local}
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u elastic:$$ELASTIC_PASSWORD http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - search_data:/usr/share/elasticsearch/data
+    # Port non publié : accès réseau Docker interne uniquement (ARCHITECTURE.md §16.6).
+
+volumes:
+  database_data:
+  search_data:

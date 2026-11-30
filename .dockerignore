@@ -1,0 +1,9 @@
+.git
+.env.local
+.env.test.local
+node_modules
+vendor
+var
+public/build
+coverage
+.phpunit.cache

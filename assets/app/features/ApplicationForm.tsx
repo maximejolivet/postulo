@@ -4,6 +4,10 @@ import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { CHANNELS, ORIGINS, PRIORITIES, RECRUITMENT_MODES, label } from '../referential';
 import type { ApplicationDetail, Contact, JobOffer, NamedRef, Page, Stage } from '../types';
+import { Textarea } from '@/components/ui/textarea';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface ApplicationFormProps {
   mode: 'create' | 'edit';
@@ -128,15 +132,15 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
   }
 
   return (
-    <form className="panel" onSubmit={handleSubmit} noValidate aria-labelledby="form-application-titre">
+    <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={handleSubmit} noValidate aria-labelledby="form-application-titre">
       <h2 id="form-application-titre">{mode === 'create' ? 'Nouvelle candidature' : 'Modifier la candidature'}</h2>
       {formError && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {formError}
         </p>
       )}
       {duplicates.length > 0 && (
-        <p role="status" className="warning">
+        <p role="status" className="text-sm font-semibold text-signal">
           Doublon potentiel : une candidature similaire existe déjà.{' '}
           {duplicates.map((id) => (
             <Link key={id} to={`/candidatures/${id}`}>
@@ -148,122 +152,122 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
 
       <Field label="Intitulé (obligatoire sans offre liée)" error={errors.title}>
         {({ id, describedBy, invalid }) => (
-          <input id={id} value={form.title} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('title', e.target.value)} />
+          <Input id={id} value={form.title} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('title', e.target.value)} />
         )}
       </Field>
 
       {mode === 'create' && (
         <Field label="Entreprise recruteuse (obligatoire)" error={errors.companyId}>
           {({ id, describedBy, invalid }) => (
-            <select id={id} value={form.companyId} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('companyId', e.target.value)}>
+            <Select id={id} value={form.companyId} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('companyId', e.target.value)}>
               <option value="">Choisir…</option>
               {companies.map((company) => (
                 <option key={company.id} value={company.id}>
                   {company.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
       )}
 
       <Field label="Offre liée (facultatif : vide pour une candidature spontanée)">
         {({ id, describedBy }) => (
-          <select id={id} value={form.jobOfferId} aria-describedby={describedBy} onChange={(e) => update('jobOfferId', e.target.value)}>
+          <Select id={id} value={form.jobOfferId} aria-describedby={describedBy} onChange={(e) => update('jobOfferId', e.target.value)}>
             <option value="">Aucune (candidature spontanée)</option>
             {offers.map((offer) => (
               <option key={offer.id} value={offer.id}>
                 {offer.title} — {offer.company.name}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
 
       <Field label="Entreprise cliente finale (ESN, cabinet ; facultatif)" hint="Doit être différente de l’entreprise recruteuse.">
         {({ id, describedBy }) => (
-          <select id={id} value={form.endClientCompanyId} aria-describedby={describedBy} onChange={(e) => update('endClientCompanyId', e.target.value)}>
+          <Select id={id} value={form.endClientCompanyId} aria-describedby={describedBy} onChange={(e) => update('endClientCompanyId', e.target.value)}>
             <option value="">Aucune</option>
             {companies.map((company) => (
               <option key={company.id} value={company.id}>
                 {company.name}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
 
       {mode === 'create' && (
         <Field label="Étape initiale (obligatoire)" error={errors.stageId}>
           {({ id, describedBy, invalid }) => (
-            <select id={id} value={form.stageId} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('stageId', e.target.value)}>
+            <Select id={id} value={form.stageId} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('stageId', e.target.value)}>
               <option value="">Choisir…</option>
               {stages.map((stage) => (
                 <option key={stage.id} value={stage.id}>
                   {stage.label}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
       )}
 
       <Field label="Origine">
         {({ id, describedBy }) => (
-          <select id={id} value={form.origin} aria-describedby={describedBy} onChange={(e) => update('origin', e.target.value)}>
+          <Select id={id} value={form.origin} aria-describedby={describedBy} onChange={(e) => update('origin', e.target.value)}>
             {ORIGINS.map((value) => (
               <option key={value} value={value}>
                 {label(value)}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Canal">
         {({ id, describedBy }) => (
-          <select id={id} value={form.channel} aria-describedby={describedBy} onChange={(e) => update('channel', e.target.value)}>
+          <Select id={id} value={form.channel} aria-describedby={describedBy} onChange={(e) => update('channel', e.target.value)}>
             {CHANNELS.map((value) => (
               <option key={value} value={value}>
                 {value}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Mode de recrutement">
         {({ id, describedBy }) => (
-          <select id={id} value={form.recruitmentMode} aria-describedby={describedBy} onChange={(e) => update('recruitmentMode', e.target.value)}>
+          <Select id={id} value={form.recruitmentMode} aria-describedby={describedBy} onChange={(e) => update('recruitmentMode', e.target.value)}>
             {RECRUITMENT_MODES.map((value) => (
               <option key={value} value={value}>
                 {label(value)}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Priorité">
         {({ id, describedBy }) => (
-          <select id={id} value={form.priority} aria-describedby={describedBy} onChange={(e) => update('priority', e.target.value)}>
+          <Select id={id} value={form.priority} aria-describedby={describedBy} onChange={(e) => update('priority', e.target.value)}>
             {PRIORITIES.map((value) => (
               <option key={value} value={value}>
                 {label(value)}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Date d’envoi (facultative)" hint="Laissez vide si la candidature n’est pas encore envoyée." error={errors.sentOn}>
         {({ id, describedBy, invalid }) => (
-          <input id={id} type="date" value={form.sentOn} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('sentOn', e.target.value)} />
+          <Input id={id} type="date" value={form.sentOn} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('sentOn', e.target.value)} />
         )}
       </Field>
 
       <fieldset>
         <legend>Contacts impliqués</legend>
-        {contacts.length === 0 && <p className="hint">Aucun contact. Vous pouvez en créer dans la rubrique Contacts.</p>}
+        {contacts.length === 0 && <p className="text-xs text-muted-foreground">Aucun contact. Vous pouvez en créer dans la rubrique Contacts.</p>}
         {contacts.map((contact) => (
-          <label key={contact.id} className="checkbox">
-            <input
+          <label key={contact.id} className="flex items-center gap-2 text-sm">
+            <Input
               type="checkbox"
               checked={form.contactIds.includes(contact.id)}
               onChange={(e) => update('contactIds', e.target.checked ? [...form.contactIds, contact.id] : form.contactIds.filter((id) => id !== contact.id))}
@@ -275,17 +279,17 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
 
       <Field label="Notes">
         {({ id, describedBy }) => (
-          <textarea id={id} rows={4} value={form.notes} aria-describedby={describedBy} onChange={(e) => update('notes', e.target.value)} />
+          <Textarea id={id} rows={4} value={form.notes} aria-describedby={describedBy} onChange={(e) => update('notes', e.target.value)} />
         )}
       </Field>
 
-      <div className="actions">
-        <button type="submit" disabled={saving}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" disabled={saving}>
           {saving ? 'Enregistrement…' : 'Enregistrer'}
-        </button>
-        <button type="button" className="secondary" onClick={onCancel}>
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Annuler
-        </button>
+        </Button>
       </div>
     </form>
   );

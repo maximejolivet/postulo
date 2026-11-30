@@ -2,6 +2,10 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { label } from '../referential';
+import { Textarea } from '@/components/ui/textarea';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface Offer {
   id: string;
@@ -75,26 +79,26 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
   }
 
   return (
-    <section aria-labelledby="titre-propositions" className="panel">
+    <section aria-labelledby="titre-propositions" className="grid gap-3 rounded-lg border border-border bg-card p-5">
       <h2 id="titre-propositions">Propositions salariales</h2>
-      <p className="hint">Chaque proposition est conservée. Une proposition enregistrée ne se modifie plus : seul son statut évolue.</p>
+      <p className="text-xs text-muted-foreground">Chaque proposition est conservée. Une proposition enregistrée ne se modifie plus : seul son statut évolue.</p>
       {error && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {error}
         </p>
       )}
       {offers.length === 0 ? (
-        <p className="empty">Aucune proposition enregistrée.</p>
+        <p className="text-sm text-muted-foreground">Aucune proposition enregistrée.</p>
       ) : (
         <ul>
           {offers.map((offer) => (
-            <li key={offer.id} className="task">
+            <li key={offer.id} className="grid gap-1 py-3 text-sm">
               <p>
                 <strong>{offer.fixedSalaryAnnual ? `${offer.fixedSalaryAnnual} ${offer.currency} brut / an` : 'Montant non renseigné'}</strong>
                 {offer.variableAmount && <> · variable {offer.variableAmount} {offer.currency}</>}
                 {offer.receivedOn && <> · reçue le {offer.receivedOn}</>}
               </p>
-              <p className="hint">
+              <p className="text-xs text-muted-foreground">
                 Statut cadre/ETAM : {label(offer.employeeCategory)}
                 {offer.remoteDaysPerWeek !== null && <> · télétravail {offer.remoteDaysPerWeek} j/sem</>}
                 {offer.rttDays !== null && <> · RTT {offer.rttDays} j</>}
@@ -102,13 +106,13 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
               </p>
               <Field label="Statut">
                 {({ id, describedBy }) => (
-                  <select id={id} value={offer.status} aria-describedby={describedBy} onChange={(e) => void changeStatus(offer, e.target.value)}>
+                  <Select id={id} value={offer.status} aria-describedby={describedBy} onChange={(e) => void changeStatus(offer, e.target.value)}>
                     {STATUSES.map((value) => (
                       <option key={value} value={value} disabled={value === 'brouillon' && !offer.editable}>
                         {label(value)}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </Field>
             </li>
@@ -119,53 +123,53 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
       <form onSubmit={add} noValidate aria-labelledby="titre-nouvelle-proposition">
         <h3 id="titre-nouvelle-proposition">Nouvelle proposition</h3>
         <Field label="Salaire fixe brut annuel (€)" error={errors.fixedSalaryAnnual} hint="Deux décimales maximum. Obligatoire hors brouillon.">
-          {({ id, describedBy, invalid }) => <input id={id} inputMode="decimal" value={form.fixedSalaryAnnual} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('fixedSalaryAnnual', e.target.value)} />}
+          {({ id, describedBy, invalid }) => <Input id={id} inputMode="decimal" value={form.fixedSalaryAnnual} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('fixedSalaryAnnual', e.target.value)} />}
         </Field>
         <Field label="Part variable (€)" error={errors.variableAmount}>
-          {({ id, describedBy, invalid }) => <input id={id} inputMode="decimal" value={form.variableAmount} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('variableAmount', e.target.value)} />}
+          {({ id, describedBy, invalid }) => <Input id={id} inputMode="decimal" value={form.variableAmount} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('variableAmount', e.target.value)} />}
         </Field>
         <Field label="Description de la part variable">
-          {({ id, describedBy }) => <input id={id} value={form.variableDescription} aria-describedby={describedBy} onChange={(e) => set('variableDescription', e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} value={form.variableDescription} aria-describedby={describedBy} onChange={(e) => set('variableDescription', e.target.value)} />}
         </Field>
         <Field label="Statut cadre / ETAM">
           {({ id, describedBy }) => (
-            <select id={id} value={form.employeeCategory} aria-describedby={describedBy} onChange={(e) => set('employeeCategory', e.target.value)}>
+            <Select id={id} value={form.employeeCategory} aria-describedby={describedBy} onChange={(e) => set('employeeCategory', e.target.value)}>
               {CATEGORIES.map((value) => (
                 <option key={value} value={value}>
                   {label(value)}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         <Field label="Télétravail (jours par semaine)" error={errors.remoteDaysPerWeek}>
-          {({ id, describedBy, invalid }) => <input id={id} type="number" min={0} max={7} value={form.remoteDaysPerWeek} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('remoteDaysPerWeek', e.target.value)} />}
+          {({ id, describedBy, invalid }) => <Input id={id} type="number" min={0} max={7} value={form.remoteDaysPerWeek} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('remoteDaysPerWeek', e.target.value)} />}
         </Field>
         <Field label="Jours de RTT">
-          {({ id, describedBy }) => <input id={id} type="number" min={0} value={form.rttDays} aria-describedby={describedBy} onChange={(e) => set('rttDays', e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} type="number" min={0} value={form.rttDays} aria-describedby={describedBy} onChange={(e) => set('rttDays', e.target.value)} />}
         </Field>
         <Field label="Jours de congés payés">
-          {({ id, describedBy }) => <input id={id} type="number" min={0} value={form.paidLeaveDays} aria-describedby={describedBy} onChange={(e) => set('paidLeaveDays', e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} type="number" min={0} value={form.paidLeaveDays} aria-describedby={describedBy} onChange={(e) => set('paidLeaveDays', e.target.value)} />}
         </Field>
         <Field label="Avantages">
-          {({ id, describedBy }) => <textarea id={id} rows={2} value={form.benefits} aria-describedby={describedBy} onChange={(e) => set('benefits', e.target.value)} />}
+          {({ id, describedBy }) => <Textarea id={id} rows={2} value={form.benefits} aria-describedby={describedBy} onChange={(e) => set('benefits', e.target.value)} />}
         </Field>
         <Field label="Date de réception">
-          {({ id, describedBy }) => <input id={id} type="date" value={form.receivedOn} aria-describedby={describedBy} onChange={(e) => set('receivedOn', e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} type="date" value={form.receivedOn} aria-describedby={describedBy} onChange={(e) => set('receivedOn', e.target.value)} />}
         </Field>
         <Field label="Statut initial">
           {({ id, describedBy }) => (
-            <select id={id} value={form.status} aria-describedby={describedBy} onChange={(e) => set('status', e.target.value)}>
+            <Select id={id} value={form.status} aria-describedby={describedBy} onChange={(e) => set('status', e.target.value)}>
               {STATUSES.map((value) => (
                 <option key={value} value={value}>
                   {label(value)}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
-        <div className="actions">
-          <button type="submit">Enregistrer la proposition</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit">Enregistrer la proposition</Button>
         </div>
       </form>
     </section>

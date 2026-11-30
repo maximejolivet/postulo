@@ -10,6 +10,9 @@ import type { Activity, ApplicationDetail, HistoryEntry, Stage } from '../types'
 import { ApplicationForm } from './ApplicationForm';
 import { ApplicationFollowUps } from './ApplicationFollowUps';
 import { CompensationSection } from './CompensationSection';
+import { Textarea } from '@/components/ui/textarea';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
 export function ApplicationDetailPage() {
@@ -100,19 +103,19 @@ export function ApplicationDetailPage() {
   }
   if (status === 'error' || !application) {
     return (
-      <p role="alert" className="form-error">
+      <p role="alert" className="text-sm font-medium text-destructive">
         {message ?? 'Chargement impossible.'}
       </p>
     );
   }
 
   return (
-    <article aria-labelledby="titre-fiche" className="detail">
+    <article aria-labelledby="titre-fiche" className="grid gap-6">
       <p>
         <Link to="/candidatures">← Candidatures</Link>
       </p>
       <h1 id="titre-fiche">{application.title}</h1>
-      <p className="lead">
+      <p className="text-muted-foreground">
         {application.company.name}
         {application.endClientCompany && <> · pour le client final {application.endClientCompany.name}</>}
       </p>
@@ -120,17 +123,17 @@ export function ApplicationDetailPage() {
         {announcement}
       </p>
       {message && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {message}
         </p>
       )}
-      {application.archived && <p className="warning">Cette candidature est archivée.</p>}
-      {application.sentDateMissing && <p className="warning">Étape avancée sans date d’envoi renseignée.</p>}
-      {application.needsFollowUp && <p className="warning">À relancer : une relance est due.</p>}
+      {application.archived && <p className="text-sm font-semibold text-signal">Cette candidature est archivée.</p>}
+      {application.sentDateMissing && <p className="text-sm font-semibold text-signal">Étape avancée sans date d’envoi renseignée.</p>}
+      {application.needsFollowUp && <p className="text-sm font-semibold text-signal">À relancer : une relance est due.</p>}
 
-      <section aria-labelledby="titre-resume" className="panel">
+      <section aria-labelledby="titre-resume" className="grid gap-3 rounded-lg border border-border bg-card p-5">
         <h2 id="titre-resume">Résumé</h2>
-        <dl className="facts">
+        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
           <dt>Étape</dt>
           <dd>{application.stage.label}</dd>
           <dt>Statut</dt>
@@ -153,21 +156,21 @@ export function ApplicationDetailPage() {
         {application.notes && (
           <>
             <h3>Notes</h3>
-            <p className="notes">{application.notes}</p>
+            <p className="whitespace-pre-wrap text-sm">{application.notes}</p>
           </>
         )}
-        <div className="actions">
-          <button type="button" className="secondary" onClick={() => setEditing((current) => !current)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => setEditing((current) => !current)}>
             {editing ? 'Fermer la modification' : 'Modifier'}
-          </button>
+          </Button>
           {application.archived ? (
-            <button type="button" className="secondary" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')}>
+            <Button type="button" variant="outline" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')}>
               Restaurer
-            </button>
+            </Button>
           ) : (
-            <button type="button" className="secondary" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')}>
+            <Button type="button" variant="outline" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')}>
               Archiver
-            </button>
+            </Button>
           )}
         </div>
       </section>
@@ -185,35 +188,35 @@ export function ApplicationDetailPage() {
         />
       )}
 
-      <section aria-labelledby="titre-etape" className="panel">
+      <section aria-labelledby="titre-etape" className="grid gap-3 rounded-lg border border-border bg-card p-5">
         <h2 id="titre-etape">Étape</h2>
         <Field label="Changer l’étape">
           {({ id: fieldId, describedBy }) => (
-            <select id={fieldId} value={application.stage.id} aria-describedby={describedBy} onChange={(event) => changeStage(event.target.value)}>
+            <Select id={fieldId} value={application.stage.id} aria-describedby={describedBy} onChange={(event) => changeStage(event.target.value)}>
               {stages.map((stage) => (
                 <option key={stage.id} value={stage.id}>
                   {stage.label}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         {closingStageId && (
-          <div className="panel inner" role="group" aria-labelledby="titre-motif">
+          <div className="grid gap-3 rounded-lg border border-border bg-card p-4" role="group" aria-labelledby="titre-motif">
             <h3 id="titre-motif">Motif de clôture (obligatoire)</h3>
             <Field label="Motif">
               {({ id: fieldId, describedBy }) => (
-                <select id={fieldId} value={closingReason} aria-describedby={describedBy} onChange={(event) => setClosingReason(event.target.value)}>
+                <Select id={fieldId} value={closingReason} aria-describedby={describedBy} onChange={(event) => setClosingReason(event.target.value)}>
                   {CLOSING_REASONS.map((reason) => (
                     <option key={reason} value={reason}>
                       {label(reason)}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </Field>
-            <div className="actions">
-              <button
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
                 type="button"
                 onClick={() => {
                   const stageId = closingStageId;
@@ -222,21 +225,21 @@ export function ApplicationDetailPage() {
                 }}
               >
                 Clôturer
-              </button>
-              <button type="button" className="secondary" onClick={() => setClosingStageId(null)}>
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setClosingStageId(null)}>
                 Annuler
-              </button>
+              </Button>
             </div>
           </div>
         )}
       </section>
 
-      <section aria-labelledby="titre-chrono" className="panel">
+      <section aria-labelledby="titre-chrono" className="grid gap-3 rounded-lg border border-border bg-card p-5">
         <h2 id="titre-chrono">Chronologie des étapes</h2>
         {history.length === 0 ? (
-          <p className="empty">Aucun changement d’étape.</p>
+          <p className="text-sm text-muted-foreground">Aucun changement d’étape.</p>
         ) : (
-          <ol className="timeline">
+          <ol className="grid list-decimal gap-1 pl-5 text-sm">
             {history.map((entry, index) => (
               <li key={`${entry.changedAt}-${index}`}>
                 <time dateTime={entry.changedAt}>{new Date(entry.changedAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
@@ -248,19 +251,19 @@ export function ApplicationDetailPage() {
         )}
       </section>
 
-      <section aria-labelledby="titre-activites" className="panel">
+      <section aria-labelledby="titre-activites" className="grid gap-3 rounded-lg border border-border bg-card p-5">
         <h2 id="titre-activites">Activités et notes</h2>
         <ActivityForm applicationId={application.id} onAdded={() => { setAnnouncement('Activité ajoutée.'); void load(); }} />
         {activities.length === 0 ? (
-          <p className="empty">Aucune activité enregistrée.</p>
+          <p className="text-sm text-muted-foreground">Aucune activité enregistrée.</p>
         ) : (
-          <ul className="activities">
+          <ul className="grid gap-3 text-sm">
             {activities.map((activity) => (
               <li key={activity.id}>
                 <p>
                   <strong>{label(activity.type)}</strong> · <time dateTime={activity.occurredAt}>{new Date(activity.occurredAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
                 </p>
-                {activity.content && <p className="notes">{activity.content}</p>}
+                {activity.content && <p className="whitespace-pre-wrap text-sm">{activity.content}</p>}
               </li>
             ))}
           </ul>
@@ -271,22 +274,22 @@ export function ApplicationDetailPage() {
 
       <CompensationSection applicationId={application.id} onChanged={() => void load()} />
 
-      <section aria-labelledby="titre-suppression" className="panel danger-zone">
+      <section aria-labelledby="titre-suppression" className="grid gap-3 rounded-lg border border-destructive/50 bg-card p-5">
         <h2 id="titre-suppression">Supprimer définitivement</h2>
         <p>La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</p>
         {confirmDelete ? (
-          <div className="actions">
-            <button type="button" className="danger" onClick={() => void deleteApplication()}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="destructive" onClick={() => void deleteApplication()}>
               Supprimer définitivement
-            </button>
-            <button type="button" className="secondary" onClick={() => setConfirmDelete(false)}>
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setConfirmDelete(false)}>
               Annuler
-            </button>
+            </Button>
           </div>
         ) : (
-          <button type="button" className="danger" onClick={() => setConfirmDelete(true)}>
+          <Button type="button" variant="destructive" onClick={() => setConfirmDelete(true)}>
             Supprimer cette candidature…
-          </button>
+          </Button>
         )}
       </section>
     </article>
@@ -315,31 +318,31 @@ function ActivityForm({ applicationId, onAdded }: { applicationId: string; onAdd
   }
 
   return (
-    <form onSubmit={handleSubmit} className="activity-form" aria-label="Ajouter une activité">
+    <form onSubmit={handleSubmit} className="mb-2 grid gap-3 border-b border-border pb-4" aria-label="Ajouter une activité">
       {error && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {error}
         </p>
       )}
       <Field label="Type">
         {({ id, describedBy }) => (
-          <select id={id} value={type} aria-describedby={describedBy} onChange={(event) => setType(event.target.value)}>
+          <Select id={id} value={type} aria-describedby={describedBy} onChange={(event) => setType(event.target.value)}>
             {ACTIVITY_TYPES.map((value) => (
               <option key={value} value={value}>
                 {label(value)}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Contenu">
         {({ id, describedBy }) => (
-          <textarea id={id} rows={3} value={content} aria-describedby={describedBy} onChange={(event) => setContent(event.target.value)} />
+          <Textarea id={id} rows={3} value={content} aria-describedby={describedBy} onChange={(event) => setContent(event.target.value)} />
         )}
       </Field>
-      <button type="submit" disabled={saving}>
+      <Button type="submit" disabled={saving}>
         {saving ? 'Ajout…' : 'Ajouter'}
-      </button>
+      </Button>
     </form>
   );
 }

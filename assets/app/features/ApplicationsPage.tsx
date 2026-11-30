@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Download, Plus } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { categoryLabel, CLOSING_REASONS, closesApplication, label } from '../referential';
@@ -81,29 +88,33 @@ export function ApplicationsPage() {
   }
 
   return (
-    <section aria-labelledby="titre-candidatures">
-      <div className="toolbar">
+    <section aria-labelledby="titre-candidatures" className="grid gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 id="titre-candidatures">Candidatures</h1>
-        <div className="toolbar-actions">
+        <div className="flex flex-wrap items-end gap-3">
           <Field label="Rechercher">
             {({ id, describedBy }) => (
-              <input id={id} type="search" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} placeholder="Intitulé, entreprise, notes…" />
+              <Input id={id} type="search" className="w-64" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} placeholder="Intitulé, entreprise, notes…" />
             )}
           </Field>
-          <div role="group" aria-label="Affichage" className="segmented">
-            <button type="button" aria-pressed={view === 'board'} className={view === 'board' ? '' : 'secondary'} onClick={() => setView('board')}>
+          <div role="group" aria-label="Affichage" className="inline-flex rounded-md border border-input bg-card p-0.5">
+            <Button type="button" size="sm" aria-pressed={view === 'board'} variant={view === 'board' ? 'default' : 'ghost'} onClick={() => setView('board')}>
               Kanban
-            </button>
-            <button type="button" aria-pressed={view === 'table'} className={view === 'table' ? '' : 'secondary'} onClick={() => setView('table')}>
+            </Button>
+            <Button type="button" size="sm" aria-pressed={view === 'table'} variant={view === 'table' ? 'default' : 'ghost'} onClick={() => setView('table')}>
               Tableau
-            </button>
+            </Button>
           </div>
-          <a className="button-link secondary" href={`/api/applications/export.csv?${query.slice(1)}${showArchived ? '&archived=1' : ''}`}>
-            Exporter en CSV
-          </a>
-          <button type="button" onClick={() => setCreating((current) => !current)}>
+          <Button variant="outline" asChild>
+            <a href={`/api/applications/export.csv?${query.slice(1)}${showArchived ? '&archived=1' : ''}`}>
+              <Download aria-hidden="true" />
+              Exporter en CSV
+            </a>
+          </Button>
+          <Button onClick={() => setCreating((current) => !current)}>
+            <Plus aria-hidden="true" />
             {creating ? 'Fermer' : 'Nouvelle candidature'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -111,7 +122,7 @@ export function ApplicationsPage() {
         {announcement}
       </p>
       {message && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {message}
         </p>
       )}
@@ -129,38 +140,49 @@ export function ApplicationsPage() {
       )}
 
       {pending && (
-        <section className="panel" aria-labelledby="titre-cloture" role="dialog" aria-modal="false">
-          <h2 id="titre-cloture">Clôturer « {pending.request.application.title} »</h2>
-          <p>Cette étape clôture la candidature : un motif est requis.</p>
-          <label htmlFor="motif-cloture">Motif de clôture (obligatoire)</label>
-          <select id="motif-cloture" value={pending.reason} onChange={(event) => setPending({ ...pending, reason: event.target.value })}>
-            {CLOSING_REASONS.map((reason) => (
-              <option key={reason} value={reason}>
-                {label(reason)}
-              </option>
-            ))}
-          </select>
-          <div className="actions">
-            <button type="button" onClick={() => { const current = pending; setPending(null); void performMove(current.request, current.reason); }}>
-              Confirmer
-            </button>
-            <button type="button" className="secondary" onClick={() => setPending(null)}>
-              Annuler
-            </button>
-          </div>
-        </section>
+        <Card role="dialog" aria-modal="false" aria-labelledby="titre-cloture" className="max-w-xl">
+          <CardHeader>
+            <CardTitle id="titre-cloture">Clôturer « {pending.request.application.title} »</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <p className="text-sm text-muted-foreground">Cette étape clôture la candidature : un motif est requis.</p>
+            <Field label="Motif de clôture (obligatoire)">
+              {({ id, describedBy }) => (
+                <Select id={id} value={pending.reason} aria-describedby={describedBy} onChange={(event) => setPending({ ...pending, reason: event.target.value })}>
+                  {CLOSING_REASONS.map((reason) => (
+                    <option key={reason} value={reason}>
+                      {label(reason)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => {
+                  const current = pending;
+                  setPending(null);
+                  void performMove(current.request, current.reason);
+                }}
+              >
+                Confirmer
+              </Button>
+              <Button variant="outline" onClick={() => setPending(null)}>
+                Annuler
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {view === 'table' && (
-        <label className="checkbox">
-          <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Afficher les archivées
+        <label className="flex w-fit items-center gap-2 text-sm">
+          <input type="checkbox" className="size-4 accent-primary" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Afficher les archivées
         </label>
       )}
 
-      {status === 'loading' && <p aria-busy="true">Chargement…</p>}
-      {status === 'ready' && view === 'board' && (
-        <KanbanBoard columns={columns} stages={stages} onRequestMove={handleRequestMove} />
-      )}
+      {status === 'loading' && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
+      {status === 'ready' && view === 'board' && <KanbanBoard columns={columns} stages={stages} onRequestMove={handleRequestMove} />}
       {status === 'ready' && view === 'table' && <ApplicationTable rows={rows} />}
     </section>
   );
@@ -168,39 +190,42 @@ export function ApplicationsPage() {
 
 function ApplicationTable({ rows }: { rows: ApplicationSummary[] }) {
   if (rows.length === 0) {
-    return <p className="empty">Aucune candidature ne correspond à ces critères.</p>;
+    return <p className="text-sm text-muted-foreground">Aucune candidature ne correspond à ces critères.</p>;
   }
   return (
-    <div className="table-wrap">
-      <table>
-        <caption className="sr-only">Liste des candidatures</caption>
-        <thead>
-          <tr>
-            <th scope="col">Intitulé</th>
-            <th scope="col">Entreprise</th>
-            <th scope="col">Étape</th>
-            <th scope="col">Statut</th>
-            <th scope="col">Priorité</th>
-            <th scope="col">Envoi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <td>
-                <Link to={`/candidatures/${row.id}`}>{row.title}</Link>
-              </td>
-              <td>{row.company.name}</td>
-              <td>{row.stage.label}</td>
-              <td>
-                {row.archived ? 'Archivée' : row.closed ? `Clôturée (${row.closingReason})` : categoryLabel(row.stage.category)}
-              </td>
-              <td>{label(row.priority)}</td>
-              <td>{row.sentOn ?? (row.sentDateMissing ? 'Date manquante' : 'Non envoyée')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table>
+      <caption className="sr-only">Liste des candidatures</caption>
+      <TableHeader>
+        <TableRow>
+          <TableHead scope="col">Intitulé</TableHead>
+          <TableHead scope="col">Entreprise</TableHead>
+          <TableHead scope="col">Étape</TableHead>
+          <TableHead scope="col">Statut</TableHead>
+          <TableHead scope="col">Priorité</TableHead>
+          <TableHead scope="col">Envoi</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.id}>
+            <TableCell>
+              <Link to={`/candidatures/${row.id}`} className="font-semibold underline-offset-4 hover:underline">
+                {row.title}
+              </Link>
+              {row.needsFollowUp && (
+                <Badge variant="signal" className="ml-2">
+                  À relancer
+                </Badge>
+              )}
+            </TableCell>
+            <TableCell>{row.company.name}</TableCell>
+            <TableCell>{row.stage.label}</TableCell>
+            <TableCell>{row.archived ? 'Archivée' : row.closed ? `Clôturée (${row.closingReason})` : categoryLabel(row.stage.category)}</TableCell>
+            <TableCell>{label(row.priority)}</TableCell>
+            <TableCell className="tabular-nums">{row.sentOn ?? (row.sentDateMissing ? 'Date manquante' : 'Non envoyée')}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

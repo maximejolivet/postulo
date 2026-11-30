@@ -1,5 +1,10 @@
 import { DndContext, type DragEndEvent, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
+import { GripVertical, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { categoryLabel, label } from '../referential';
 import type { ApplicationSummary, BoardColumn, Stage } from '../types';
 
@@ -52,7 +57,7 @@ export function KanbanBoard({ columns, stages, onRequestMove }: KanbanBoardProps
 
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-      <div className="board" role="list" aria-label="Pipeline des candidatures">
+      <div role="list" aria-label="Pipeline des candidatures" className="flex snap-x gap-3 overflow-x-auto pb-4">
         {columns.map((column) => (
           <KanbanColumn key={column.id} column={column} stages={stages} onSelectStage={selectStage} />
         ))}
@@ -69,14 +74,24 @@ interface KanbanColumnProps {
 
 function KanbanColumn({ column, stages, onSelectStage }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `stage-${column.id}`, data: { stageId: column.id } });
+  const closed = column.category === 'gagnée' || column.category === 'perdue';
 
   return (
-    <section ref={setNodeRef} role="listitem" aria-labelledby={`col-${column.id}`} className={isOver ? 'column over' : 'column'}>
-      <h2 id={`col-${column.id}`}>
-        {column.label} <span className="count">({column.applications.length})</span>
-        <span className="category"> · {categoryLabel(column.category)}</span>
-      </h2>
-      <ul className="cards">
+    <section
+      ref={setNodeRef}
+      role="listitem"
+      aria-labelledby={`col-${column.id}`}
+      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-lg border bg-muted/40 p-3 transition-colors', isOver ? 'border-ring' : 'border-border', closed && 'opacity-90')}
+    >
+      <header className="border-b border-border pb-2">
+        <h2 id={`col-${column.id}`} className="grid gap-0.5 text-sm">
+          <span className="font-semibold">{column.label}</span>
+          <span className="text-xs font-normal text-muted-foreground">
+            ({column.applications.length}) · {categoryLabel(column.category)}
+          </span>
+        </h2>
+      </header>
+      <ul className="grid gap-2">
         {column.applications.map((application, index) => (
           <KanbanCard key={application.id} application={application} index={index} stageId={column.id} stages={stages} onSelectStage={onSelectStage} />
         ))}
@@ -99,33 +114,40 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
 
   return (
-    <li ref={setDropRef} className={isOver ? 'card-drop' : undefined}>
-      <article style={style} className={isDragging ? 'card dragging' : 'card'}>
-        <div className="card-head">
-          <h3>
-            <Link to={`/candidatures/${application.id}`}>{application.title}</Link>
+    <li ref={setDropRef} className={cn('rounded-md', isOver && 'ring-2 ring-ring')}>
+      <article style={style} className={cn('grid gap-2 rounded-md border border-border bg-card p-3 shadow-none', isDragging && 'opacity-70')}>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-sm leading-snug">
+            <Link to={`/candidatures/${application.id}`} className="font-semibold underline-offset-4 hover:underline">
+              {application.title}
+            </Link>
           </h3>
-          <button ref={setHandleRef} type="button" className="drag-handle secondary" {...attributes} {...listeners} aria-label={`Déplacer « ${application.title} » (glisser)`}>
-            ⠿
-          </button>
+          <Button ref={setHandleRef} type="button" variant="ghost" size="icon" className="-mr-1 -mt-1 size-8 cursor-grab" {...attributes} {...listeners} aria-label={`Déplacer « ${application.title} » (glisser)`}>
+            <GripVertical />
+          </Button>
         </div>
-        <p>{application.company.name}</p>
-        <p className="meta">
-          <span>{label(application.origin)}</span>
-          <span> · Priorité : {label(application.priority)}</span>
-          {application.sentDateMissing && <span className="warning"> · Date d’envoi manquante</span>}
-          {application.needsFollowUp && <span className="warning"> · À relancer</span>}
-          {application.archived && <span> · Archivée</span>}
-        </p>
-        <label className="card-stage">
+        <p className="text-sm text-muted-foreground">{application.company.name}</p>
+        <div className="flex flex-wrap gap-1.5">
+          <Badge variant="outline">{label(application.origin)}</Badge>
+          {application.priority === 'haute' && <Badge variant="neutral">Priorité haute</Badge>}
+          {application.needsFollowUp && (
+            <Badge variant="signal">
+              <RotateCw aria-hidden="true" className="size-3" />
+              À relancer
+            </Badge>
+          )}
+          {application.sentDateMissing && <Badge variant="warning">Date d’envoi manquante</Badge>}
+          {application.archived && <Badge variant="outline">Archivée</Badge>}
+        </div>
+        <label className="grid gap-1 text-xs text-muted-foreground">
           <span>Étape</span>
-          <select value={application.stage.id} onChange={(event) => onSelectStage(application, event.target.value)} aria-label={`Étape de ${application.title}`}>
+          <Select className="h-9 text-sm text-foreground" value={application.stage.id} onChange={(event) => onSelectStage(application, event.target.value)} aria-label={`Étape de ${application.title}`}>
             {stages.map((stage) => (
               <option key={stage.id} value={stage.id}>
                 {stage.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </article>
     </li>

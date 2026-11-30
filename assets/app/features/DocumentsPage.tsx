@@ -2,6 +2,9 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import type { ApplicationSummary, Page } from '../types';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const DOCUMENT_TYPES = ['CV', 'lettre de motivation', 'offre', 'test', 'autre'] as const;
 const ACCEPTED = '.pdf,.docx,.png,.jpg,.jpeg';
@@ -94,78 +97,78 @@ export function DocumentsPage() {
         {announcement}
       </p>
       {message && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {message}
         </p>
       )}
 
-      <form className="panel" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
+      <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
         <h2 id="titre-televersement">Téléverser un document</h2>
-        <p className="hint">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</p>
+        <p className="text-xs text-muted-foreground">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</p>
         <Field label="Fichier (obligatoire)" error={errors.file}>
           {({ id, describedBy, invalid }) => (
-            <input id={id} type="file" accept={ACCEPTED} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <Input id={id} type="file" accept={ACCEPTED} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           )}
         </Field>
         <Field label="Type">
           {({ id, describedBy }) => (
-            <select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
+            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
               {DOCUMENT_TYPES.map((value) => (
                 <option key={value} value={value}>
                   {value}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         <Field label="Libellé (facultatif)">
-          {({ id, describedBy }) => <input id={id} value={label} aria-describedby={describedBy} onChange={(e) => setLabel(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} value={label} aria-describedby={describedBy} onChange={(e) => setLabel(e.target.value)} />}
         </Field>
         <Field label="Candidature (facultative)">
           {({ id, describedBy }) => (
-            <select id={id} value={applicationId} aria-describedby={describedBy} onChange={(e) => setApplicationId(e.target.value)}>
+            <Select id={id} value={applicationId} aria-describedby={describedBy} onChange={(e) => setApplicationId(e.target.value)}>
               <option value="">Aucune (bibliothèque)</option>
               {applications.map((application) => (
                 <option key={application.id} value={application.id}>
                   {application.title} — {application.company.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
-        <div className="actions">
-          <button type="submit">Téléverser</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit">Téléverser</Button>
         </div>
       </form>
 
       {documents.length === 0 ? (
-        <p className="empty">Aucun document pour le moment.</p>
+        <p className="text-sm text-muted-foreground">Aucun document pour le moment.</p>
       ) : (
-        <ul className="task-list">
+        <ul className="divide-y divide-border border-y border-border">
           {documents.map((doc) => (
-            <li key={doc.id} className="task">
+            <li key={doc.id} className="grid gap-1 py-3 text-sm">
               <p>
                 <strong>{doc.label}</strong> · {doc.type} · {formatSize(doc.sizeBytes)}
                 {doc.application && <> · <a href={`/candidatures/${doc.application.id}`}>{doc.application.title}</a></>}
               </p>
-              <div className="actions">
-                <a className="button-link secondary" href={`/api/documents/${doc.id}/download`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <a className="inline-flex h-10 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${doc.id}/download`}>
                   Télécharger <span className="sr-only">{doc.label}</span>
                 </a>
                 {confirmId === doc.id ? (
-                  <span className="confirm">
+                  <span className="flex flex-wrap items-center gap-2 text-sm">
                     <span>Supprimer définitivement ?</span>
-                    <button type="button" className="danger" onClick={() => void remove(doc.id)}>
+                    <Button type="button" variant="destructive" onClick={() => void remove(doc.id)}>
                       Supprimer
-                    </button>
-                    <button type="button" className="secondary" onClick={() => setConfirmId(null)}>
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => setConfirmId(null)}>
                       Annuler
-                    </button>
+                    </Button>
                   </span>
                 ) : (
-                  <button type="button" className="secondary" onClick={() => setConfirmId(doc.id)}>
+                  <Button type="button" variant="outline" onClick={() => setConfirmId(doc.id)}>
                     Supprimer <span className="sr-only">{doc.label}</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </li>

@@ -33,8 +33,8 @@ export function App() {
 
   if (session.status === 'loading') {
     return (
-      <main id="contenu" aria-busy="true" className="content">
-        <p>Chargement…</p>
+      <main id="contenu" aria-busy="true" className="grid min-h-screen place-content-center">
+        <p className="text-sm text-muted-foreground">Chargement…</p>
       </main>
     );
   }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ApiError, apiRequest } from '../api';
 import { buildMonthGrid, dayKey, entryDay } from '../calendar';
 import type { Agenda, AgendaEntry } from '../types';
+import { Button } from '@/components/ui/button';
 
 type View = 'list' | 'calendar';
 
@@ -53,56 +54,56 @@ export function AgendaPage() {
 
   return (
     <section aria-labelledby="titre-agenda">
-      <div className="toolbar">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 id="titre-agenda">Agenda</h1>
-        <div role="group" aria-label="Affichage" className="segmented">
-          <button type="button" aria-pressed={view === 'list'} className={view === 'list' ? '' : 'secondary'} onClick={() => setView('list')}>
+        <div role="group" aria-label="Affichage" className="inline-flex rounded-md border border-input bg-card p-0.5">
+          <Button type="button" aria-pressed={view === 'list'} variant={view === 'list' ? 'default' : 'outline'} onClick={() => setView('list')}>
             Liste
-          </button>
-          <button type="button" aria-pressed={view === 'calendar'} className={view === 'calendar' ? '' : 'secondary'} onClick={() => setView('calendar')}>
+          </Button>
+          <Button type="button" aria-pressed={view === 'calendar'} variant={view === 'calendar' ? 'default' : 'outline'} onClick={() => setView('calendar')}>
             Calendrier
-          </button>
+          </Button>
         </div>
       </div>
       {message && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {message}
         </p>
       )}
 
-      <div className="actions">
-        <button type="button" className="secondary" onClick={() => setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1))}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" onClick={() => setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() - 1, 1))}>
           Mois précédent
-        </button>
-        <span aria-live="polite" className="month-label">
+        </Button>
+        <span aria-live="polite" className="min-w-40 text-center font-semibold capitalize">
           {monthLabel}
         </span>
-        <button type="button" className="secondary" onClick={() => setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1))}>
+        <Button type="button" variant="outline" onClick={() => setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1))}>
           Mois suivant
-        </button>
+        </Button>
       </div>
 
       {view === 'list' && agenda && (
         <>
-          <section aria-labelledby="titre-retard" className="panel">
+          <section aria-labelledby="titre-retard" className="grid gap-3 rounded-lg border border-border bg-card p-5">
             <h2 id="titre-retard">En retard</h2>
             {agenda.overdue.length === 0 ? (
-              <p className="empty">Rien en retard.</p>
+              <p className="text-sm text-muted-foreground">Rien en retard.</p>
             ) : (
               <ul>
                 {agenda.overdue.map((entry) => (
                   <li key={`${entry.kind}-${entry.id}`}>
-                    <strong>{entry.title}</strong> · échéance {entry.date} <span className="warning">· En retard</span>
+                    <strong>{entry.title}</strong> · échéance {entry.date} <span className="text-sm font-semibold text-signal">· En retard</span>
                     {entry.application && <> · <Link to={`/candidatures/${entry.application.id}`}>{entry.application.title}</Link></>}
                   </li>
                 ))}
               </ul>
             )}
           </section>
-          <section aria-labelledby="titre-periode" className="panel">
+          <section aria-labelledby="titre-periode" className="grid gap-3 rounded-lg border border-border bg-card p-5">
             <h2 id="titre-periode">À venir</h2>
             {agenda.items.length === 0 ? (
-              <p className="empty">Aucune échéance sur cette période.</p>
+              <p className="text-sm text-muted-foreground">Aucune échéance sur cette période.</p>
             ) : (
               <ul>
                 {agenda.items.filter((entry) => !entry.overdue).map((entry) => (
@@ -118,7 +119,7 @@ export function AgendaPage() {
       )}
 
       {view === 'calendar' && (
-        <table className="calendar" aria-label={`Calendrier de ${monthLabel}`}>
+        <table className="w-full table-fixed text-sm" aria-label={`Calendrier de ${monthLabel}`}>
           <thead>
             <tr>
               {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day) => (
@@ -137,12 +138,12 @@ export function AgendaPage() {
                   const outside = day.getMonth() !== anchor.getMonth();
                   return (
                     <td key={key} className={outside ? 'outside' : undefined} aria-current={key === todayKey ? 'date' : undefined}>
-                      <span className="day-number">{day.getDate()}</span>
+                      <span className="font-semibold tabular-nums">{day.getDate()}</span>
                       <ul>
                         {entries.map((entry) => (
                           <li key={`${entry.kind}-${entry.id}`}>
                             {entry.title}
-                            {entry.overdue && <span className="warning"> (en retard)</span>}
+                            {entry.overdue && <span className="text-sm font-semibold text-signal"> (en retard)</span>}
                           </li>
                         ))}
                       </ul>

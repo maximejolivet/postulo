@@ -3,6 +3,10 @@ import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { label } from '../referential';
 import type { Interview, Page, TaskItem, TechnicalTest } from '../types';
+import { Textarea } from '@/components/ui/textarea';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const INTERVIEW_TYPES = ['RH', 'technique', 'final', 'autre'] as const;
 const INTERVIEW_STATUSES = ['planifié', 'réalisé', 'annulé'] as const;
@@ -22,7 +26,7 @@ export function ApplicationFollowUps({ applicationId, onChanged }: { application
 
 function ErrorLine({ message }: { message: string | null }) {
   return message ? (
-    <p role="alert" className="form-error">
+    <p role="alert" className="text-sm font-medium text-destructive">
       {message}
     </p>
   ) : null;
@@ -72,44 +76,44 @@ function TasksSection({ applicationId, onChanged }: { applicationId: string; onC
   }
 
   return (
-    <section aria-labelledby="titre-relances" className="panel">
+    <section aria-labelledby="titre-relances" className="grid gap-3 rounded-lg border border-border bg-card p-5">
       <h2 id="titre-relances">Relances et tâches</h2>
       <ErrorLine message={error} />
       {tasks.length === 0 ? (
-        <p className="empty">Aucune tâche pour cette candidature.</p>
+        <p className="text-sm text-muted-foreground">Aucune tâche pour cette candidature.</p>
       ) : (
         <ul>
           {tasks.map((task) => (
             <li key={task.id}>
               {task.title} · {label(task.type)} · échéance {task.dueOn}
-              {task.overdue && <span className="warning"> · En retard</span>}
+              {task.overdue && <span className="text-sm font-semibold text-signal"> · En retard</span>}
               {task.status === 'terminée' && <span> · Terminée</span>}{' '}
-              <button type="button" className="secondary" onClick={() => void toggle(task)}>
+              <Button type="button" variant="outline" onClick={() => void toggle(task)}>
                 {task.status === 'terminée' ? 'Rouvrir' : 'Terminer'}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={add} noValidate className="inline-form" aria-label="Ajouter une tâche">
+      <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Ajouter une tâche">
         <Field label="Intitulé">
-          {({ id, describedBy }) => <input id={id} value={title} aria-describedby={describedBy} onChange={(e) => setTitle(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} value={title} aria-describedby={describedBy} onChange={(e) => setTitle(e.target.value)} />}
         </Field>
         <Field label="Type">
           {({ id, describedBy }) => (
-            <select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
+            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
               {['relance', 'préparation', 'envoi', 'autre'].map((value) => (
                 <option key={value} value={value}>
                   {label(value)}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         <Field label="Échéance">
-          {({ id, describedBy }) => <input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
         </Field>
-        <button type="submit">Ajouter</button>
+        <Button type="submit">Ajouter</Button>
       </form>
     </section>
   );
@@ -162,13 +166,13 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
   }
 
   return (
-    <section aria-labelledby="titre-entretiens" className="panel">
+    <section aria-labelledby="titre-entretiens" className="grid gap-3 rounded-lg border border-border bg-card p-5">
       <h2 id="titre-entretiens">Entretiens</h2>
       <ErrorLine message={error} />
       {interviews.length === 0 ? (
-        <p className="empty">Aucun entretien planifié.</p>
+        <p className="text-sm text-muted-foreground">Aucun entretien planifié.</p>
       ) : (
-        <ul className="activities">
+        <ul className="grid gap-3 text-sm">
           {interviews.map((interview) => (
             <li key={interview.id}>
               <p>
@@ -177,18 +181,18 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
               </p>
               <Field label="Statut">
                 {({ id, describedBy }) => (
-                  <select id={id} value={interview.status} aria-describedby={describedBy} onChange={(e) => void update(interview, { status: e.target.value })}>
+                  <Select id={id} value={interview.status} aria-describedby={describedBy} onChange={(e) => void update(interview, { status: e.target.value })}>
                     {INTERVIEW_STATUSES.map((value) => (
                       <option key={value} value={value}>
                         {label(value)}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </Field>
               <Field label="Compte rendu">
                 {({ id, describedBy }) => (
-                  <textarea
+                  <Textarea
                     id={id}
                     rows={2}
                     defaultValue={interview.report ?? ''}
@@ -203,25 +207,25 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
           ))}
         </ul>
       )}
-      <form onSubmit={add} noValidate className="inline-form" aria-label="Planifier un entretien">
+      <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Planifier un entretien">
         <Field label="Type">
           {({ id, describedBy }) => (
-            <select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
+            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
               {INTERVIEW_TYPES.map((value) => (
                 <option key={value} value={value}>
                   {value}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
         <Field label="Début (heure de Paris)">
-          {({ id, describedBy }) => <input id={id} type="datetime-local" value={startsAt} aria-describedby={describedBy} onChange={(e) => setStartsAt(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} type="datetime-local" value={startsAt} aria-describedby={describedBy} onChange={(e) => setStartsAt(e.target.value)} />}
         </Field>
         <Field label="Lieu ou URL">
-          {({ id, describedBy }) => <input id={id} value={location} aria-describedby={describedBy} onChange={(e) => setLocation(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} value={location} aria-describedby={describedBy} onChange={(e) => setLocation(e.target.value)} />}
         </Field>
-        <button type="submit">Planifier</button>
+        <Button type="submit">Planifier</Button>
       </form>
     </section>
   );
@@ -266,53 +270,53 @@ function TestsSection({ applicationId, onChanged }: { applicationId: string; onC
   }
 
   return (
-    <section aria-labelledby="titre-tests" className="panel">
+    <section aria-labelledby="titre-tests" className="grid gap-3 rounded-lg border border-border bg-card p-5">
       <h2 id="titre-tests">Tests techniques</h2>
       <ErrorLine message={error} />
       {tests.length === 0 ? (
-        <p className="empty">Aucun test technique.</p>
+        <p className="text-sm text-muted-foreground">Aucun test technique.</p>
       ) : (
         <ul>
           {tests.map((test) => (
             <li key={test.id}>
               <p>
                 {test.platform ?? 'Test'} · échéance {test.dueOn ?? 'non fixée'}
-                {test.overdue && <span className="warning"> · En retard</span>}
+                {test.overdue && <span className="text-sm font-semibold text-signal"> · En retard</span>}
               </p>
               <Field label="Statut">
                 {({ id, describedBy }) => (
-                  <select id={id} value={test.status} aria-describedby={describedBy} onChange={(e) => void update(test, { status: e.target.value })}>
+                  <Select id={id} value={test.status} aria-describedby={describedBy} onChange={(e) => void update(test, { status: e.target.value })}>
                     {TEST_STATUSES.map((value) => (
                       <option key={value} value={value}>
                         {label(value)}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </Field>
               <Field label="Résultat">
                 {({ id, describedBy }) => (
-                  <select id={id} value={test.result} aria-describedby={describedBy} onChange={(e) => void update(test, { result: e.target.value })}>
+                  <Select id={id} value={test.result} aria-describedby={describedBy} onChange={(e) => void update(test, { result: e.target.value })}>
                     {TEST_RESULTS.map((value) => (
                       <option key={value} value={value}>
                         {label(value)}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </Field>
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={add} noValidate className="inline-form" aria-label="Ajouter un test technique">
+      <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Ajouter un test technique">
         <Field label="Plateforme">
-          {({ id, describedBy }) => <input id={id} value={platform} aria-describedby={describedBy} onChange={(e) => setPlatform(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} value={platform} aria-describedby={describedBy} onChange={(e) => setPlatform(e.target.value)} />}
         </Field>
         <Field label="Échéance">
-          {({ id, describedBy }) => <input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
+          {({ id, describedBy }) => <Input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
         </Field>
-        <button type="submit">Ajouter le test</button>
+        <Button type="submit">Ajouter le test</Button>
       </form>
     </section>
   );

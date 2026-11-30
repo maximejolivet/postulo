@@ -1,11 +1,15 @@
 import { type FormEvent, useId, useState } from 'react';
-import { ApiError, apiRequest, resetCsrfToken } from '../api';
+import { ApiError, apiRequest } from '../api';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { CurrentUser } from '../types';
 
 interface LoginPageProps {
   onLogin: (user: CurrentUser) => void;
 }
 
+/** Connexion : une colonne, un seul objectif. Les erreurs sont annoncées et rattachées aux champs. */
 export function LoginPage({ onLogin }: LoginPageProps) {
   const emailId = useId();
   const passwordId = useId();
@@ -20,12 +24,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     setPending(true);
     setError(null);
     try {
-      const user = await apiRequest<CurrentUser>('/api/login', {
-        method: 'POST',
-        body: { email, password },
-      });
-      // La session est renouvelée à la connexion : le jeton CSRF précédent n'est plus valide.
-      resetCsrfToken();
+      const user = await apiRequest<CurrentUser>('/api/login', { method: 'POST', body: { email, password } });
       onLogin(user);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Connexion impossible. Vérifiez votre réseau.');
@@ -35,17 +34,20 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   }
 
   return (
-    <main id="contenu" className="login">
-      <h1>Connexion</h1>
-      <form onSubmit={handleSubmit} noValidate>
+    <main id="contenu" className="mx-auto grid min-h-screen w-full max-w-sm content-center gap-8 px-4 py-12">
+      <div className="grid gap-2">
+        <p className="font-serif text-2xl font-semibold tracking-tight">Postulo</p>
+        <h1 className="text-xl">Connexion</h1>
+      </div>
+      <form onSubmit={handleSubmit} noValidate className="grid gap-4">
         {error !== null && (
-          <p id={errorId} role="alert" className="form-error">
+          <p id={errorId} role="alert" className="rounded-md border border-destructive/50 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive">
             {error}
           </p>
         )}
-        <div className="field">
-          <label htmlFor={emailId}>Adresse email</label>
-          <input
+        <div className="grid gap-1.5">
+          <Label htmlFor={emailId}>Adresse email</Label>
+          <Input
             id={emailId}
             name="email"
             type="email"
@@ -57,9 +59,9 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             aria-describedby={error !== null ? errorId : undefined}
           />
         </div>
-        <div className="field">
-          <label htmlFor={passwordId}>Mot de passe</label>
-          <input
+        <div className="grid gap-1.5">
+          <Label htmlFor={passwordId}>Mot de passe</Label>
+          <Input
             id={passwordId}
             name="password"
             type="password"
@@ -71,9 +73,9 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             aria-describedby={error !== null ? errorId : undefined}
           />
         </div>
-        <button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="mt-2 h-11">
           {pending ? 'Connexion en cours…' : 'Se connecter'}
-        </button>
+        </Button>
       </form>
     </main>
   );

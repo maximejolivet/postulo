@@ -1,5 +1,12 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Textarea } from '@/components/ui/textarea';
 import { Field } from './Field';
 
 export interface FieldDef<T> {
@@ -159,18 +166,19 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
   }
 
   return (
-    <section aria-labelledby="titre-ressource" className="resource">
-      <div className="toolbar">
+    <section aria-labelledby="titre-ressource" className="grid gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 id="titre-ressource">{title}</h1>
-        <div className="toolbar-actions">
+        <div className="flex flex-wrap items-end gap-3">
           <Field label="Rechercher">
             {({ id, describedBy }) => (
-              <input id={id} type="search" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} />
+              <Input id={id} type="search" className="w-56" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} />
             )}
           </Field>
-          <button type="button" onClick={() => startEdit('new')}>
+          <Button onClick={() => startEdit('new')}>
+            <Plus aria-hidden="true" />
             Nouveau
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -178,119 +186,125 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
         {announcement}
       </p>
       {loadError && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {loadError}
         </p>
       )}
 
       {editing !== null && (
-        <form className="panel" onSubmit={handleSubmit} noValidate aria-labelledby="titre-formulaire">
-          <h2 id="titre-formulaire">{editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}</h2>
-          {formError && (
-            <p role="alert" className="form-error">
-              {formError}
-            </p>
-          )}
-          {fields.map((field) => (
-            <Field key={field.name} label={field.required ? `${field.label} (obligatoire)` : field.label} error={errors[field.name]} hint={field.hint}>
-              {({ id, describedBy, invalid }) => {
-                const common = {
-                  id,
-                  'aria-describedby': describedBy,
-                  'aria-invalid': invalid,
-                  value: values[field.name] ?? '',
-                  onChange: (event: { target: { value: string } }) => setValues((current) => ({ ...current, [field.name]: event.target.value })),
-                };
-                if (field.relation) {
-                  return (
-                    <select {...common}>
-                      <option value="">{field.relation.placeholder}</option>
-                      {(relationOptions[field.name] ?? []).map((option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.name ?? option.displayName ?? option.title}
-                        </option>
-                      ))}
-                    </select>
-                  );
-                }
-                if (field.choices) {
-                  return (
-                    <select {...common}>
-                      <option value="">—</option>
-                      {field.choices.map((choice) => (
-                        <option key={choice} value={choice}>
-                          {choice}
-                        </option>
-                      ))}
-                    </select>
-                  );
-                }
-                if (field.type === 'textarea') {
-                  return <textarea {...common} rows={3} />;
-                }
-                return <input {...common} type={field.type ?? 'text'} required={field.required} />;
-              }}
-            </Field>
-          ))}
-          <div className="actions">
-            <button type="submit" disabled={saving}>
-              {saving ? 'Enregistrement…' : 'Enregistrer'}
-            </button>
-            <button type="button" className="secondary" onClick={() => setEditing(null)}>
-              Annuler
-            </button>
-          </div>
-        </form>
+        <Card>
+          <CardHeader>
+            <CardTitle id="titre-formulaire">{editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form className="grid max-w-xl gap-4" onSubmit={handleSubmit} noValidate aria-labelledby="titre-formulaire">
+              {formError && (
+                <p role="alert" className="text-sm font-medium text-destructive">
+                  {formError}
+                </p>
+              )}
+              {fields.map((field) => (
+                <Field key={field.name} label={field.required ? `${field.label} (obligatoire)` : field.label} error={errors[field.name]} hint={field.hint}>
+                  {({ id, describedBy, invalid }) => {
+                    const common = {
+                      id,
+                      'aria-describedby': describedBy,
+                      'aria-invalid': invalid,
+                      value: values[field.name] ?? '',
+                      onChange: (event: { target: { value: string } }) => setValues((current) => ({ ...current, [field.name]: event.target.value })),
+                    };
+                    if (field.relation) {
+                      return (
+                        <Select {...common}>
+                          <option value="">{field.relation.placeholder}</option>
+                          {(relationOptions[field.name] ?? []).map((option) => (
+                            <option key={option.id} value={option.id}>
+                              {option.name ?? option.displayName ?? option.title}
+                            </option>
+                          ))}
+                        </Select>
+                      );
+                    }
+                    if (field.choices) {
+                      return (
+                        <Select {...common}>
+                          <option value="">—</option>
+                          {field.choices.map((choice) => (
+                            <option key={choice} value={choice}>
+                              {choice}
+                            </option>
+                          ))}
+                        </Select>
+                      );
+                    }
+                    if (field.type === 'textarea') {
+                      return <Textarea {...common} rows={3} />;
+                    }
+                    return <Input {...common} type={field.type ?? 'text'} required={field.required} />;
+                  }}
+                </Field>
+              ))}
+              <div className="flex gap-2">
+                <Button type="submit" disabled={saving}>
+                  {saving ? 'Enregistrement…' : 'Enregistrer'}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+                  Annuler
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
-      {status === 'loading' && <p aria-busy="true">Chargement…</p>}
-      {status === 'ready' && items.length === 0 && <p className="empty">{emptyText}</p>}
+      {status === 'loading' && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
+      {status === 'ready' && items.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
       {status === 'ready' && items.length > 0 && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {columns.map((column) => (
+                <TableHead key={column.label} scope="col">
+                  {column.label}
+                </TableHead>
+              ))}
+              <TableHead scope="col">
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow key={item.id}>
                 {columns.map((column) => (
-                  <th key={column.label} scope="col">
-                    {column.label}
-                  </th>
+                  <TableCell key={column.label}>{column.render(item)}</TableCell>
                 ))}
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id}>
-                  {columns.map((column) => (
-                    <td key={column.label}>{column.render(item)}</td>
-                  ))}
-                  <td className="row-actions">
-                    <button type="button" className="secondary" onClick={() => startEdit(item)} aria-label={`Modifier ${columns[0] ? columns[0].render(item) : itemLabel}`}>
+                <TableCell className="whitespace-nowrap text-right">
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="outline" size="sm" onClick={() => startEdit(item)} aria-label={`Modifier ${columns[0] ? columns[0].render(item) : itemLabel}`}>
                       Modifier
-                    </button>
+                    </Button>
                     {confirmDeleteId === item.id ? (
-                      <span className="confirm">
+                      <span className="flex flex-wrap items-center gap-2 text-sm">
                         <span>Confirmer la suppression ?</span>
-                        <button type="button" className="danger" onClick={() => void handleDelete(item.id)}>
+                        <Button variant="destructive" size="sm" onClick={() => void handleDelete(item.id)}>
                           Supprimer définitivement
-                        </button>
-                        <button type="button" className="secondary" onClick={() => setConfirmDeleteId(null)}>
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setConfirmDeleteId(null)}>
                           Annuler
-                        </button>
+                        </Button>
                       </span>
                     ) : (
-                      <button type="button" className="secondary" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Supprimer ${columns[0] ? columns[0].render(item) : itemLabel}`}>
+                      <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Supprimer ${columns[0] ? columns[0].render(item) : itemLabel}`}>
                         Supprimer
-                      </button>
+                      </Button>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </section>
   );

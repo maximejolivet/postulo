@@ -3,6 +3,9 @@ import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { label } from '../referential';
 import type { ApplicationSummary, Page, TaskItem } from '../types';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const TASK_TYPES = ['relance', 'préparation', 'envoi', 'autre'] as const;
 
@@ -43,13 +46,13 @@ export function TasksPage() {
 
   return (
     <section aria-labelledby="titre-taches">
-      <div className="toolbar">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 id="titre-taches">Tâches et relances</h1>
-        <div role="group" aria-label="Filtrer" className="segmented">
+        <div role="group" aria-label="Filtrer" className="inline-flex rounded-md border border-input bg-card p-0.5">
           {(['open', 'done', 'all'] as const).map((value) => (
-            <button key={value} type="button" aria-pressed={status === value} className={status === value ? '' : 'secondary'} onClick={() => setStatus(value)}>
+            <Button key={value} type="button" aria-pressed={status === value} variant={status === value ? 'default' : 'outline'} onClick={() => setStatus(value)}>
               {value === 'open' ? 'À faire' : value === 'done' ? 'Terminées' : 'Toutes'}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -57,7 +60,7 @@ export function TasksPage() {
         {announcement}
       </p>
       {message && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {message}
         </p>
       )}
@@ -65,30 +68,30 @@ export function TasksPage() {
       <TaskForm onCreated={() => { setAnnouncement('Tâche créée.'); void load(); }} />
 
       {loading && <p aria-busy="true">Chargement…</p>}
-      {!loading && tasks.length === 0 && <p className="empty">Aucune tâche dans cette vue.</p>}
+      {!loading && tasks.length === 0 && <p className="text-sm text-muted-foreground">Aucune tâche dans cette vue.</p>}
       {!loading && tasks.length > 0 && (
-        <ul className="task-list">
+        <ul className="divide-y divide-border border-y border-border">
           {tasks.map((task) => (
-            <li key={task.id} className="task">
+            <li key={task.id} className="grid gap-1 py-3 text-sm">
               <p>
                 <strong>{task.title}</strong> · {label(task.type)} · échéance {task.dueOn}
-                {task.overdue && <span className="warning"> · En retard</span>}
+                {task.overdue && <span className="text-sm font-semibold text-signal"> · En retard</span>}
                 {task.status === 'terminée' && <span> · Terminée</span>}
               </p>
-              {task.application && <p className="hint">Candidature : {task.application.title}</p>}
-              <div className="actions">
+              {task.application && <p className="text-xs text-muted-foreground">Candidature : {task.application.title}</p>}
+              <div className="flex flex-wrap items-center gap-2">
                 {task.status === 'terminée' ? (
-                  <button type="button" className="secondary" onClick={() => void act(() => apiRequest(`/api/tasks/${task.id}/reopen`, { method: 'POST' }), 'Tâche rouverte.')}>
+                  <Button type="button" variant="outline" onClick={() => void act(() => apiRequest(`/api/tasks/${task.id}/reopen`, { method: 'POST' }), 'Tâche rouverte.')}>
                     Rouvrir
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" onClick={() => void act(() => apiRequest(`/api/tasks/${task.id}/complete`, { method: 'POST' }), 'Tâche terminée.')}>
+                  <Button type="button" onClick={() => void act(() => apiRequest(`/api/tasks/${task.id}/complete`, { method: 'POST' }), 'Tâche terminée.')}>
                     Marquer terminée
-                  </button>
+                  </Button>
                 )}
-                <button type="button" className="secondary" onClick={() => void act(() => apiRequest(`/api/tasks/${task.id}`, { method: 'DELETE' }), 'Tâche supprimée.')}>
+                <Button type="button" variant="outline" onClick={() => void act(() => apiRequest(`/api/tasks/${task.id}`, { method: 'DELETE' }), 'Tâche supprimée.')}>
                   Supprimer
-                </button>
+                </Button>
               </div>
             </li>
           ))}
@@ -137,44 +140,44 @@ function TaskForm({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <form className="panel" onSubmit={handleSubmit} noValidate aria-labelledby="titre-nouvelle-tache">
+    <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={handleSubmit} noValidate aria-labelledby="titre-nouvelle-tache">
       <h2 id="titre-nouvelle-tache">Nouvelle tâche</h2>
       {formError && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {formError}
         </p>
       )}
       <Field label="Intitulé (obligatoire)" error={errors.title}>
-        {({ id, describedBy, invalid }) => <input id={id} value={title} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setTitle(e.target.value)} />}
+        {({ id, describedBy, invalid }) => <Input id={id} value={title} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setTitle(e.target.value)} />}
       </Field>
       <Field label="Type">
         {({ id, describedBy }) => (
-          <select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
+          <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
             {TASK_TYPES.map((value) => (
               <option key={value} value={value}>
                 {label(value)}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Échéance (obligatoire)" error={errors.dueOn}>
-        {({ id, describedBy, invalid }) => <input id={id} type="date" value={dueOn} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setDueOn(e.target.value)} />}
+        {({ id, describedBy, invalid }) => <Input id={id} type="date" value={dueOn} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setDueOn(e.target.value)} />}
       </Field>
       <Field label="Candidature (obligatoire)" error={errors.applicationId}>
         {({ id, describedBy, invalid }) => (
-          <select id={id} value={applicationId} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setApplicationId(e.target.value)}>
+          <Select id={id} value={applicationId} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setApplicationId(e.target.value)}>
             <option value="">Choisir…</option>
             {applications.map((application) => (
               <option key={application.id} value={application.id}>
                 {application.title} — {application.company.name}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
-      <div className="actions">
-        <button type="submit">Ajouter la tâche</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit">Ajouter la tâche</Button>
       </div>
     </form>
   );

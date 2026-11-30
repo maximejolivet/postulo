@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { Label } from '@/components/ui/label';
 
 interface FieldProps {
   label: string;
@@ -7,7 +8,7 @@ interface FieldProps {
   children: (props: { id: string; describedBy: string | undefined; invalid: boolean }) => ReactNode;
 }
 
-/** Libellé associé au contrôle, aide et erreur liées par aria-describedby (WCAG, DESIGN_SYSTEM §2). */
+/** Libellé visible associé au contrôle ; aide et erreur liées par aria-describedby (WCAG 3.3.1, 3.3.2). */
 export function Field({ label, error, hint, children }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -15,16 +16,16 @@ export function Field({ label, error, hint, children }: FieldProps) {
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
+    <div className="grid gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint && (
-        <p id={hintId} className="hint">
+        <p id={hintId} className="text-xs text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="form-error">
+        <p id={errorId} className="text-sm font-medium text-destructive">
           {error}
         </p>
       )}

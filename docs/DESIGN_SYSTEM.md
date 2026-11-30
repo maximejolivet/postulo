@@ -150,3 +150,30 @@ Les maquettes ne sont pas incluses dans cette phase 0. Elles sont nécessaires a
 - ou maquettes haute fidélité dans un outil de conception à choisir.
 
 Décision attendue : `[À VALIDER]` D-18.
+
+## 10. Réalisation (shadcn/ui + Tailwind CSS 4)
+
+Statut : **implémenté** (2026-11-30). Composants dans `assets/components/ui/` (code local, modifiable), tokens dans `assets/app/styles.css`, alias `@/` vers `assets/`.
+
+**Direction** : un dossier de travail. Papier gris-bleu froid, encre marine, sérif pour les titres et une seule couleur de signal.
+
+| Rôle | Clair | Sombre |
+|---|---|---|
+| Fond | `#EEF1F4` | `#0E1623` |
+| Texte | `#14213D` | `#E6ECF3` |
+| Action principale | `#1D3A5F` | `#9CC0E8` |
+| Signal (retard, relance due) | `#A8351A` | `#FF8F70` |
+| Succès / attention | `#1E6F5C` / `#7A5C0E` | `#6CCFB0` / `#E7C15C` |
+
+Contrastes texte calculés : au moins 5,3:1 sur fond clair et 8,1:1 sur fond sombre (WCAG 1.4.3 respecté).
+
+**Typographie** : IBM Plex Sans (interface) et IBM Plex Serif (titres, noms de colonnes et d'entreprises), auto-hébergées via `@fontsource` (la CSP interdit les polices externes).
+
+**Règles appliquées**
+- Une information d'état porte toujours un libellé (badge texte), jamais la couleur seule.
+- Le signal chaud est réservé aux retards et aux relances dues.
+- Pas d'ombres, rayon unique de 6 px, bordures fines.
+- Le premier écran est « Aujourd’hui » (relances et entretiens), puis les chiffres avec leurs dénominateurs.
+- Le mouvement est réduit si l'utilisateur le demande (`prefers-reduced-motion`).
+
+**Limite connue** : le réglage utilisateur du thème (BR-03) n'a pas encore d'interface ; le mode sombre suit le système ou l'attribut `data-theme`.

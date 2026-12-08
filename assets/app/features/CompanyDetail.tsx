@@ -3,6 +3,8 @@ import { CompanyLogo } from '@/components/admin/company-logo';
 import { PropertyList } from '@/components/admin/side-panel';
 import { Button } from '@astryxdesign/core/Button';
 import { FileInput } from '@astryxdesign/core/FileInput';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { apiRequest } from '../api';
 import type { Company } from '../types';
 
@@ -75,14 +77,12 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
     <div className="grid content-start gap-8">
       <header className="grid gap-3">
         <CompanyLogo name={company.name} size="lg" src={previewSrc} className="size-20" />
-        <h2 className="font-heading text-3xl leading-tight">{company.name}</h2>
-        <p className="text-muted-foreground">{[company.type, company.sector].filter(Boolean).join(' · ')}</p>
+        <Heading level={2}>{company.name}</Heading>
+        <Text type="supporting" display="block">{[company.type, company.sector].filter(Boolean).join(' · ')}</Text>
       </header>
 
       <section aria-labelledby="logo-entreprise" className="grid gap-3">
-        <h3 id="logo-entreprise" className="text-base">
-          Logo
-        </h3>
+        <div id="logo-entreprise"><Heading level={3}>Logo</Heading></div>
         <form onSubmit={upload} className="grid gap-3" noValidate>
           {error && (
             <p role="alert" className="text-sm font-medium text-destructive">
@@ -111,9 +111,7 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
       </section>
 
       <section aria-labelledby="proprietes-entreprise" className="grid gap-3">
-        <h3 id="proprietes-entreprise" className="text-base">
-          Propriétés
-        </h3>
+        <div id="proprietes-entreprise"><Heading level={3}>Propriétés</Heading></div>
         <PropertyList
           items={[
             { label: 'Type', value: company.type },
@@ -137,9 +135,7 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
 
       {company.notes && (
         <section aria-labelledby="notes-entreprise" className="grid gap-3">
-          <h3 id="notes-entreprise" className="text-base">
-            Notes
-          </h3>
+          <div id="notes-entreprise"><Heading level={3}>Notes</Heading></div>
           <p className="whitespace-pre-wrap text-sm">{company.notes}</p>
         </section>
       )}

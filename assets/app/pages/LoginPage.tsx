@@ -2,6 +2,8 @@ import { type FormEvent, useId, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import type { CurrentUser } from '../types';
 
 interface LoginPageProps {
@@ -33,8 +35,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   return (
     <main id="contenu" className="mx-auto grid min-h-screen w-full max-w-sm content-center gap-8 px-4 py-12">
       <div className="grid gap-2">
-        <p className="font-heading text-2xl font-semibold tracking-tight">Postulo</p>
-        <h1 className="text-xl">Connexion</h1>
+        <Text type="large" weight="semibold" as="p">Postulo</Text>
+        <Heading level={1}>Connexion</Heading>
       </div>
       <form onSubmit={handleSubmit} noValidate className="grid gap-4">
         {error !== null && (

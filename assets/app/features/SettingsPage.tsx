@@ -4,6 +4,8 @@ import { Selector } from '@astryxdesign/core/Selector';
 import type { CurrentUser } from '../types';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Card } from '@astryxdesign/core/Card';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
 
@@ -49,10 +51,10 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
 
   return (
     <section className="grid gap-6" aria-labelledby="titre-parametres">
-      <h1 id="titre-parametres">Paramètres</h1>
+      <div id="titre-parametres"><Heading level={1}>Paramètres</Heading></div>
 
-      <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-apparence">
-        <h2 id="titre-apparence">Apparence et fuseau horaire</h2>
+      <section aria-labelledby="titre-apparence"><Card padding={5}><div className="grid gap-3">
+        <div id="titre-apparence"><Heading level={2}>Apparence et fuseau horaire</Heading></div>
         {prefError && (
           <p role="alert" className="text-sm font-medium text-destructive">
             {prefError}
@@ -71,18 +73,16 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
           value={user.timezone || undefined}
           onChange={(v) => void savePreferences({ timezone: (v ?? '') })}
         />
-      </section>
+      </div></Card></section>
 
-      <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-export">
-        <h2 id="titre-export">Exporter mes données</h2>
+      <section aria-labelledby="titre-export"><Card padding={5}><div className="grid gap-3">
+        <div id="titre-export"><Heading level={2}>Exporter mes données</Heading></div>
         <p>Un fichier JSON contient vos entreprises, contacts, offres, candidatures, historiques, activités, tâches, entretiens, tests et propositions. Les fichiers des documents se téléchargent depuis la rubrique Documents.</p>
-        <a className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 justify-self-start" href="/api/account/export">
-          Télécharger l’export (JSON)
-        </a>
-      </section>
+        <Button variant="primary" href="/api/account/export" label="Télécharger l’export (JSON)" />
+      </div></Card></section>
 
-      <section className="grid gap-3 rounded-lg border border-destructive/50 bg-card p-5" aria-labelledby="titre-suppression-compte">
-        <h2 id="titre-suppression-compte">Supprimer mon compte</h2>
+      <section aria-labelledby="titre-suppression-compte"><Card padding={5}><div className="grid gap-3">
+        <div id="titre-suppression-compte"><Heading level={2}>Supprimer mon compte</Heading></div>
         <p>
           Cette action supprime <strong>définitivement</strong> votre compte, toutes vos données et tous vos fichiers. Elle est irréversible. Pensez à exporter vos données avant.
         </p>
@@ -111,7 +111,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
             <Button type="submit" variant="destructive" isDisabled={confirm !== CONFIRMATION || password === ''} label="Supprimer définitivement mon compte" />
           </div>
         </form>
-      </section>
+      </div></Card></section>
     </section>
   );
 }

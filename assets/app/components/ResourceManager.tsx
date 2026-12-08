@@ -5,6 +5,7 @@ import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import type { ComponentProps } from 'react';
@@ -332,21 +333,25 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
         </Card>
       )}
 
-      {status === 'loading' && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
-      {status === 'ready' && items.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
+      {status === 'loading' && <Text type="supporting" display="block" aria-busy="true">Chargement…</Text>}
+      {status === 'ready' && items.length === 0 && <Text type="supporting" display="block">{emptyText}</Text>}
       {status === 'ready' && items.length > 0 && showCards && card && (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={title}>
           {items.map((item) => (
             <li key={item.id}>
-              <article className="grid h-full content-start gap-3 rounded-lg border border-border bg-card p-5">
-                {card.media && card.media(item)}
-                <h2 className="text-lg">{card.title(item)}</h2>
-                <div className="text-sm text-muted-foreground">{card.meta(item)}</div>
-                {card.body && <div className="text-sm">{card.body(item)}</div>}
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                  <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setDetailItem(item)} aria-haspopup="dialog" label={`Voir ${card.title(item)}`} />
-                  {renderActions(item)}
-                </div>
+              <article className="h-full">
+                <Card padding={5} height="100%">
+                  <div className="grid h-full content-start gap-3">
+                    {card.media && card.media(item)}
+                    <Heading level={2}>{card.title(item)}</Heading>
+                    <Text type="supporting" display="block" as="div">{card.meta(item)}</Text>
+                    {card.body && <div className="text-sm">{card.body(item)}</div>}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                      <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setDetailItem(item)} aria-haspopup="dialog" label={`Voir ${card.title(item)}`} />
+                      {renderActions(item)}
+                    </div>
+                  </div>
+                </Card>
               </article>
             </li>
           ))}

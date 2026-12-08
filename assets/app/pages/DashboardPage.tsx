@@ -4,6 +4,8 @@ import type { ApplicationSummary, Dashboard, Page } from '../types';
 import { StatCards } from '@/components/admin/stat-cards';
 import { SentChart } from '@/components/admin/sent-chart';
 import { RecentTable } from '@/components/admin/recent-table';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 
 /**
  * Premier écran : ce qui demande une action aujourd'hui, puis les indicateurs avec leurs dénominateurs,
@@ -26,8 +28,8 @@ export function DashboardPage({ displayName }: { displayName: string }) {
   return (
     <section aria-labelledby="titre-tableau" className="grid gap-6">
       <header className="grid gap-1">
-        <h1 id="titre-tableau">Aujourd’hui</h1>
-        <p className="text-muted-foreground">Bonjour {displayName}.</p>
+        <div id="titre-tableau"><Heading level={1}>Aujourd’hui</Heading></div>
+        <Text type="supporting" display="block">Bonjour {displayName}.</Text>
       </header>
 
       {message && (

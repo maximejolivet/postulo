@@ -2,9 +2,11 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { label } from '../referential';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface Offer {
@@ -122,15 +124,22 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
 
       <form onSubmit={add} noValidate aria-labelledby="titre-nouvelle-proposition">
         <h3 id="titre-nouvelle-proposition">Nouvelle proposition</h3>
-        <Field label="Salaire fixe brut annuel (€)" error={errors.fixedSalaryAnnual} hint="Deux décimales maximum. Obligatoire hors brouillon.">
-          {({ id, describedBy, invalid }) => <Input id={id} inputMode="decimal" value={form.fixedSalaryAnnual} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('fixedSalaryAnnual', e.target.value)} />}
-        </Field>
-        <Field label="Part variable (€)" error={errors.variableAmount}>
-          {({ id, describedBy, invalid }) => <Input id={id} inputMode="decimal" value={form.variableAmount} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('variableAmount', e.target.value)} />}
-        </Field>
-        <Field label="Description de la part variable">
-          {({ id, describedBy }) => <Input id={id} value={form.variableDescription} aria-describedby={describedBy} onChange={(e) => set('variableDescription', e.target.value)} />}
-        </Field>
+        <TextInput
+          label="Salaire fixe brut annuel (€)"
+          description="Deux décimales maximum. Obligatoire hors brouillon."
+          inputMode="decimal"
+          value={form.fixedSalaryAnnual}
+          onChange={(next) => set('fixedSalaryAnnual', next)}
+          status={errors.fixedSalaryAnnual ? { type: 'error', message: errors.fixedSalaryAnnual } : undefined}
+        />
+        <TextInput
+          label="Part variable (€)"
+          inputMode="decimal"
+          value={form.variableAmount}
+          onChange={(next) => set('variableAmount', next)}
+          status={errors.variableAmount ? { type: 'error', message: errors.variableAmount } : undefined}
+        />
+        <TextInput label="Description de la part variable" value={form.variableDescription} onChange={(next) => set('variableDescription', next)} />
         <Field label="Statut cadre / ETAM">
           {({ id, describedBy }) => (
             <Select id={id} value={form.employeeCategory} aria-describedby={describedBy} onChange={(e) => set('employeeCategory', e.target.value)}>
@@ -142,21 +151,21 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
             </Select>
           )}
         </Field>
-        <Field label="Télétravail (jours par semaine)" error={errors.remoteDaysPerWeek}>
-          {({ id, describedBy, invalid }) => <Input id={id} type="number" min={0} max={7} value={form.remoteDaysPerWeek} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => set('remoteDaysPerWeek', e.target.value)} />}
-        </Field>
-        <Field label="Jours de RTT">
-          {({ id, describedBy }) => <Input id={id} type="number" min={0} value={form.rttDays} aria-describedby={describedBy} onChange={(e) => set('rttDays', e.target.value)} />}
-        </Field>
-        <Field label="Jours de congés payés">
-          {({ id, describedBy }) => <Input id={id} type="number" min={0} value={form.paidLeaveDays} aria-describedby={describedBy} onChange={(e) => set('paidLeaveDays', e.target.value)} />}
-        </Field>
-        <Field label="Avantages">
-          {({ id, describedBy }) => <Textarea id={id} rows={2} value={form.benefits} aria-describedby={describedBy} onChange={(e) => set('benefits', e.target.value)} />}
-        </Field>
-        <Field label="Date de réception">
-          {({ id, describedBy }) => <Input id={id} type="date" value={form.receivedOn} aria-describedby={describedBy} onChange={(e) => set('receivedOn', e.target.value)} />}
-        </Field>
+        <TextInput
+          label="Télétravail (jours par semaine)"
+          inputMode="numeric"
+          value={form.remoteDaysPerWeek}
+          onChange={(next) => set('remoteDaysPerWeek', next)}
+          status={errors.remoteDaysPerWeek ? { type: 'error', message: errors.remoteDaysPerWeek } : undefined}
+        />
+        <TextInput label="Jours de RTT" inputMode="numeric" value={form.rttDays} onChange={(next) => set('rttDays', next)} />
+        <TextInput label="Jours de congés payés" inputMode="numeric" value={form.paidLeaveDays} onChange={(next) => set('paidLeaveDays', next)} />
+        <TextArea label="Avantages" rows={2} value={form.benefits} onChange={(next) => set('benefits', next)} />
+        <DateInput
+          label="Date de réception"
+          value={(form.receivedOn || undefined) as ComponentProps<typeof DateInput>['value']}
+          onChange={(next) => set('receivedOn', next ?? '')}
+        />
         <Field label="Statut initial">
           {({ id, describedBy }) => (
             <Select id={id} value={form.status} aria-describedby={describedBy} onChange={(e) => set('status', e.target.value)}>

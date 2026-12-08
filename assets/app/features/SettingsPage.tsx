@@ -4,7 +4,7 @@ import { Field } from '../components/Field';
 import { Select } from '@/components/ui/select';
 import type { CurrentUser } from '../types';
 import { getStyle, saveStyle, type StyleChoice } from '@/lib/style';
-import { Input } from '@/components/ui/input';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@/components/ui/button';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
@@ -112,12 +112,21 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
           </p>
         )}
         <form onSubmit={handleDelete} noValidate className="grid max-w-xl gap-4">
-          <Field label={`Tapez exactement « ${CONFIRMATION} »`} error={errors.confirm}>
-            {({ id, describedBy, invalid }) => <Input id={id} value={confirm} autoComplete="off" aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setConfirm(e.target.value)} />}
-          </Field>
-          <Field label="Votre mot de passe" error={errors.password}>
-            {({ id, describedBy, invalid }) => <Input id={id} type="password" autoComplete="current-password" value={password} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setPassword(e.target.value)} />}
-          </Field>
+          <TextInput
+            label={`Tapez exactement « ${CONFIRMATION} »`}
+            value={confirm}
+            autoComplete="off"
+            onChange={setConfirm}
+            status={errors.confirm ? { type: 'error', message: errors.confirm } : undefined}
+          />
+          <TextInput
+            label="Votre mot de passe"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+            status={errors.password ? { type: 'error', message: errors.password } : undefined}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="destructive" disabled={confirm !== CONFIRMATION || password === ''}>
               Supprimer définitivement mon compte

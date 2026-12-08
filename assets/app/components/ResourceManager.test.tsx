@@ -40,7 +40,8 @@ describe('ResourceManager', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nouveau' }));
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    expect(await screen.findByText('Le champ « Nom » est obligatoire.')).toBeInTheDocument();
+    // Astryx affiche le message et l'annonce dans sa zone live : deux nœuds avec le même texte.
+    expect((await screen.findAllByText('Le champ « Nom » est obligatoire.')).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Nom (obligatoire)')).toHaveAttribute('aria-invalid', 'true');
     expect(fetchSpy.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
   });
@@ -62,8 +63,8 @@ describe('ResourceManager', () => {
     await userEvent.type(screen.getByLabelText('Nom (obligatoire)'), 'Acme');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    await waitFor(() => expect(screen.getByText('Ce nom est déjà utilisé.')).toBeInTheDocument());
-    expect(screen.getByRole('alert')).toHaveTextContent('Données invalides.');
+    await waitFor(() => expect(screen.getAllByText('Ce nom est déjà utilisé.').length).toBeGreaterThan(0));
+    expect(screen.getAllByRole('alert').some((node) => node.textContent?.includes('Données invalides.'))).toBe(true);
   });
 
   it('demande une confirmation avant de supprimer', async () => {

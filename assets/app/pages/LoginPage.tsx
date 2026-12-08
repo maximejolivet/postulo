@@ -1,8 +1,7 @@
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import type { CurrentUser } from '../types';
 
 interface LoginPageProps {
@@ -11,8 +10,6 @@ interface LoginPageProps {
 
 /** Connexion : une colonne, un seul objectif. Les erreurs sont annoncées et rattachées aux champs. */
 export function LoginPage({ onLogin }: LoginPageProps) {
-  const emailId = useId();
-  const passwordId = useId();
   const errorId = useId();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,34 +42,24 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             {error}
           </p>
         )}
-        <div className="grid gap-1.5">
-          <Label htmlFor={emailId}>Adresse email</Label>
-          <Input
-            id={emailId}
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={error !== null}
-            aria-describedby={error !== null ? errorId : undefined}
-          />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor={passwordId}>Mot de passe</Label>
-          <Input
-            id={passwordId}
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={error !== null}
-            aria-describedby={error !== null ? errorId : undefined}
-          />
-        </div>
+        <TextInput
+          label="Adresse email"
+          htmlName="email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={setEmail}
+          status={error !== null ? { type: 'error' } : undefined}
+        />
+        <TextInput
+          label="Mot de passe"
+          htmlName="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          status={error !== null ? { type: 'error' } : undefined}
+        />
         <Button type="submit" disabled={pending} className="mt-2 h-11">
           {pending ? 'Connexion en cours…' : 'Se connecter'}
         </Button>

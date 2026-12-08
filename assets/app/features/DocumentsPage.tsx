@@ -3,7 +3,8 @@ import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import type { ApplicationSummary, JobOffer, Page } from '../types';
 import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import { FileInput } from '@astryxdesign/core/FileInput';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@/components/ui/button';
 import { Eye, Trash2 } from 'lucide-react';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
@@ -117,11 +118,13 @@ export function DocumentsPage() {
       <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
         <h2 id="titre-televersement">Téléverser un document</h2>
         <p className="text-xs text-muted-foreground">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</p>
-        <Field label="Fichier (obligatoire)" error={errors.file}>
-          {({ id, describedBy, invalid }) => (
-            <Input id={id} type="file" accept={ACCEPTED} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          )}
-        </Field>
+        <FileInput
+          label="Fichier (obligatoire)"
+          accept={ACCEPTED}
+          value={file}
+          onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
+          status={errors.file ? { type: 'error', message: errors.file } : undefined}
+        />
         <Field label="Type">
           {({ id, describedBy }) => (
             <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
@@ -133,9 +136,7 @@ export function DocumentsPage() {
             </Select>
           )}
         </Field>
-        <Field label="Libellé (facultatif)">
-          {({ id, describedBy }) => <Input id={id} value={label} aria-describedby={describedBy} onChange={(e) => setLabel(e.target.value)} />}
-        </Field>
+        <TextInput label="Libellé (facultatif)" value={label} onChange={setLabel} />
         <Field label="Candidature (facultative)">
           {({ id, describedBy }) => (
             <Select id={id} value={applicationId} aria-describedby={describedBy} onChange={(e) => setApplicationId(e.target.value)}>

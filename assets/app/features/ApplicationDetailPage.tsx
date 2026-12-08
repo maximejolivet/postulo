@@ -10,7 +10,7 @@ import type { Activity, ApplicationDetail, HistoryEntry, Stage } from '../types'
 import { ApplicationForm } from './ApplicationForm';
 import { ApplicationFollowUps } from './ApplicationFollowUps';
 import { CompensationSection } from './CompensationSection';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { Select } from '@/components/ui/select';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
@@ -359,11 +359,7 @@ function ActivityForm({ applicationId, onAdded }: { applicationId: string; onAdd
           </Select>
         )}
       </Field>
-      <Field label="Contenu">
-        {({ id, describedBy }) => (
-          <Textarea id={id} rows={3} value={content} aria-describedby={describedBy} onChange={(event) => setContent(event.target.value)} />
-        )}
-      </Field>
+      <TextArea label="Contenu" rows={3} value={content} onChange={setContent} />
       <Button type="submit" disabled={saving}>
         {saving ? 'Ajout…' : 'Ajouter'}
       </Button>

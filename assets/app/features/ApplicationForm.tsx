@@ -4,9 +4,12 @@ import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { CHANNELS, ORIGINS, PRIORITIES, RECRUITMENT_MODES, label } from '../referential';
 import type { ApplicationDetail, Contact, JobOffer, NamedRef, Page, Stage } from '../types';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface ApplicationFormProps {
@@ -150,11 +153,12 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
         </p>
       )}
 
-      <Field label="Intitulé (obligatoire sans offre liée)" error={errors.title}>
-        {({ id, describedBy, invalid }) => (
-          <Input id={id} value={form.title} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('title', e.target.value)} />
-        )}
-      </Field>
+      <TextInput
+        label="Intitulé (obligatoire sans offre liée)"
+        value={form.title}
+        onChange={(next) => update('title', next)}
+        status={errors.title ? { type: 'error', message: errors.title } : undefined}
+      />
 
       {mode === 'create' && (
         <Field label="Entreprise recruteuse (obligatoire)" error={errors.companyId}>
@@ -256,32 +260,28 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
           </Select>
         )}
       </Field>
-      <Field label="Date d’envoi (facultative)" hint="Laissez vide si la candidature n’est pas encore envoyée." error={errors.sentOn}>
-        {({ id, describedBy, invalid }) => (
-          <Input id={id} type="date" value={form.sentOn} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => update('sentOn', e.target.value)} />
-        )}
-      </Field>
+      <DateInput
+        label="Date d’envoi (facultative)"
+        description="Laissez vide si la candidature n’est pas encore envoyée."
+        value={(form.sentOn || undefined) as ComponentProps<typeof DateInput>['value']}
+        onChange={(next) => update('sentOn', next ?? '')}
+        status={errors.sentOn ? { type: 'error', message: errors.sentOn } : undefined}
+      />
 
       <fieldset>
         <legend>Contacts impliqués</legend>
         {contacts.length === 0 && <p className="text-xs text-muted-foreground">Aucun contact. Vous pouvez en créer dans la rubrique Contacts.</p>}
         {contacts.map((contact) => (
-          <label key={contact.id} className="flex items-center gap-2 text-sm">
-            <Input
-              type="checkbox"
-              checked={form.contactIds.includes(contact.id)}
-              onChange={(e) => update('contactIds', e.target.checked ? [...form.contactIds, contact.id] : form.contactIds.filter((id) => id !== contact.id))}
-            />{' '}
-            {contact.displayName}
-          </label>
+          <CheckboxInput
+            key={contact.id}
+            label={contact.displayName}
+            value={form.contactIds.includes(contact.id)}
+            onChange={(checked) => update('contactIds', checked ? [...form.contactIds, contact.id] : form.contactIds.filter((id) => id !== contact.id))}
+          />
         ))}
       </fieldset>
 
-      <Field label="Notes">
-        {({ id, describedBy }) => (
-          <Textarea id={id} rows={4} value={form.notes} aria-describedby={describedBy} onChange={(e) => update('notes', e.target.value)} />
-        )}
-      </Field>
+      <TextArea label="Notes" rows={4} value={form.notes} onChange={(next) => update('notes', next)} />
 
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={saving}>

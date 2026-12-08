@@ -5,10 +5,12 @@ import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
-import { Input } from '@/components/ui/input';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import type { ComponentProps } from 'react';
 import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { Field } from './Field';
 import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
@@ -236,11 +238,9 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
               ]}
             />
           )}
-          <Field label="Rechercher">
-            {({ id, describedBy }) => (
-              <Input id={id} type="search" className="w-56" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} />
-            )}
-          </Field>
+          <div className="w-56">
+            <TextInput label="Rechercher" type="search" value={search} onChange={setSearch} />
+          </div>
           <Button onClick={() => startEdit('new')}>
             <Plus aria-hidden="true" />
             Nouveau
@@ -269,50 +269,78 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                   {formError}
                 </p>
               )}
-              {fields.map((field) => (
-                <Field key={field.name} label={field.required ? `${field.label} (obligatoire)` : field.label} error={errors[field.name]} hint={field.hint}>
-                  {({ id, describedBy, invalid }) => {
-                    const common = {
-                      id,
-                      'aria-describedby': describedBy,
-                      'aria-invalid': invalid,
-                      value: values[field.name] ?? '',
-                      onChange: (event: { target: { value: string } }) => setValues((current) => ({ ...current, [field.name]: event.target.value })),
-                    };
-                    if (field.relation) {
-                      return (
-                        <Select {...common}>
-                          <option value="">{field.relation.placeholder}</option>
-                          {(relationOptions[field.name] ?? []).map((option) => (
-                            <option key={option.id} value={option.id}>
-                              {option.name ?? option.displayName ?? option.title}
-                            </option>
-                          ))}
-                        </Select>
-                      );
-                    }
-                    if (field.choices) {
-                      return (
-                        <Select {...common}>
-                          <option value="">—</option>
-                          {field.choices.map((choice) => (
-                            <option key={choice} value={choice}>
-                              {label(choice)}
-                            </option>
-                          ))}
-                        </Select>
-                      );
-                    }
-                    if (field.type === 'richtext') {
-                      return <RichTextEditor id={id} label={field.label} value={values[field.name] ?? ''} describedBy={describedBy} invalid={invalid} onChange={(html) => setValues((current) => ({ ...current, [field.name]: html }))} />;
-                    }
-                    if (field.type === 'textarea') {
-                      return <Textarea {...common} rows={3} />;
-                    }
-                    return <Input {...common} type={field.type ?? 'text'} required={field.required} />;
-                  }}
-                </Field>
-              ))}
+              {fields.map((field) => {
+                const fieldLabel = field.required ? `${field.label} (obligatoire)` : field.label;
+                const error = errors[field.name];
+                const status = error ? { type: 'error' as const, message: error } : undefined;
+                const value = values[field.name] ?? '';
+                const update = (next: string) => setValues((current) => ({ ...current, [field.name]: next }));
+                if (field.type === 'richtext' || field.relation || field.choices) {
+                  return (
+                    <Field key={field.name} label={fieldLabel} error={error} hint={field.hint}>
+                      {({ id, describedBy, invalid }) => {
+                        const common = {
+                          id,
+                          'aria-describedby': describedBy,
+                          'aria-invalid': invalid,
+                          value,
+                          onChange: (event: { target: { value: string } }) => update(event.target.value),
+                        };
+                        if (field.relation) {
+                          return (
+                            <Select {...common}>
+                              <option value="">{field.relation.placeholder}</option>
+                              {(relationOptions[field.name] ?? []).map((option) => (
+                                <option key={option.id} value={option.id}>
+                                  {option.name ?? option.displayName ?? option.title}
+                                </option>
+                              ))}
+                            </Select>
+                          );
+                        }
+                        if (field.choices) {
+                          return (
+                            <Select {...common}>
+                              <option value="">—</option>
+                              {field.choices.map((choice) => (
+                                <option key={choice} value={choice}>
+                                  {label(choice)}
+                                </option>
+                              ))}
+                            </Select>
+                          );
+                        }
+                        return <RichTextEditor id={id} label={field.label} value={value} describedBy={describedBy} invalid={invalid} onChange={update} />;
+                      }}
+                    </Field>
+                  );
+                }
+                if (field.type === 'textarea') {
+                  return <TextArea key={field.name} label={fieldLabel} description={field.hint} status={status} rows={3} value={value} onChange={update} />;
+                }
+                if (field.type === 'date') {
+                  return (
+                    <DateInput
+                      key={field.name}
+                      label={fieldLabel}
+                      description={field.hint}
+                      value={(value || undefined) as ComponentProps<typeof DateInput>['value']}
+                      onChange={(next) => update(next ?? '')}
+                    />
+                  );
+                }
+                return (
+                  <TextInput
+                    key={field.name}
+                    label={fieldLabel}
+                    description={field.hint}
+                    status={status}
+                    type={field.type === 'email' || field.type === 'url' ? field.type : 'text'}
+                    value={value}
+                    onChange={update}
+                  />
+                );
+              })}
               <div className="flex gap-2">
                 <Button type="submit" disabled={saving}>
                   {saving ? 'Enregistrement…' : 'Enregistrer'}

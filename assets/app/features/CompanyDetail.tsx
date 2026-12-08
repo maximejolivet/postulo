@@ -2,9 +2,8 @@ import { type FormEvent, useState } from 'react';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { PropertyList } from '@/components/admin/side-panel';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { FileInput } from '@astryxdesign/core/FileInput';
 import { apiRequest } from '../api';
-import { Field } from '../components/Field';
 import type { Company } from '../types';
 
 export const LOGO_ACCEPT = 'image/png,image/jpeg,image/webp';
@@ -95,11 +94,13 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
               {status}
             </p>
           )}
-          <Field label="Image carrée (PNG, JPEG ou WebP, 2 Mo maximum)" hint="Un logo carré s’affiche mieux. Le fichier est stocké en privé.">
-            {({ id, describedBy, invalid }) => (
-              <Input id={id} type="file" accept={LOGO_ACCEPT} aria-describedby={describedBy} aria-invalid={invalid} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
-            )}
-          </Field>
+          <FileInput
+            label="Image carrée (PNG, JPEG ou WebP, 2 Mo maximum)"
+            description="Un logo carré s’affiche mieux. Le fichier est stocké en privé."
+            accept={LOGO_ACCEPT}
+            value={file}
+            onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
+          />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={saving || !file}>
               {saving ? 'Envoi…' : hasLogo ? 'Remplacer le logo' : 'Ajouter le logo'}

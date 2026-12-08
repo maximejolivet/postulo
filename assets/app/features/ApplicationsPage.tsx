@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Maximize2, Minimize2, Plus, Search } from 'lucide-react';
+import { Download, Maximize2, Minimize2, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Briefcase, Eye } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
@@ -8,7 +8,7 @@ import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ApiError, apiRequest } from '../api';
@@ -138,14 +138,9 @@ export function ApplicationsPage() {
       />
 
       <div className="flex min-w-0 flex-wrap items-end gap-3 rounded-lg border border-border bg-card p-3 pr-6">
-        <Field label="Rechercher">
-          {({ id, describedBy }) => (
-            <div className="relative">
-              <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id={id} type="search" className="w-72 pl-8" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} placeholder="Intitulé, entreprise, notes…" />
-            </div>
-          )}
-        </Field>
+        <div className="w-72">
+          <TextInput label="Rechercher" type="search" startIcon="search" value={search} onChange={setSearch} placeholder="Intitulé, entreprise, notes…" />
+        </div>
         <ViewSwitch
           label="Affichage"
           value={view}

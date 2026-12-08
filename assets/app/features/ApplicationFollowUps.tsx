@@ -3,9 +3,12 @@ import { ApiError, apiRequest } from '../api';
 import { Field } from '../components/Field';
 import { label } from '../referential';
 import type { Interview, TechnicalTest } from '../types';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea } from '@astryxdesign/core/TextArea';
 import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 
 const INTERVIEW_TYPES = ['RH', 'technique', 'final', 'autre'] as const;
@@ -20,6 +23,22 @@ export function ApplicationFollowUps({ applicationId, onChanged }: { application
       <InterviewsSection applicationId={applicationId} onChanged={onChanged} />
       <TestsSection applicationId={applicationId} onChanged={onChanged} />
     </>
+  );
+}
+
+/** Compte rendu d'un entretien : enregistré à la sortie du champ, comme avant la migration. */
+function InterviewReport({ initial, onSave }: { initial: string; onSave: (report: string) => void }) {
+  const [draft, setDraft] = useState(initial);
+  return (
+    <TextArea
+      label="Compte rendu"
+      rows={2}
+      value={draft}
+      onChange={setDraft}
+      onBlur={() => {
+        if (draft !== initial) onSave(draft);
+      }}
+    />
   );
 }
 
@@ -102,19 +121,7 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
                   </Select>
                 )}
               </Field>
-              <Field label="Compte rendu">
-                {({ id, describedBy }) => (
-                  <Textarea
-                    id={id}
-                    rows={2}
-                    defaultValue={interview.report ?? ''}
-                    aria-describedby={describedBy}
-                    onBlur={(e) => {
-                      if (e.target.value !== (interview.report ?? '')) void update(interview, { report: e.target.value });
-                    }}
-                  />
-                )}
-              </Field>
+              <InterviewReport initial={interview.report ?? ''} onSave={(report) => void update(interview, { report })} />
             </li>
           ))}
         </ul>
@@ -131,12 +138,12 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
             </Select>
           )}
         </Field>
-        <Field label="Début (heure de Paris)">
-          {({ id, describedBy }) => <Input id={id} type="datetime-local" value={startsAt} aria-describedby={describedBy} onChange={(e) => setStartsAt(e.target.value)} />}
-        </Field>
-        <Field label="Lieu ou URL">
-          {({ id, describedBy }) => <Input id={id} value={location} aria-describedby={describedBy} onChange={(e) => setLocation(e.target.value)} />}
-        </Field>
+        <DateTimeInput
+          label="Début (heure de Paris)"
+          value={(startsAt || undefined) as ComponentProps<typeof DateTimeInput>['value']}
+          onChange={(next) => setStartsAt(next ?? '')}
+        />
+        <TextInput label="Lieu ou URL" value={location} onChange={setLocation} />
         <Button type="submit">Planifier</Button>
       </form>
     </section>
@@ -222,12 +229,12 @@ function TestsSection({ applicationId, onChanged }: { applicationId: string; onC
         </ul>
       )}
       <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Ajouter un test technique">
-        <Field label="Plateforme">
-          {({ id, describedBy }) => <Input id={id} value={platform} aria-describedby={describedBy} onChange={(e) => setPlatform(e.target.value)} />}
-        </Field>
-        <Field label="Échéance">
-          {({ id, describedBy }) => <Input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
-        </Field>
+        <TextInput label="Plateforme" value={platform} onChange={setPlatform} />
+        <DateInput
+          label="Échéance"
+          value={(dueOn || undefined) as ComponentProps<typeof DateInput>['value']}
+          onChange={(next) => setDueOn(next ?? '')}
+        />
         <Button type="submit">Ajouter le test</Button>
       </form>
     </section>

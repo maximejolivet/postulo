@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -7,12 +7,11 @@ import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { cn } from '@/lib/utils';
 
 interface RichTextEditorProps {
-  id?: string;
   label: string;
+  hint?: string;
+  error?: string;
   value: string;
   onChange: (html: string) => void;
-  describedBy?: string | undefined;
-  invalid?: boolean;
 }
 
 /** Vide = chaîne vide (et non « <p></p> »), pour ne pas enregistrer un contenu fantôme. */
@@ -24,7 +23,12 @@ function normalize(html: string): string {
  * Texte enrichi (descriptions d'annonces). Le collage depuis un site garde la mise en forme autorisée ;
  * le serveur nettoie ensuite le contenu (liste blanche, BR-60).
  */
-export function RichTextEditor({ id, label, value, onChange, describedBy, invalid }: RichTextEditorProps) {
+export function RichTextEditor({ label, hint, error, value, onChange }: RichTextEditorProps) {
+  const uid = useId();
+  const labelId = `${uid}-label`;
+  const hintId = `${uid}-hint`;
+  const errorId = `${uid}-error`;
+  const describedBy = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined;
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] }, codeBlock: false, code: false, strike: false }),
@@ -33,17 +37,23 @@ export function RichTextEditor({ id, label, value, onChange, describedBy, invali
     content: value,
     editorProps: {
       attributes: {
-        id: id ?? '',
         role: 'textbox',
         'aria-multiline': 'true',
-        'aria-label': label,
-        'aria-describedby': describedBy ?? '',
-        'aria-invalid': invalid ? 'true' : 'false',
+        'aria-labelledby': labelId,
         class: 'min-h-40 rounded-b-md px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring [&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
       },
     },
     onUpdate: ({ editor: current }: { editor: Editor }) => onChange(normalize(current.getHTML())),
   });
+
+  // Les attributs d'aide et d'erreur changent après la création de l'éditeur : on les répercute sur le contenu éditable.
+  useEffect(() => {
+    const dom = editor?.view.dom;
+    if (!dom) return;
+    if (describedBy) dom.setAttribute('aria-describedby', describedBy);
+    else dom.removeAttribute('aria-describedby');
+    dom.setAttribute('aria-invalid', error ? 'true' : 'false');
+  }, [editor, describedBy, error]);
 
   // Synchronise le contenu quand le formulaire change d'élément (sans boucle : on compare avant de remplacer).
   useEffect(() => {
@@ -77,13 +87,18 @@ export function RichTextEditor({ id, label, value, onChange, describedBy, invali
   ];
 
   return (
-    <div className={cn('rounded-md border bg-card', invalid ? 'border-destructive' : 'border-input')}>
-      <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap gap-1 border-b border-border p-1">
-        {tools.map((tool) => (
-          <ToggleButton key={tool.label} label={tool.label} icon={<tool.icon />} isPressed={tool.active} onPressedChange={() => tool.run()} />
-        ))}
+    <div className="grid gap-1.5">
+      <span id={labelId} className="text-sm font-medium">{label}</span>
+      {hint && <p id={hintId} className="text-xs text-muted-foreground">{hint}</p>}
+      <div className={cn('rounded-md border bg-card', error ? 'border-destructive' : 'border-input')}>
+        <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap gap-1 border-b border-border p-1">
+          {tools.map((tool) => (
+            <ToggleButton key={tool.label} label={tool.label} icon={<tool.icon />} isPressed={tool.active} onPressedChange={() => tool.run()} />
+          ))}
+        </div>
+        <EditorContent editor={editor} />
       </div>
-      <EditorContent editor={editor} />
+      {error && <p id={errorId} role="alert" className="text-sm font-medium text-destructive">{error}</p>}
     </div>
   );
 }

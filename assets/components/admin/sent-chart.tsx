@@ -64,8 +64,8 @@ export function SentChart() {
             <AreaChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="sent-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--teal)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="var(--teal)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--color-chart-1)" stopOpacity={0.3} />
+                  <stop offset="100%" stopColor="var(--color-chart-1)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -77,7 +77,7 @@ export function SentChart() {
                 labelFormatter={(value) => `Le ${String(value)}`}
                 formatter={(value) => [`${String(value)} envoi(s)`, 'Envois']}
               />
-              <Area type="monotone" dataKey="sent" stroke="var(--teal)" strokeWidth={2} fill="url(#sent-fill)" />
+              <Area type="monotone" dataKey="sent" stroke="var(--color-chart-1)" strokeWidth={2} fill="url(#sent-fill)" />
             </AreaChart>
           </ResponsiveContainer>
         )}

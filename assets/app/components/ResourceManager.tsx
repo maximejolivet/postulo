@@ -11,7 +11,6 @@ import type { ComponentProps } from 'react';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { Field } from './Field';
 import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
@@ -296,13 +295,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                   );
                 }
                 if (field.type === 'richtext') {
-                  return (
-                    <Field key={field.name} label={fieldLabel} error={error} hint={field.hint}>
-                      {({ id, describedBy, invalid }) => (
-                        <RichTextEditor id={id} label={field.label} value={value} describedBy={describedBy} invalid={invalid} onChange={update} />
-                      )}
-                    </Field>
-                  );
+                  return <RichTextEditor key={field.name} label={fieldLabel} hint={field.hint} error={error} value={value} onChange={update} />;
                 }
                 if (field.type === 'textarea') {
                   return <TextArea key={field.name} label={fieldLabel} description={field.hint} status={status} rows={3} value={value} onChange={update} />;

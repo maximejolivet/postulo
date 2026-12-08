@@ -2,6 +2,9 @@ import { DndContext, type DragEndEvent, PointerSensor, useDraggable, useDroppabl
 import { GripVertical, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { cn } from '@/lib/utils';
@@ -121,37 +124,41 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
 
   return (
     <li ref={setDropRef} className={cn('rounded-sm', isOver && 'ring-2 ring-ring')}>
-      <article style={style} className={cn('grid gap-2 rounded-sm border border-border bg-card p-3', isDragging && 'opacity-70')}>
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm leading-snug">
-            <Link to={`/candidatures/${application.id}`} className="font-semibold underline-offset-4 hover:underline">
-              {application.title}
-            </Link>
-          </h3>
-          <span className="-mr-1 -mt-1 cursor-grab">
-            <Button ref={setHandleRef} type="button" variant="ghost" isIconOnly icon={<GripVertical />} {...attributes} {...listeners} label={`Déplacer « ${application.title} » (glisser)`} />
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground">{application.company.name}</p>
-        <div className="flex flex-wrap gap-1.5">
-          <Badge variant="neutral" label={label(application.origin)} />
-          {application.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
-          {application.needsFollowUp && (
-            <Badge variant="warning" icon={<RotateCw aria-hidden="true" className="size-3" />} label="À relancer" />
-          )}
-          {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
-          {application.archived && <Badge variant="neutral" label="Archivée" />}
-        </div>
-        <div className="grid gap-1 text-xs text-muted-foreground">
-          <span>Étape</span>
-          <Selector
-            label={`Étape de ${application.title}`}
-            options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
-            value={application.stage.id || undefined}
-            onChange={(v) => onSelectStage(application, v ?? '')}
-            isLabelHidden
-          />
-        </div>
+      <article style={style} className={cn('rounded-sm', isDragging && 'opacity-70')}>
+        <Card padding={3}>
+          <div className="grid gap-2">
+          <div className="flex items-start justify-between gap-2">
+            <Heading level={3}>
+              <Link to={`/candidatures/${application.id}`} className="font-semibold underline-offset-4 hover:underline">
+                {application.title}
+              </Link>
+            </Heading>
+            <span className="-mr-1 -mt-1 cursor-grab">
+              <Button ref={setHandleRef} type="button" variant="ghost" isIconOnly icon={<GripVertical />} {...attributes} {...listeners} label={`Déplacer « ${application.title} » (glisser)`} />
+            </span>
+          </div>
+          <Text type="supporting" display="block">{application.company.name}</Text>
+          <div className="flex flex-wrap gap-1.5">
+            <Badge variant="neutral" label={label(application.origin)} />
+            {application.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
+            {application.needsFollowUp && (
+              <Badge variant="warning" icon={<RotateCw aria-hidden="true" className="size-3" />} label="À relancer" />
+            )}
+            {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
+            {application.archived && <Badge variant="neutral" label="Archivée" />}
+          </div>
+          <div className="grid gap-1 text-xs text-muted-foreground">
+            <span>Étape</span>
+            <Selector
+              label={`Étape de ${application.title}`}
+              options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
+              value={application.stage.id || undefined}
+              onChange={(v) => onSelectStage(application, v ?? '')}
+              isLabelHidden
+            />
+          </div>
+          </div>
+        </Card>
       </article>
     </li>
   );

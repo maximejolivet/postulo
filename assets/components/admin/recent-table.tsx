@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ApplicationSummary } from '@/app/types';
@@ -84,7 +84,7 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
                   <TableCell>{row.company.name}</TableCell>
                   <TableCell>{row.stage.label}</TableCell>
                   <TableCell className="tabular-nums">{row.updatedAt.slice(0, 10)}</TableCell>
-                  <TableCell>{row.needsFollowUp ? <Badge variant="signal">À relancer</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
+                  <TableCell>{row.needsFollowUp ? <Badge variant="warning" label="À relancer" /> : <span className="text-muted-foreground">—</span>}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

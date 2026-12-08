@@ -12,7 +12,7 @@ import { ApplicationFollowUps } from './ApplicationFollowUps';
 import { CompensationSection } from './CompensationSection';
 import { Textarea } from '@/components/ui/textarea';
 import { Select } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
@@ -124,11 +124,11 @@ export function ApplicationDetailPage() {
           {application.endClientCompany && <span className="block text-sm">Pour le client final {application.endClientCompany.name}</span>}
         </p>
         <div className="flex flex-wrap gap-2" aria-label="Statut">
-          <Badge variant="neutral">Étape : {application.stage.label}</Badge>
-          <Badge variant={application.closed ? 'outline' : 'default'}>{statusLabel}</Badge>
-          {application.priority === 'haute' && <Badge variant="neutral">Priorité haute</Badge>}
-          {application.needsFollowUp && <Badge variant="signal">À relancer</Badge>}
-          {application.sentDateMissing && <Badge variant="warning">Date d’envoi manquante</Badge>}
+          <Badge variant="neutral" label={`Étape : ${application.stage.label}`} />
+          <Badge variant={application.closed ? 'neutral' : 'info'} label={statusLabel} />
+          {application.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
+          {application.needsFollowUp && <Badge variant="warning" label="À relancer" />}
+          {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
         </div>
       </header>
 

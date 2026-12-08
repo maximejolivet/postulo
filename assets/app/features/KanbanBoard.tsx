@@ -1,7 +1,7 @@
 import { DndContext, type DragEndEvent, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { GripVertical, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -134,16 +134,13 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
         </div>
         <p className="text-sm text-muted-foreground">{application.company.name}</p>
         <div className="flex flex-wrap gap-1.5">
-          <Badge variant="outline">{label(application.origin)}</Badge>
-          {application.priority === 'haute' && <Badge variant="neutral">Priorité haute</Badge>}
+          <Badge variant="neutral" label={label(application.origin)} />
+          {application.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
           {application.needsFollowUp && (
-            <Badge variant="signal">
-              <RotateCw aria-hidden="true" className="size-3" />
-              À relancer
-            </Badge>
+            <Badge variant="warning" icon={<RotateCw aria-hidden="true" className="size-3" />} label="À relancer" />
           )}
-          {application.sentDateMissing && <Badge variant="warning">Date d’envoi manquante</Badge>}
-          {application.archived && <Badge variant="outline">Archivée</Badge>}
+          {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
+          {application.archived && <Badge variant="neutral" label="Archivée" />}
         </div>
         <label className="grid gap-1 text-xs text-muted-foreground">
           <span>Étape</span>

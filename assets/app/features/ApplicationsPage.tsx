@@ -5,7 +5,7 @@ import { Briefcase, Eye } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { PropertyList, SidePanel } from '@/components/admin/side-panel';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -286,9 +286,9 @@ function ApplicationTable({ rows }: { rows: ApplicationSummary[] }) {
                 {row.title}
               </Link>
               {row.needsFollowUp && (
-                <Badge variant="signal" className="ml-2">
-                  À relancer
-                </Badge>
+                <span className="ml-2">
+                  <Badge variant="warning" label="À relancer" />
+                </span>
               )}
             </TableCell>
             <TableCell>{row.company.name}</TableCell>
@@ -320,14 +320,14 @@ function ApplicationCards({ rows }: { rows: ApplicationSummary[] }) {
                   {row.title}
                 </Link>
               </h2>
-              {row.needsFollowUp && <Badge variant="signal">À relancer</Badge>}
+              {row.needsFollowUp && <Badge variant="warning" label="À relancer" />}
             </div>
             <p className="text-sm text-muted-foreground">{row.company.name}</p>
             <div className="flex flex-wrap gap-1.5">
-              <Badge variant="neutral">{row.stage.label}</Badge>
-              <Badge variant="outline">{label(row.origin)}</Badge>
-              {row.priority === 'haute' && <Badge variant="neutral">Priorité haute</Badge>}
-              {row.archived && <Badge variant="outline">Archivée</Badge>}
+              <Badge variant="neutral" label={row.stage.label} />
+              <Badge variant="neutral" label={label(row.origin)} />
+              {row.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
+              {row.archived && <Badge variant="neutral" label="Archivée" />}
             </div>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
               <span className="tabular-nums">{row.sentOn ? `Envoyée le ${row.sentOn}` : row.sentDateMissing ? 'Date d’envoi manquante' : 'Non envoyée'}</span>

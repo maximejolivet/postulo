@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Briefcase, Building2, ChevronsUpDown, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Briefcase, Building2, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu';
 import { Divider } from '@astryxdesign/core/Divider';
 import { cn } from '@/lib/utils';
 
@@ -56,11 +56,11 @@ interface AppShellProps {
  * en mode icônes, en-tête avec bascule, menu utilisateur. L'élément actif porte une barre et le gras.
  */
 export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
+  const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const title = TITLES[location.pathname] ?? (location.pathname.startsWith('/candidatures/') ? 'Candidature' : 'Postulo');
-  const initials = userName.split(' ').map((part) => part.charAt(0)).join('').slice(0, 2).toUpperCase();
 
   function toggle() {
     setCollapsed((current) => {
@@ -139,46 +139,16 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
             {title}
           </p>
           <div className="ml-auto flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-10 gap-2 px-2" aria-label={`Menu du compte de ${userName}`}>
-                  <span aria-hidden="true" className="grid size-8 place-items-center rounded-md bg-primary font-semibold text-primary-foreground">
-                    {initials}
-                  </span>
-                  <span className="hidden max-w-40 truncate text-sm sm:inline">{userName}</span>
-                  <ChevronsUpDown className="size-4 text-muted-foreground" aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="font-normal text-muted-foreground">{userName}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <NavLink to="/parametres">
-                    <Settings className="size-4" aria-hidden="true" />
-                    Paramètres
-                  </NavLink>
-                </DropdownMenuItem>
-                {isAdmin && (
-                  <DropdownMenuItem asChild>
-                    <NavLink to="/admin">
-                      <ShieldCheck className="size-4" aria-hidden="true" />
-                      Administration
-                    </NavLink>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={onLogout}>
-                  <LogOut className="size-4" aria-hidden="true" />
-                  Se déconnecter
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+            <DropdownMenu alignment="end" menuWidth={224} button={{ label: userName, variant: 'ghost', 'aria-label': `Menu du compte de ${userName}` }}>
+              <DropdownMenuItem icon={Settings} label="Paramètres" onClick={() => navigate('/parametres')} />
+              {isAdmin && <DropdownMenuItem icon={ShieldCheck} label="Administration" onClick={() => navigate('/admin')} />}
+              <DropdownMenuDivider />
+              <DropdownMenuItem icon={LogOut} label="Se déconnecter" onClick={onLogout} />
             </DropdownMenu>
           </div>
         </header>
-        <Dialog open={drawerOpen} onOpenChange={setDrawerOpen}>
-          <DialogContent className="left-0 top-0 h-dvh w-72 max-w-[85vw] translate-x-0 translate-y-0 content-start justify-items-stretch rounded-none border-y-0 border-l-0 p-5 text-left md:hidden">
-            <DialogTitle className="font-serif text-xl">Postulo</DialogTitle>
-            <DialogDescription className="sr-only">Navigation principale</DialogDescription>
+        <Dialog isOpen={drawerOpen} onOpenChange={setDrawerOpen} position={{ top: 0, bottom: 0, start: 0 }} width="min(18rem, 85vw)" maxHeight="100dvh" padding={5}>
+            <DialogHeader title="Postulo" onOpenChange={setDrawerOpen} />
             <nav aria-label="Navigation mobile" onClick={() => setDrawerOpen(false)}>
               <ul className="mt-4 grid w-full gap-0.5">
                 {NAV.map((item) => (
@@ -205,7 +175,6 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
                 </li>
               </ul>
             </nav>
-          </DialogContent>
         </Dialog>
         <main id="contenu" className="mx-auto w-full max-w-12xl pl-4 pr-4 py-6 md:pl-8 md:pr-8 md:py-8">
           <Outlet />

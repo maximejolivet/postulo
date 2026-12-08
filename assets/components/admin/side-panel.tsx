@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 
 interface SidePanelProps {
   open: boolean;
@@ -11,16 +11,20 @@ interface SidePanelProps {
   footer?: ReactNode;
 }
 
-/** Panneau « Voir » à droite, plein hauteur et large : même présentation sur toutes les pages. */
+/** Réglages du panneau « Voir » : à droite, pleine hauteur, même présentation sur toutes les pages. */
+export const SIDE_PANEL_LAYOUT = {
+  position: { top: 0, bottom: 0, end: 0 },
+  width: 'min(42rem, 100vw)',
+  maxHeight: '100dvh',
+  padding: 6,
+} as const;
+
 export function SidePanel({ open, onClose, title, description, children, footer }: SidePanelProps) {
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="left-auto right-0 top-0 h-dvh max-h-dvh w-full max-w-2xl translate-x-0 translate-y-0 content-start gap-5 overflow-y-auto rounded-none border-y-0 border-r-0 p-6">
-        <DialogTitle className="font-serif text-2xl leading-tight">{title}</DialogTitle>
-        {description && <DialogDescription className="text-sm text-muted-foreground">{description}</DialogDescription>}
-        <div className="grid gap-4 text-sm">{children}</div>
-        {footer && <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">{footer}</div>}
-      </DialogContent>
+    <Dialog isOpen={open} onOpenChange={(next) => !next && onClose()} {...SIDE_PANEL_LAYOUT}>
+      <DialogHeader title={title} subtitle={description} onOpenChange={(next) => !next && onClose()} />
+      <div className="grid gap-4 text-sm">{children}</div>
+      {footer && <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">{footer}</div>}
     </Dialog>
   );
 }

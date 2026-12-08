@@ -14,7 +14,8 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { Field } from './Field';
 import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { SIDE_PANEL_LAYOUT } from '@/components/admin/side-panel';
 import type { LucideIcon } from 'lucide-react';
 import { label } from '../referential';
 
@@ -402,20 +403,20 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
         </Table>
       )}
       {card && (
-        <Dialog open={detailItem !== null} onOpenChange={(open) => !open && setDetailItem(null)}>
+        <Dialog
+          isOpen={detailItem !== null}
+          onOpenChange={(open) => !open && setDetailItem(null)}
+          aria-label={detailItem ? card.title(detailItem) : undefined}
+          {...SIDE_PANEL_LAYOUT}
+        >
           {detailItem && (
-            <DialogContent className="left-auto right-0 top-0 h-dvh max-h-dvh w-full max-w-2xl translate-x-0 translate-y-0 content-start gap-5 overflow-y-auto rounded-none border-y-0 border-r-0 p-6">
+            <>
               {card.sheet ? (
-                <>
-                  <DialogTitle className="sr-only">{card.title(detailItem)}</DialogTitle>
-                  <DialogDescription className="sr-only">{card.meta(detailItem)}</DialogDescription>
-                  {card.sheet(detailItem, () => void load())}
-                </>
+                card.sheet(detailItem, () => void load())
               ) : (
                 <>
                   {card.media && card.media(detailItem)}
-                  <DialogTitle className="font-serif text-2xl">{card.title(detailItem)}</DialogTitle>
-                  <DialogDescription className="text-sm text-muted-foreground">{card.meta(detailItem)}</DialogDescription>
+                  <DialogHeader title={card.title(detailItem)} subtitle={card.meta(detailItem)} onOpenChange={(open) => !open && setDetailItem(null)} />
                   <div className="grid gap-4 text-sm">{(card.details ?? card.body)?.(detailItem)}</div>
                 </>
               )}
@@ -435,7 +436,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                   Fermer
                 </Button>
               </div>
-            </DialogContent>
+            </>
           )}
         </Dialog>
       )}

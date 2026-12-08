@@ -7,7 +7,7 @@ import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
@@ -216,11 +216,14 @@ export function ApplicationsPage() {
       {status === 'ready' && view === 'cards' && <ApplicationCards rows={rows} />}
       {status === 'ready' && view === 'table' && <ApplicationTable rows={rows} />}
 
-      <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+      <Dialog isOpen={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         {pending && (
-          <DialogContent>
-            <DialogTitle>Clôturer « {pending.request.application.title} »</DialogTitle>
-            <DialogDescription>Cette étape clôture la candidature : un motif est requis. La candidature reste consultable dans son historique.</DialogDescription>
+          <>
+            <DialogHeader
+              title={`Clôturer « ${pending.request.application.title} »`}
+              subtitle="Cette étape clôture la candidature : un motif est requis. La candidature reste consultable dans son historique."
+              onOpenChange={(open) => !open && setPending(null)}
+            />
             <div className="grid gap-4">
               <Selector
                 label="Motif de clôture (obligatoire)"
@@ -243,7 +246,7 @@ export function ApplicationsPage() {
                 </Button>
               </div>
             </div>
-          </DialogContent>
+          </>
         )}
       </Dialog>
     </section>

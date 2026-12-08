@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiRequest } from '@/app/api';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { cn } from '@/lib/utils';
 
 interface SeriesPoint {
@@ -41,11 +43,13 @@ export function SentChart() {
 
   return (
     <Card>
-      <CardHeader className="grid-cols-[1fr_auto] items-start">
-        <CardTitle>Envois par jour</CardTitle>
-        <CardDescription className="col-span-2">
-          {total} envoi(s) sur la période choisie
-        </CardDescription>
+      <div className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-1 p-5 pb-3">
+        <div className="row-start-1 col-start-1">
+          <Heading level={2}>Envois par jour</Heading>
+        </div>
+        <div className="col-span-2">
+          <Text type="supporting" display="block">{total} envoi(s) sur la période choisie</Text>
+        </div>
         <div role="group" aria-label="Période" className="col-start-2 row-start-1 inline-flex rounded-md border border-input bg-card p-0.5">
           {RANGES.map((range) => (
             <button
@@ -59,8 +63,8 @@ export function SentChart() {
             </button>
           ))}
         </div>
-      </CardHeader>
-      <CardContent className="h-64">
+      </div>
+      <div className="h-64 p-5 pt-0">
         {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
         {!error && points === null && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
         {points && (
@@ -85,7 +89,7 @@ export function SentChart() {
             </AreaChart>
           </ResponsiveContainer>
         )}
-      </CardContent>
+      </div>
     </Card>
   );
 }

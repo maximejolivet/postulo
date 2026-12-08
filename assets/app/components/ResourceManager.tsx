@@ -3,7 +3,8 @@ import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ApiError, apiRequest } from '../api';
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -258,10 +259,10 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
 
       {editing !== null && (
         <Card>
-          <CardHeader>
-            <CardTitle id="titre-formulaire">{editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}</CardTitle>
-          </CardHeader>
-          <CardContent>
+          <div id="titre-formulaire">
+            <Heading level={2}>{editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}</Heading>
+          </div>
+          <div>
             <form className="grid max-w-xl gap-4" onSubmit={handleSubmit} noValidate aria-labelledby="titre-formulaire">
               {formError && (
                 <p role="alert" className="text-sm font-medium text-destructive">
@@ -321,7 +322,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                 </Button>
               </div>
             </form>
-          </CardContent>
+          </div>
         </Card>
       )}
 

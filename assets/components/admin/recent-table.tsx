@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ApplicationSummary } from '@/app/types';
 
@@ -46,12 +48,12 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Candidatures récentes</CardTitle>
-        <CardDescription>Les dernières modifications, triables par colonne.</CardDescription>
-      </CardHeader>
-      <CardContent className="p-0">
+    <Card padding={0}>
+      <div className="p-5 pb-3">
+        <Heading level={2}>Candidatures récentes</Heading>
+        <Text type="supporting" display="block">Les dernières modifications, triables par colonne.</Text>
+      </div>
+      <div>
         {rows.length === 0 ? (
           <p className="p-5 pt-0 text-sm text-muted-foreground">Aucune candidature pour le moment.</p>
         ) : (
@@ -90,7 +92,7 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
             </TableBody>
           </Table>
         )}
-      </CardContent>
+      </div>
     </Card>
   );
 }

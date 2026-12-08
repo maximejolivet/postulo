@@ -4,7 +4,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Briefcase, Building2, ChevronsUpDown, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Separator } from '@/components/ui/separator';
+import { Divider } from '@astryxdesign/core/Divider';
 import { cn } from '@/lib/utils';
 
 const STORAGE_KEY = 'postulo.sidebar.collapsed';
@@ -132,7 +132,9 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
           <Button variant="ghost" size="icon" onClick={toggle} aria-expanded={!collapsed} aria-controls="sidebar-toggle-target" aria-label={collapsed ? 'Afficher la barre latérale' : 'Réduire la barre latérale'} className="hidden md:inline-flex">
             <PanelLeft />
           </Button>
-          <Separator orientation="vertical" className="mx-1 hidden h-4 md:block" />
+          <div className="mx-1 hidden h-4 md:block">
+            <Divider orientation="vertical" />
+          </div>
           <p className="text-sm font-medium" aria-current="page">
             {title}
           </p>

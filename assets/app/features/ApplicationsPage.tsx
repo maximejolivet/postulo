@@ -6,6 +6,10 @@ import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 import { Badge } from '@astryxdesign/core/Badge';
+import { Card } from '@astryxdesign/core/Card';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
 import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { RouterLink } from '@/components/admin/router-link';
@@ -153,9 +157,7 @@ export function ApplicationsPage() {
           ]}
         />
         {view !== 'board' && (
-          <label className="flex h-9 items-center gap-2 text-sm">
-            <input type="checkbox" className="size-4 accent-primary" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Archivées
-          </label>
+          <CheckboxInput label="Archivées" value={showArchived} onChange={setShowArchived} />
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {view === 'board' && (
@@ -193,12 +195,12 @@ export function ApplicationsPage() {
         />
       )}
 
-      {status === 'loading' && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
+      {status === 'loading' && <Text type="supporting" display="block" aria-busy="true">Chargement…</Text>}
       {status === 'ready' && view === 'board' && (
         <div className={fullscreen ? 'fixed inset-0 z-40 flex flex-col gap-4 overflow-hidden bg-background p-4 md:p-6' : 'min-w-0'} role={fullscreen ? 'dialog' : undefined} aria-modal={fullscreen ? 'true' : undefined} aria-label={fullscreen ? 'Pipeline en plein écran' : undefined}>
           {fullscreen && (
             <div className="flex items-center justify-between gap-2">
-              <p className="font-heading text-xl font-semibold">Pipeline des candidatures</p>
+              <Heading level={2}>Pipeline des candidatures</Heading>
               <ToggleButton size="sm" icon={<Minimize2 aria-hidden="true" />} label="Quitter le plein écran" isPressed onPressedChange={() => setFullscreen(false)} />
             </div>
           )}
@@ -297,26 +299,30 @@ function ApplicationCards({ rows }: { rows: ApplicationSummary[] }) {
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Candidatures">
       {rows.map((row) => (
         <li key={row.id}>
-          <article className="grid h-full content-start gap-3 rounded-sm border border-border bg-card p-5">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg">
-                <Link to={`/candidatures/${row.id}`} className="underline-offset-4 hover:underline">
-                  {row.title}
-                </Link>
-              </h2>
-              {row.needsFollowUp && <Badge variant="warning" label="À relancer" />}
-            </div>
-            <p className="text-sm text-muted-foreground">{row.company.name}</p>
-            <div className="flex flex-wrap gap-1.5">
-              <Badge variant="neutral" label={row.stage.label} />
-              <Badge variant="neutral" label={label(row.origin)} />
-              {row.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
-              {row.archived && <Badge variant="neutral" label="Archivée" />}
-            </div>
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
-              <span className="tabular-nums">{row.sentOn ? `Envoyée le ${row.sentOn}` : row.sentDateMissing ? 'Date d’envoi manquante' : 'Non envoyée'}</span>
-              <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setSelected(row)} aria-haspopup="dialog" label={`Voir ${row.title}`} />
-            </div>
+          <article className="h-full">
+            <Card padding={5} height="100%">
+              <div className="grid h-full content-start gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <Heading level={2}>
+                    <Link to={`/candidatures/${row.id}`} className="underline-offset-4 hover:underline">
+                      {row.title}
+                    </Link>
+                  </Heading>
+                  {row.needsFollowUp && <Badge variant="warning" label="À relancer" />}
+                </div>
+                <Text type="supporting" display="block">{row.company.name}</Text>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="neutral" label={row.stage.label} />
+                  <Badge variant="neutral" label={label(row.origin)} />
+                  {row.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
+                  {row.archived && <Badge variant="neutral" label="Archivée" />}
+                </div>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
+                  <span className="tabular-nums">{row.sentOn ? `Envoyée le ${row.sentOn}` : row.sentDateMissing ? 'Date d’envoi manquante' : 'Non envoyée'}</span>
+                  <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setSelected(row)} aria-haspopup="dialog" label={`Voir ${row.title}`} />
+                </div>
+              </div>
+            </Card>
           </article>
         </li>
       ))}

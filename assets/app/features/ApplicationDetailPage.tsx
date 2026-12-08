@@ -13,6 +13,9 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
 export function ApplicationDetailPage() {
@@ -117,11 +120,11 @@ export function ApplicationDetailPage() {
         <Link to="/candidatures" className="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline">
           ← Candidatures
         </Link>
-        <h1 id="titre-fiche">{application.title}</h1>
-        <p className="text-muted-foreground">
+        <div id="titre-fiche"><Heading level={1}>{application.title}</Heading></div>
+        <Text type="supporting" display="block">
           {application.company.name}
           {application.endClientCompany && <span className="block text-sm">Pour le client final {application.endClientCompany.name}</span>}
-        </p>
+        </Text>
         <div className="flex flex-wrap gap-2" aria-label="Statut">
           <Badge variant="neutral" label={`Étape : ${application.stage.label}`} />
           <Badge variant={application.closed ? 'neutral' : 'info'} label={statusLabel} />
@@ -155,8 +158,8 @@ export function ApplicationDetailPage() {
             />
           )}
 
-          <section aria-labelledby="titre-etape" className="grid gap-3 rounded-lg border border-border bg-card p-5">
-            <h2 id="titre-etape">Étape</h2>
+          <section aria-labelledby="titre-etape"><Card padding={5}><div className="grid gap-3">
+            <div id="titre-etape"><Heading level={2}>Étape</Heading></div>
             <Selector
               label="Changer l’étape"
               options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
@@ -165,7 +168,7 @@ export function ApplicationDetailPage() {
             />
             {closingStageId && (
               <div className="grid gap-3 rounded-lg border border-border bg-background p-4" role="group" aria-labelledby="titre-motif">
-                <h3 id="titre-motif">Motif de clôture (obligatoire)</h3>
+                <div id="titre-motif"><Heading level={3}>Motif de clôture (obligatoire)</Heading></div>
                 <Selector
                   label="Motif"
                   options={CLOSING_REASONS.map((reason) => ({ value: reason, label: label(reason) }))}
@@ -187,15 +190,15 @@ export function ApplicationDetailPage() {
                 </div>
               </div>
             )}
-          </section>
+          </div></Card></section>
 
           <ApplicationFollowUps applicationId={application.id} onChanged={() => void load()} />
 
-          <section aria-labelledby="titre-activites" className="grid gap-3 rounded-lg border border-border bg-card p-5">
-            <h2 id="titre-activites">Activités et notes</h2>
+          <section aria-labelledby="titre-activites"><Card padding={5}><div className="grid gap-3">
+            <div id="titre-activites"><Heading level={2}>Activités et notes</Heading></div>
             <ActivityForm applicationId={application.id} onAdded={() => { setAnnouncement('Activité ajoutée.'); void load(); }} />
             {activities.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune activité enregistrée.</p>
+              <Text type="supporting" display="block">Aucune activité enregistrée.</Text>
             ) : (
               <ul className="grid gap-4 text-sm">
                 {activities.map((activity) => (
@@ -211,14 +214,14 @@ export function ApplicationDetailPage() {
                 ))}
               </ul>
             )}
-          </section>
+          </div></Card></section>
 
           <CompensationSection applicationId={application.id} onChanged={() => void load()} />
 
-          <section aria-labelledby="titre-chrono" className="grid gap-3 rounded-lg border border-border bg-card p-5">
-            <h2 id="titre-chrono">Chronologie des étapes</h2>
+          <section aria-labelledby="titre-chrono"><Card padding={5}><div className="grid gap-3">
+            <div id="titre-chrono"><Heading level={2}>Chronologie des étapes</Heading></div>
             {history.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucun changement d’étape.</p>
+              <Text type="supporting" display="block">Aucun changement d’étape.</Text>
             ) : (
               <ol className="grid gap-2 text-sm">
                 {history.map((entry, index) => (
@@ -231,12 +234,12 @@ export function ApplicationDetailPage() {
                 ))}
               </ol>
             )}
-          </section>
+          </div></Card></section>
         </div>
 
         <aside aria-label="Résumé et actions" className="grid gap-6">
-          <section aria-labelledby="titre-resume" className="grid gap-3 rounded-lg border border-border bg-card p-5">
-            <h2 id="titre-resume">Résumé</h2>
+          <section aria-labelledby="titre-resume"><Card padding={5}><div className="grid gap-3">
+            <div id="titre-resume"><Heading level={2}>Résumé</Heading></div>
             <dl className="grid gap-3 text-sm">
               <div>
                 <dt className="text-muted-foreground">Origine · canal</dt>
@@ -275,11 +278,11 @@ export function ApplicationDetailPage() {
                 <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')} label="Archiver" />
               )}
             </div>
-          </section>
+          </div></Card></section>
 
-          <section aria-labelledby="titre-suppression" className="grid gap-3 rounded-lg border border-destructive/50 bg-card p-5">
-            <h2 id="titre-suppression" className="text-base">Supprimer définitivement</h2>
-            <p className="text-sm text-muted-foreground">La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</p>
+          <section aria-labelledby="titre-suppression"><Card padding={5}><div className="grid gap-3">
+            <div id="titre-suppression"><Heading level={2}>Supprimer définitivement</Heading></div>
+            <Text type="supporting" display="block">La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</Text>
             {confirmDelete ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" variant="destructive" size="sm" onClick={() => void deleteApplication()} label="Supprimer définitivement" />
@@ -288,7 +291,7 @@ export function ApplicationDetailPage() {
             ) : (
               <Button type="button" variant="destructive" size="sm" width="fit-content" onClick={() => setConfirmDelete(true)} label="Supprimer cette candidature…" />
             )}
-          </section>
+          </div></Card></section>
         </aside>
       </div>
     </article>

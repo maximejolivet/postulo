@@ -4,7 +4,7 @@ import type { ApplicationSummary, JobOffer, Page } from '../types';
 import { Selector } from '@astryxdesign/core/Selector';
 import { FileInput } from '@astryxdesign/core/FileInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 import { Eye, Trash2 } from 'lucide-react';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { label as typeLabel } from '../referential';
@@ -148,7 +148,7 @@ export function DocumentsPage() {
           onChange={(v) => setJobOfferId((v ?? ''))}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit">Téléverser</Button>
+          <Button type="submit" variant="primary" label="Téléverser" />
         </div>
       </form>
 
@@ -170,9 +170,7 @@ export function DocumentsPage() {
           {documents.map((doc) => (
             <li key={doc.id} className={view === 'cards' ? 'grid h-full content-start gap-3 rounded-sm border border-border bg-card p-5 text-sm' : 'grid gap-1 py-3 text-sm'}>
               {view === 'cards' && (
-                <Button type="button" variant="outline" size="icon" title="Voir" onClick={() => setSelectedDoc(doc)} aria-haspopup="dialog" aria-label={`Voir ${doc.label}`}>
-                  <Eye aria-hidden="true" />
-                </Button>
+                <Button type="button" variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setSelectedDoc(doc)} aria-haspopup="dialog" label={`Voir ${doc.label}`} />
               )}
               <p>
                 <strong>{doc.label}</strong><span className="text-muted-foreground">{doc.type}</span><span className="tabular-nums text-muted-foreground">{formatSize(doc.sizeBytes)}</span>
@@ -186,17 +184,11 @@ export function DocumentsPage() {
                 {confirmId === doc.id ? (
                   <span className="flex flex-wrap items-center gap-2 text-sm">
                     <span>Supprimer définitivement ?</span>
-                    <Button type="button" variant="destructive" onClick={() => void remove(doc.id)}>
-                      Supprimer
-                    </Button>
-                    <Button type="button" variant="outline" onClick={() => setConfirmId(null)}>
-                      Annuler
-                    </Button>
+                    <Button type="button" variant="destructive" onClick={() => void remove(doc.id)} label="Supprimer" />
+                    <Button type="button" variant="secondary" onClick={() => setConfirmId(null)} label="Annuler" />
                   </span>
                 ) : (
-                  <Button type="button" variant="ghost" size="icon" title="Supprimer" onClick={() => setConfirmId(doc.id)} aria-label={`Supprimer ${doc.label}`}>
-                    <Trash2 aria-hidden="true" />
-                  </Button>
+                  <Button type="button" variant="ghost" isIconOnly icon={<Trash2 aria-hidden="true" />} onClick={() => setConfirmId(doc.id)} label={`Supprimer ${doc.label}`} />
                 )}
               </div>
             </li>

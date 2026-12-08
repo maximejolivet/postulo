@@ -2,7 +2,7 @@ import { DndContext, type DragEndEvent, PointerSensor, useDraggable, useDroppabl
 import { GripVertical, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { cn } from '@/lib/utils';
 import { categoryLabel, categoryTone, label } from '../referential';
@@ -128,9 +128,9 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
               {application.title}
             </Link>
           </h3>
-          <Button ref={setHandleRef} type="button" variant="ghost" size="icon" className="-mr-1 -mt-1 size-8 cursor-grab" {...attributes} {...listeners} aria-label={`Déplacer « ${application.title} » (glisser)`}>
-            <GripVertical />
-          </Button>
+          <span className="-mr-1 -mt-1 cursor-grab">
+            <Button ref={setHandleRef} type="button" variant="ghost" isIconOnly icon={<GripVertical />} {...attributes} {...listeners} label={`Déplacer « ${application.title} » (glisser)`} />
+          </span>
         </div>
         <p className="text-sm text-muted-foreground">{application.company.name}</p>
         <div className="flex flex-wrap gap-1.5">

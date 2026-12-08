@@ -6,7 +6,9 @@ import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
+import { RouterLink } from '@/components/admin/router-link';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Selector } from '@astryxdesign/core/Selector';
@@ -157,21 +159,16 @@ export function ApplicationsPage() {
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {view === 'board' && (
-            <Button type="button" variant="outline" size="sm" aria-pressed={fullscreen} onClick={() => setFullscreen((current) => !current)}>
-              {fullscreen ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
-              {fullscreen ? 'Quitter le plein écran' : 'Plein écran'}
-            </Button>
+            <ToggleButton
+              size="sm"
+              icon={fullscreen ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+              label={fullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+              isPressed={fullscreen}
+              onPressedChange={() => setFullscreen((current) => !current)}
+            />
           )}
-          <Button variant="outline" size="sm" asChild>
-            <a href={exportHref}>
-              <Download aria-hidden="true" />
-              Exporter en CSV
-            </a>
-          </Button>
-          <Button size="sm" onClick={() => setCreating((current) => !current)}>
-            <Plus aria-hidden="true" />
-            {creating ? 'Fermer' : 'Nouvelle candidature'}
-          </Button>
+          <Button variant="secondary" size="sm" href={exportHref} icon={<Download aria-hidden="true" />} label="Exporter en CSV" />
+          <Button variant="primary" size="sm" icon={<Plus aria-hidden="true" />} onClick={() => setCreating((current) => !current)} label={creating ? 'Fermer' : 'Nouvelle candidature'} />
         </div>
       </div>
 
@@ -202,10 +199,7 @@ export function ApplicationsPage() {
           {fullscreen && (
             <div className="flex items-center justify-between gap-2">
               <p className="font-serif text-xl font-semibold">Pipeline des candidatures</p>
-              <Button type="button" variant="outline" size="sm" aria-pressed="true" onClick={() => setFullscreen(false)}>
-                <Minimize2 aria-hidden="true" />
-                Quitter le plein écran
-              </Button>
+              <ToggleButton size="sm" icon={<Minimize2 aria-hidden="true" />} label="Quitter le plein écran" isPressed onPressedChange={() => setFullscreen(false)} />
             </div>
           )}
           <div className={fullscreen ? 'min-h-0 flex-1 overflow-auto' : 'min-w-0'}>
@@ -232,18 +226,16 @@ export function ApplicationsPage() {
                 onChange={(v) => setPending({ ...pending, reason: (v ?? '') })}
               />
               <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setPending(null)}>
-                  Annuler
-                </Button>
+                <Button variant="secondary" onClick={() => setPending(null)} label="Annuler" />
                 <Button
+                  variant="primary"
+                  label="Confirmer"
                   onClick={() => {
                     const current = pending;
                     setPending(null);
                     void performMove(current.request, current.reason);
                   }}
-                >
-                  Confirmer
-                </Button>
+                />
               </div>
             </div>
           </>
@@ -323,9 +315,7 @@ function ApplicationCards({ rows }: { rows: ApplicationSummary[] }) {
             </div>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
               <span className="tabular-nums">{row.sentOn ? `Envoyée le ${row.sentOn}` : row.sentDateMissing ? 'Date d’envoi manquante' : 'Non envoyée'}</span>
-              <Button variant="outline" size="icon" title="Voir" onClick={() => setSelected(row)} aria-haspopup="dialog" aria-label={`Voir ${row.title}`}>
-                <Eye aria-hidden="true" />
-              </Button>
+              <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setSelected(row)} aria-haspopup="dialog" label={`Voir ${row.title}`} />
             </div>
           </article>
         </li>
@@ -338,9 +328,7 @@ function ApplicationCards({ rows }: { rows: ApplicationSummary[] }) {
       description={selected ? `${selected.company.name} · ${selected.stage.label}` : undefined}
       footer={
         selected ? (
-          <Button asChild>
-            <Link to={`/candidatures/${selected.id}`}>Ouvrir la fiche complète</Link>
-          </Button>
+          <Button variant="primary" href={`/candidatures/${selected.id}`} as={RouterLink} label="Ouvrir la fiche complète" />
         ) : undefined
       }
     >

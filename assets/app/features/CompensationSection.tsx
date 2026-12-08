@@ -6,7 +6,7 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { ComponentProps } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 
 interface Offer {
   id: string;
@@ -162,7 +162,7 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
           onChange={(v) => set('status', (v ?? ''))}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit">Enregistrer la proposition</Button>
+          <Button type="submit" variant="primary" label="Enregistrer la proposition" />
         </div>
       </form>
     </section>

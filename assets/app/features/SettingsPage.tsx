@@ -4,7 +4,7 @@ import { Selector } from '@astryxdesign/core/Selector';
 import type { CurrentUser } from '../types';
 import { getStyle, saveStyle, type StyleChoice } from '@/lib/style';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
 
@@ -117,9 +117,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
             status={errors.password ? { type: 'error', message: errors.password } : undefined}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="destructive" disabled={confirm !== CONFIRMATION || password === ''}>
-              Supprimer définitivement mon compte
-            </Button>
+            <Button type="submit" variant="destructive" isDisabled={confirm !== CONFIRMATION || password === ''} label="Supprimer définitivement mon compte" />
           </div>
         </form>
       </section>

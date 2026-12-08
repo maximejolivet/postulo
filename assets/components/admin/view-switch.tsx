@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 
 export interface ViewOption<T extends string> {
   value: T;
@@ -42,9 +42,7 @@ export function ViewSwitch<T extends string>({ label, value, options, onChange }
   return (
     <div role="group" aria-label={label} className="inline-flex rounded-sm border border-input bg-background p-0.5">
       {options.map((option) => (
-        <Button key={option.value} type="button" size="sm" aria-pressed={value === option.value} variant={value === option.value ? 'default' : 'ghost'} onClick={() => onChange(option.value)}>
-          {option.label}
-        </Button>
+        <ToggleButton key={option.value} size="sm" label={option.label} isPressed={value === option.value} onPressedChange={() => onChange(option.value)} />
       ))}
     </div>
   );

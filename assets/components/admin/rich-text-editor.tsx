@@ -3,7 +3,7 @@ import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import { Bold, Heading2, Italic, Link as LinkIcon, List, ListOrdered } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { cn } from '@/lib/utils';
 
 interface RichTextEditorProps {
@@ -80,9 +80,7 @@ export function RichTextEditor({ id, label, value, onChange, describedBy, invali
     <div className={cn('rounded-md border bg-card', invalid ? 'border-destructive' : 'border-input')}>
       <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap gap-1 border-b border-border p-1">
         {tools.map((tool) => (
-          <Button key={tool.label} type="button" size="icon" variant={tool.active ? 'secondary' : 'ghost'} className="size-8" aria-label={tool.label} aria-pressed={tool.active} onClick={tool.run}>
-            <tool.icon />
-          </Button>
+          <ToggleButton key={tool.label} label={tool.label} icon={<tool.icon />} isPressed={tool.active} onPressedChange={() => tool.run()} />
         ))}
       </div>
       <EditorContent editor={editor} />

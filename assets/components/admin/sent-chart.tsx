@@ -4,7 +4,7 @@ import { apiRequest } from '@/app/api';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
-import { cn } from '@/lib/utils';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 
 interface SeriesPoint {
   date: string;
@@ -52,15 +52,7 @@ export function SentChart() {
         </div>
         <div role="group" aria-label="Période" className="col-start-2 row-start-1 inline-flex rounded-md border border-input bg-card p-0.5">
           {RANGES.map((range) => (
-            <button
-              key={range.days}
-              type="button"
-              aria-pressed={days === range.days}
-              onClick={() => setDays(range.days)}
-              className={cn('h-8 rounded-sm px-3 text-sm font-medium transition-colors', days === range.days ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-accent')}
-            >
-              {range.label}
-            </button>
+            <ToggleButton key={range.days} size="sm" label={range.label} isPressed={days === range.days} onPressedChange={() => setDays(range.days)} />
           ))}
         </div>
       </div>

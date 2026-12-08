@@ -12,7 +12,7 @@ import { CompensationSection } from './CompensationSection';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
 export function ApplicationDetailPage() {
@@ -175,17 +175,15 @@ export function ApplicationDetailPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
+                    variant="primary"
+                    label="Clôturer"
                     onClick={() => {
                       const stageId = closingStageId;
                       setClosingStageId(null);
                       void run(() => apiRequest(`/api/applications/${application.id}/move`, { method: 'POST', body: { stageId, position: END_OF_COLUMN, closingReason } }), 'Candidature clôturée.');
                     }}
-                  >
-                    Clôturer
-                  </Button>
-                  <Button type="button" variant="outline" onClick={() => setClosingStageId(null)}>
-                    Annuler
-                  </Button>
+                  />
+                  <Button type="button" variant="secondary" onClick={() => setClosingStageId(null)} label="Annuler" />
                 </div>
               </div>
             )}
@@ -270,17 +268,11 @@ export function ApplicationDetailPage() {
               </div>
             )}
             <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-              <Button type="button" variant="outline" size="sm" onClick={() => setEditing((current) => !current)}>
-                {editing ? 'Fermer la modification' : 'Modifier'}
-              </Button>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing((current) => !current)} label={editing ? 'Fermer la modification' : 'Modifier'} />
               {application.archived ? (
-                <Button type="button" variant="outline" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')}>
-                  Restaurer
-                </Button>
+                <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')} label="Restaurer" />
               ) : (
-                <Button type="button" variant="outline" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')}>
-                  Archiver
-                </Button>
+                <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')} label="Archiver" />
               )}
             </div>
           </section>
@@ -290,17 +282,11 @@ export function ApplicationDetailPage() {
             <p className="text-sm text-muted-foreground">La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</p>
             {confirmDelete ? (
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" variant="destructive" size="sm" onClick={() => void deleteApplication()}>
-                  Supprimer définitivement
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => setConfirmDelete(false)}>
-                  Annuler
-                </Button>
+                <Button type="button" variant="destructive" size="sm" onClick={() => void deleteApplication()} label="Supprimer définitivement" />
+                <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmDelete(false)} label="Annuler" />
               </div>
             ) : (
-              <Button type="button" variant="destructive" size="sm" className="w-fit" onClick={() => setConfirmDelete(true)}>
-                Supprimer cette candidature…
-              </Button>
+              <Button type="button" variant="destructive" size="sm" width="fit-content" onClick={() => setConfirmDelete(true)} label="Supprimer cette candidature…" />
             )}
           </section>
         </aside>
@@ -344,9 +330,7 @@ function ActivityForm({ applicationId, onAdded }: { applicationId: string; onAdd
         onChange={(v) => setType((v ?? ''))}
       />
       <TextArea label="Contenu" rows={3} value={content} onChange={setContent} />
-      <Button type="submit" disabled={saving}>
-        {saving ? 'Ajout…' : 'Ajouter'}
-      </Button>
+      <Button type="submit" variant="primary" isDisabled={saving} label={saving ? 'Ajout…' : 'Ajouter'} />
     </form>
   );
 }

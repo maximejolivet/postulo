@@ -8,7 +8,7 @@ import { DateInput } from '@astryxdesign/core/DateInput';
 import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { ComponentProps } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 
 const INTERVIEW_TYPES = ['RH', 'technique', 'final', 'autre'] as const;
 const INTERVIEW_STATUSES = ['planifié', 'réalisé', 'annulé'] as const;
@@ -133,7 +133,7 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
           onChange={(next) => setStartsAt(next ?? '')}
         />
         <TextInput label="Lieu ou URL" value={location} onChange={setLocation} />
-        <Button type="submit">Planifier</Button>
+        <Button type="submit" variant="primary" label="Planifier" />
       </form>
     </section>
   );
@@ -214,7 +214,7 @@ function TestsSection({ applicationId, onChanged }: { applicationId: string; onC
           value={(dueOn || undefined) as ComponentProps<typeof DateInput>['value']}
           onChange={(next) => setDueOn(next ?? '')}
         />
-        <Button type="submit">Ajouter le test</Button>
+        <Button type="submit" variant="primary" label="Ajouter le test" />
       </form>
     </section>
   );

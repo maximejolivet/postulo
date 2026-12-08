@@ -9,7 +9,7 @@ import { DateInput } from '@astryxdesign/core/DateInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import type { ComponentProps } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 
 interface ApplicationFormProps {
   mode: 'create' | 'edit';
@@ -247,12 +247,8 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
       <TextArea label="Notes" rows={4} value={form.notes} onChange={(next) => update('notes', next)} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={saving}>
-          {saving ? 'Enregistrement…' : 'Enregistrer'}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Annuler
-        </Button>
+        <Button type="submit" variant="primary" isDisabled={saving} label={saving ? 'Enregistrement…' : 'Enregistrer'} />
+        <Button type="button" variant="secondary" onClick={onCancel} label="Annuler" />
       </div>
     </form>
   );

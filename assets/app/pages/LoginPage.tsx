@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { CurrentUser } from '../types';
 
@@ -60,9 +60,9 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           onChange={setPassword}
           status={error !== null ? { type: 'error' } : undefined}
         />
-        <Button type="submit" disabled={pending} className="mt-2 h-11">
-          {pending ? 'Connexion en cours…' : 'Se connecter'}
-        </Button>
+        <div className="mt-2">
+          <Button type="submit" variant="primary" size="lg" isDisabled={pending} label={pending ? 'Connexion en cours…' : 'Se connecter'} width="100%" />
+        </div>
       </form>
     </main>
   );

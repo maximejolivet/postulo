@@ -2,7 +2,7 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ApiError, apiRequest } from '../api';
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -201,23 +201,15 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
     const name = columns[0] ? columns[0].render(item) : itemLabel;
     return (
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" size="icon" title="Modifier" onClick={() => startEdit(item)} aria-label={`Modifier ${name}`}>
-          <Pencil aria-hidden="true" />
-        </Button>
+        <Button variant="secondary" isIconOnly icon={<Pencil aria-hidden="true" />} onClick={() => startEdit(item)} label={`Modifier ${name}`} />
         {confirmDeleteId === item.id ? (
           <span className="flex flex-wrap items-center gap-2 text-sm">
             <span>Confirmer la suppression ?</span>
-            <Button variant="destructive" size="sm" onClick={() => void handleDelete(item.id)}>
-              Supprimer définitivement
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setConfirmDeleteId(null)}>
-              Annuler
-            </Button>
+            <Button variant="destructive" size="sm" onClick={() => void handleDelete(item.id)} label="Supprimer définitivement" />
+            <Button variant="secondary" size="sm" onClick={() => setConfirmDeleteId(null)} label="Annuler" />
           </span>
         ) : (
-          <Button variant="ghost" size="icon" title="Supprimer" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Supprimer ${name}`}>
-            <Trash2 aria-hidden="true" />
-          </Button>
+          <Button variant="ghost" isIconOnly icon={<Trash2 aria-hidden="true" />} onClick={() => setConfirmDeleteId(item.id)} label={`Supprimer ${name}`} />
         )}
       </div>
     );
@@ -242,10 +234,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
           <div className="w-56">
             <TextInput label="Rechercher" type="search" value={search} onChange={setSearch} />
           </div>
-          <Button onClick={() => startEdit('new')}>
-            <Plus aria-hidden="true" />
-            Nouveau
-          </Button>
+          <Button variant="primary" icon={<Plus aria-hidden="true" />} onClick={() => startEdit('new')} label="Nouveau" />
         </div>
       </div>
 
@@ -342,12 +331,8 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                 );
               })}
               <div className="flex gap-2">
-                <Button type="submit" disabled={saving}>
-                  {saving ? 'Enregistrement…' : 'Enregistrer'}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => setEditing(null)}>
-                  Annuler
-                </Button>
+                <Button type="submit" variant="primary" isDisabled={saving} label={saving ? 'Enregistrement…' : 'Enregistrer'} />
+                <Button type="button" variant="secondary" onClick={() => setEditing(null)} label="Annuler" />
               </div>
             </form>
           </div>
@@ -366,9 +351,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                 <div className="text-sm text-muted-foreground">{card.meta(item)}</div>
                 {card.body && <div className="text-sm">{card.body(item)}</div>}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                  <Button variant="outline" size="icon" title="Voir" onClick={() => setDetailItem(item)} aria-haspopup="dialog" aria-label={`Voir ${card.title(item)}`}>
-                    <Eye aria-hidden="true" />
-                  </Button>
+                  <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setDetailItem(item)} aria-haspopup="dialog" label={`Voir ${card.title(item)}`} />
                   {renderActions(item)}
                 </div>
               </article>
@@ -422,19 +405,17 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
               )}
               <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">
                 <Button
-                  variant="outline"
+                  variant="secondary"
+                  isIconOnly
+                  icon={<Pencil aria-hidden="true" />}
+                  label="Modifier"
                   onClick={() => {
                     const item = detailItem;
                     setDetailItem(null);
                     startEdit(item);
                   }}
-                >
-                  <Pencil aria-hidden="true" />
-                  <span className="sr-only">Modifier</span>
-                </Button>
-                <Button variant="outline" onClick={() => setDetailItem(null)}>
-                  Fermer
-                </Button>
+                />
+                <Button variant="secondary" onClick={() => setDetailItem(null)} label="Fermer" />
               </div>
             </>
           )}

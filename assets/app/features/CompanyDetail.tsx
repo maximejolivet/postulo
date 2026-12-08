@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { PropertyList } from '@/components/admin/side-panel';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 import { FileInput } from '@astryxdesign/core/FileInput';
 import { apiRequest } from '../api';
 import type { Company } from '../types';
@@ -102,13 +102,9 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
             onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving || !file}>
-              {saving ? 'Envoi…' : hasLogo ? 'Remplacer le logo' : 'Ajouter le logo'}
-            </Button>
+            <Button type="submit" isDisabled={saving || !file} label={saving ? 'Envoi…' : hasLogo ? 'Remplacer le logo' : 'Ajouter le logo'} />
             {hasLogo && (
-              <Button type="button" variant="outline" onClick={() => void removeLogo()}>
-                Retirer le logo
-              </Button>
+              <Button type="button" variant="secondary" label="Retirer le logo" onClick={() => void removeLogo()} />
             )}
           </div>
         </form>

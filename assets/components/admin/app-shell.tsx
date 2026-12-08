@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Briefcase, Building2, FileText, Handshake, LayoutDashboard, LogOut, Menu, PanelLeft, Settings, ShieldCheck, Users } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@astryxdesign/core/Button';
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from '@astryxdesign/core/DropdownMenu';
 import { Divider } from '@astryxdesign/core/Divider';
 import { cn } from '@/lib/utils';
@@ -126,12 +126,12 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6">
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawerOpen(true)} aria-label="Ouvrir la navigation" aria-haspopup="dialog">
-            <Menu />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={toggle} aria-expanded={!collapsed} aria-controls="sidebar-toggle-target" aria-label={collapsed ? 'Afficher la barre latérale' : 'Réduire la barre latérale'} className="hidden md:inline-flex">
-            <PanelLeft />
-          </Button>
+          <div className="md:hidden">
+            <Button variant="ghost" isIconOnly icon={<Menu />} onClick={() => setDrawerOpen(true)} label="Ouvrir la navigation" aria-haspopup="dialog" />
+          </div>
+          <div className="hidden md:block">
+            <Button variant="ghost" isIconOnly icon={<PanelLeft />} onClick={toggle} aria-expanded={!collapsed} aria-controls="sidebar-toggle-target" label={collapsed ? 'Afficher la barre latérale' : 'Réduire la barre latérale'} />
+          </div>
           <div className="mx-1 hidden h-4 md:block">
             <Divider orientation="vertical" />
           </div>

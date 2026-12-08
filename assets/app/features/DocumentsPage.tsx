@@ -5,7 +5,10 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { FileInput } from '@astryxdesign/core/FileInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
-import { Eye, Trash2 } from 'lucide-react';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { Card } from '@astryxdesign/core/Card';
+import { Download, Eye, Trash2 } from 'lucide-react';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { label as typeLabel } from '../referential';
 import { PropertyList, SidePanel } from '@/components/admin/side-panel';
@@ -104,7 +107,7 @@ export function DocumentsPage() {
 
   return (
     <section className="grid gap-6" aria-labelledby="titre-documents">
-      <h1 id="titre-documents">Documents</h1>
+      <div id="titre-documents"><Heading level={1}>Documents</Heading></div>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -114,9 +117,9 @@ export function DocumentsPage() {
         </p>
       )}
 
-      <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
-        <h2 id="titre-televersement">Téléverser un document</h2>
-        <p className="text-xs text-muted-foreground">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</p>
+      <Card padding={5}><form className="grid gap-3" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
+        <div id="titre-televersement"><Heading level={2}>Téléverser un document</Heading></div>
+        <Text type="supporting" display="block">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</Text>
         <FileInput
           label="Fichier (obligatoire)"
           accept={ACCEPTED}
@@ -150,7 +153,7 @@ export function DocumentsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" variant="primary" label="Téléverser" />
         </div>
-      </form>
+      </form></Card>
 
       {documents.length > 0 && (
         <ViewSwitch
@@ -164,7 +167,7 @@ export function DocumentsPage() {
         />
       )}
       {documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucun document pour le moment.</p>
+        <Text type="supporting" display="block">Aucun document pour le moment.</Text>
       ) : (
         <ul className={view === 'cards' ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3' : 'divide-y divide-border border-y border-border'} aria-label="Documents">
           {documents.map((doc) => (
@@ -178,9 +181,7 @@ export function DocumentsPage() {
                 {doc.jobOffer && <span className="text-muted-foreground">Offre : {doc.jobOffer.title}</span>}
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <a className="inline-flex h-10 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${doc.id}/download`}>
-                  Télécharger <span className="sr-only">{doc.label}</span>
-                </a>
+                <Button variant="ghost" isIconOnly icon={<Download aria-hidden="true" />} href={`/api/documents/${doc.id}/download`} label={`Télécharger ${doc.label}`} />
                 {confirmId === doc.id ? (
                   <span className="flex flex-wrap items-center gap-2 text-sm">
                     <span>Supprimer définitivement ?</span>
@@ -202,9 +203,7 @@ export function DocumentsPage() {
         description={selectedDoc ? selectedDoc.originalName : undefined}
         footer={
           selectedDoc ? (
-            <a className="inline-flex h-10 items-center rounded-sm border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${selectedDoc.id}/download`}>
-              Télécharger
-            </a>
+            <Button variant="primary" href={`/api/documents/${selectedDoc.id}/download`} label="Télécharger" />
           ) : undefined
         }
       >

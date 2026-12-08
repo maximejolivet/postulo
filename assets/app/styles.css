@@ -1,117 +1,51 @@
 /* Ordre des couches Astryx : doit précéder tout import de Tailwind (doc astryx styling-libraries/tailwind). */
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
-@import "@fontsource-variable/fraunces/opsz.css";
-@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
 @import "tailwindcss";
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-@import "@astryxdesign/theme-neutral/theme.css";
+/* Charte du back office : source assets/themes/charte/charteTheme.ts, à reconstruire après chaque modification
+   (npx astryx theme build assets/themes/charte/charteTheme.ts). Remplace le thème neutre. */
+@import "../themes/charte/charte.css";
 
 /* Le mode sombre suit le réglage utilisateur (data-theme) ou le système (BR-03). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Tokens sémantiques shadcn/ui. Registre de recherche : papier vert-gris, encre presque noire,
-   un vert sapin pour l'action, un vermillon réservé aux relances. Rayons de fiche, aucune ombre. */
+/* Alias des rôles historiques vers les tokens Astryx de la charte : une seule source de couleurs.
+   Les noms shadcn disparaissent à l'étape 3 (migration) puis à l'étape 6 (nettoyage). */
 :root {
-  --radius: 0.125rem;
-  --font-scale: 1;
-}
-:root {
-  --background: #f2f3ef;
-  --foreground: #17201c;
-  --card: #fafaf7;
-  --card-foreground: #17201c;
-  --popover: #fafaf7;
-  --popover-foreground: #17201c;
-  --primary: #1e4a3d;
-  --primary-foreground: #fafaf7;
-  --secondary: #e4e7e1;
-  --secondary-foreground: #17201c;
-  --muted: #e6e9e3;
-  --muted-foreground: #55625b;
-  --accent: #dfe6de;
-  --accent-foreground: #17201c;
-  --destructive: #b5401d;
-  --destructive-foreground: #fafaf7;
-  --border: #d3d8d0;
-  --input: #b4bdb4;
-  --ring: #1e4a3d;
-  --signal: #b5401d;
-  --success: #2f6b3a;
-  --warning: #8a5a00;
-  --neutral: #55625b;
-  --teal: #1e4a3d;
-  --ochre: #8a5a00;
-  --olive: #3f6212;
-  --plum: #5b5470;
-  --sky: #2c5f7a;
+  --background: var(--color-background-body);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-background-card);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-background-popover);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-on-accent);
+  --secondary: var(--color-background-muted);
+  --secondary-foreground: var(--color-text-primary);
+  --muted: var(--color-background-muted);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-background-muted);
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(--color-error);
+  --destructive-foreground: var(--color-on-error);
+  --border: var(--color-border);
+  --input: var(--color-border-control);
+  --ring: var(--color-accent);
+  --signal: var(--color-text-warning);
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --neutral: var(--color-text-secondary);
+  --teal: var(--color-accent);
+  --ochre: var(--color-text-warning);
+  --olive: var(--color-success);
+  --plum: var(--color-text-secondary);
+  --sky: var(--color-info);
+  --radius: var(--radius-element);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: #0f1412;
-    --foreground: #e6ece7;
-    --card: #161d1a;
-    --card-foreground: #e6ece7;
-    --popover: #161d1a;
-    --popover-foreground: #e6ece7;
-    --primary: #9fd3bd;
-    --primary-foreground: #0f1412;
-    --secondary: #1a221f;
-    --secondary-foreground: #e6ece7;
-    --muted: #1d2622;
-    --muted-foreground: #a2b0a7;
-    --accent: #24302b;
-    --accent-foreground: #e6ece7;
-    --destructive: #ff9a7a;
-    --destructive-foreground: #0f1412;
-    --border: #2a3530;
-    --input: #3b4a43;
-    --ring: #9fd3bd;
-    --signal: #ff9a7a;
-    --success: #7fd4a4;
-    --warning: #e8c26a;
-    --neutral: #a2b0a7;
-    --teal: #7fd4bd;
-    --ochre: #efc46a;
-    --olive: #c3e27a;
-    --plum: #c7bfe6;
-    --sky: #8cc8e6;
-  }
-}
-
-:root[data-theme="dark"] {
-  --background: #0f1412;
-  --foreground: #e6ece7;
-  --card: #161d1a;
-  --card-foreground: #e6ece7;
-  --popover: #161d1a;
-  --popover-foreground: #e6ece7;
-  --primary: #9fd3bd;
-  --primary-foreground: #0f1412;
-  --secondary: #1a221f;
-  --secondary-foreground: #e6ece7;
-  --muted: #1d2622;
-  --muted-foreground: #a2b0a7;
-  --accent: #24302b;
-  --accent-foreground: #e6ece7;
-  --destructive: #ff9a7a;
-  --destructive-foreground: #0f1412;
-  --border: #2a3530;
-  --input: #3b4a43;
-  --ring: #9fd3bd;
-  --signal: #ff9a7a;
-  --success: #7fd4a4;
-  --warning: #e8c26a;
-  --neutral: #a2b0a7;
-  --teal: #7fd4bd;
-  --ochre: #efc46a;
-  --olive: #c3e27a;
-  --plum: #c7bfe6;
-  --sky: #8cc8e6;
-}
-
-@theme inline {
+@theme reference inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -140,12 +74,30 @@
   --color-olive: var(--olive);
   --color-plum: var(--plum);
   --color-sky: var(--sky);
+
+  /* Graphiques (Recharts) : cinq séries lisibles en clair et en sombre. */
+  --color-chart-1: var(--color-accent);
+  --color-chart-2: var(--color-warning);
+  --color-chart-3: var(--color-success);
+  --color-chart-4: var(--color-error);
+  --color-chart-5: var(--color-text-secondary);
+
+  /* États : survol et désactivé, repris des tokens Astryx (contrastes vérifiés dans la charte). */
+  --color-hover: var(--color-overlay-hover);
+  --color-disabled: var(--color-text-disabled);
+
+  /* Ombres : une seule échelle, celle de la charte. */
+  --shadow-sm: var(--shadow-low);
+  --shadow-md: var(--shadow-med);
+  --shadow-lg: var(--shadow-high);
+
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
-  /* Fraunces : typographie principale (corps, interface et titres). */
-  --font-sans: "Fraunces", Georgia, serif;
-  --font-serif: "Fraunces", Georgia, serif;
+
+  /* Atkinson Hyperlegible : police unique pour l'interface et les titres. */
+  --font-sans: var(--font-family-body);
+  --font-serif: var(--font-family-heading);
 }
 
 @layer base {
@@ -154,16 +106,16 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
     letter-spacing: 0.005em;
   }
+  h1 { font-size: var(--text-heading-1-size); line-height: var(--text-heading-1-leading); }
+  h2 { font-size: var(--text-heading-2-size); line-height: var(--text-heading-2-leading); }
+  h3 { font-size: var(--text-heading-3-size); line-height: var(--text-heading-3-leading); }
   h1, h2, h3 {
     @apply font-serif font-semibold tracking-tight;
   }
-  h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.02em; }
-  h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.015em; }
-  h3 { font-size: 1.05rem; line-height: 1.3; }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
@@ -172,38 +124,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-
-/* Style Notion : page de document sobre, cadres remplacés par des filets, titres plus grands. */
-html[data-style="notion"] {
-  --radius: 0.125rem;
-}
-html[data-style="notion"] main {
-  max-width: 56rem;
-}
-html[data-style="notion"] h1 {
-  font-size: 2.5rem;
-  line-height: 1.1;
-}
-html[data-style="notion"] .bg-card {
-  background-color: transparent;
-}
-html[data-style="notion"] .rounded-lg.border {
-  border-color: transparent;
-  border-bottom-color: var(--border);
-  border-radius: 0;
-  padding-left: 0;
-  padding-right: 0;
-  box-shadow: none;
-}
-html[data-style="notion"] table thead th {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-html[data-style="notion"] table tbody tr:hover {
-  background-color: var(--muted);
 }
 
 /* Largeur de contenu : conteneur étendu pour les grilles de cartes. */

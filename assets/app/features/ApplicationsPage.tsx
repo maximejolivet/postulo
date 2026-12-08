@@ -9,10 +9,9 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
 import { categoryLabel, CLOSING_REASONS, closesApplication, label } from '../referential';
 import type { ApplicationSummary, BoardColumn, Page, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
@@ -223,17 +222,12 @@ export function ApplicationsPage() {
             <DialogTitle>Clôturer « {pending.request.application.title} »</DialogTitle>
             <DialogDescription>Cette étape clôture la candidature : un motif est requis. La candidature reste consultable dans son historique.</DialogDescription>
             <div className="grid gap-4">
-              <Field label="Motif de clôture (obligatoire)">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={pending.reason} aria-describedby={describedBy} onChange={(event) => setPending({ ...pending, reason: event.target.value })}>
-                    {CLOSING_REASONS.map((reason) => (
-                      <option key={reason} value={reason}>
-                        {label(reason)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              <Selector
+                label="Motif de clôture (obligatoire)"
+                options={CLOSING_REASONS.map((reason) => ({ value: reason, label: label(reason) }))}
+                value={pending.reason || undefined}
+                onChange={(v) => setPending({ ...pending, reason: (v ?? '') })}
+              />
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setPending(null)}>
                   Annuler

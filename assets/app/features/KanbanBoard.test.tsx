@@ -57,7 +57,8 @@ describe('KanbanBoard', () => {
     const onRequestMove = vi.fn();
     renderBoard(onRequestMove);
 
-    await userEvent.selectOptions(screen.getByLabelText('Étape de Développeur'), '2');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Étape de Développeur' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Refusé' }));
 
     expect(onRequestMove).toHaveBeenCalledWith(expect.objectContaining({ targetStageId: '2', position: 0 }));
     expect(onRequestMove.mock.calls[0]?.[0].application.id).toBe('100');
@@ -67,7 +68,8 @@ describe('KanbanBoard', () => {
     const onRequestMove = vi.fn();
     renderBoard(onRequestMove);
 
-    await userEvent.selectOptions(screen.getByLabelText('Étape de Développeur'), '1');
+    await userEvent.click(screen.getByRole('combobox', { name: 'Étape de Développeur' }));
+    await userEvent.click(screen.getByRole('option', { name: 'À contacter' }));
 
     expect(onRequestMove).not.toHaveBeenCalled();
   });

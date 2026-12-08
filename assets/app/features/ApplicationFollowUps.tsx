@@ -1,10 +1,9 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
 import { label } from '../referential';
 import type { Interview, TechnicalTest } from '../types';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -110,34 +109,24 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
                 <strong>Entretien {interview.type}</strong><time className="tabular-nums text-muted-foreground" dateTime={interview.startsAt}>{new Date(interview.startsAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
                 {interview.location && <span className="text-muted-foreground">{interview.location}</span>}
               </p>
-              <Field label="Statut">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={interview.status} aria-describedby={describedBy} onChange={(e) => void update(interview, { status: e.target.value })}>
-                    {INTERVIEW_STATUSES.map((value) => (
-                      <option key={value} value={value}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              <Selector
+                label="Statut"
+                options={INTERVIEW_STATUSES.map((value) => ({ value, label: label(value) }))}
+                value={interview.status || undefined}
+                onChange={(v) => void update(interview, { status: (v ?? '') })}
+              />
               <InterviewReport initial={interview.report ?? ''} onSave={(report) => void update(interview, { report })} />
             </li>
           ))}
         </ul>
       )}
       <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Planifier un entretien">
-        <Field label="Type">
-          {({ id, describedBy }) => (
-            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
-              {INTERVIEW_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {label(value)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Selector
+          label="Type"
+          options={INTERVIEW_TYPES.map((value) => ({ value, label: label(value) }))}
+          value={type || undefined}
+          onChange={(v) => setType((v ?? ''))}
+        />
         <DateTimeInput
           label="Début (heure de Paris)"
           value={(startsAt || undefined) as ComponentProps<typeof DateTimeInput>['value']}
@@ -202,28 +191,18 @@ function TestsSection({ applicationId, onChanged }: { applicationId: string; onC
                 <span className="font-medium">{test.platform ?? 'Test'}</span><span className="text-muted-foreground">échéance {test.dueOn ?? 'non fixée'}</span>
                 {test.overdue && <span className="font-semibold text-signal">En retard</span>}
               </p>
-              <Field label="Statut">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={test.status} aria-describedby={describedBy} onChange={(e) => void update(test, { status: e.target.value })}>
-                    {TEST_STATUSES.map((value) => (
-                      <option key={value} value={value}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-              <Field label="Résultat">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={test.result} aria-describedby={describedBy} onChange={(e) => void update(test, { result: e.target.value })}>
-                    {TEST_RESULTS.map((value) => (
-                      <option key={value} value={value}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              <Selector
+                label="Statut"
+                options={TEST_STATUSES.map((value) => ({ value, label: label(value) }))}
+                value={test.status || undefined}
+                onChange={(v) => void update(test, { status: (v ?? '') })}
+              />
+              <Selector
+                label="Résultat"
+                options={TEST_RESULTS.map((value) => ({ value, label: label(value) }))}
+                value={test.result || undefined}
+                onChange={(v) => void update(test, { result: (v ?? '') })}
+              />
             </li>
           ))}
         </ul>

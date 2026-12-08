@@ -1,7 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
 import { ACTIVITY_TYPES, CLOSING_REASONS, closesApplication, label } from '../referential';
 
 /** Position « fin de colonne » : le serveur borne la position au nombre de cartes (BR-16). */
@@ -11,7 +10,7 @@ import { ApplicationForm } from './ApplicationForm';
 import { ApplicationFollowUps } from './ApplicationFollowUps';
 import { CompensationSection } from './CompensationSection';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
 
@@ -158,31 +157,21 @@ export function ApplicationDetailPage() {
 
           <section aria-labelledby="titre-etape" className="grid gap-3 rounded-lg border border-border bg-card p-5">
             <h2 id="titre-etape">Étape</h2>
-            <Field label="Changer l’étape">
-              {({ id: fieldId, describedBy }) => (
-                <Select id={fieldId} value={application.stage.id} aria-describedby={describedBy} onChange={(event) => changeStage(event.target.value)}>
-                  {stages.map((stage) => (
-                    <option key={stage.id} value={stage.id}>
-                      {stage.label}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
+            <Selector
+              label="Changer l’étape"
+              options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
+              value={application.stage.id || undefined}
+              onChange={(v) => changeStage((v ?? ''))}
+            />
             {closingStageId && (
               <div className="grid gap-3 rounded-lg border border-border bg-background p-4" role="group" aria-labelledby="titre-motif">
                 <h3 id="titre-motif">Motif de clôture (obligatoire)</h3>
-                <Field label="Motif">
-                  {({ id: fieldId, describedBy }) => (
-                    <Select id={fieldId} value={closingReason} aria-describedby={describedBy} onChange={(event) => setClosingReason(event.target.value)}>
-                      {CLOSING_REASONS.map((reason) => (
-                        <option key={reason} value={reason}>
-                          {label(reason)}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
-                </Field>
+                <Selector
+                  label="Motif"
+                  options={CLOSING_REASONS.map((reason) => ({ value: reason, label: label(reason) }))}
+                  value={closingReason || undefined}
+                  onChange={(v) => setClosingReason((v ?? ''))}
+                />
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
@@ -348,17 +337,12 @@ function ActivityForm({ applicationId, onAdded }: { applicationId: string; onAdd
           {error}
         </p>
       )}
-      <Field label="Type">
-        {({ id, describedBy }) => (
-          <Select id={id} value={type} aria-describedby={describedBy} onChange={(event) => setType(event.target.value)}>
-            {ACTIVITY_TYPES.map((value) => (
-              <option key={value} value={value}>
-                {label(value)}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
+      <Selector
+        label="Type"
+        options={ACTIVITY_TYPES.map((value) => ({ value, label: label(value) }))}
+        value={type || undefined}
+        onChange={(v) => setType((v ?? ''))}
+      />
       <TextArea label="Contenu" rows={3} value={content} onChange={setContent} />
       <Button type="submit" disabled={saving}>
         {saving ? 'Ajout…' : 'Ajouter'}

@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { ApiError, apiRequest, resetCsrfToken } from '../api';
-import { Field } from '../components/Field';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import type { CurrentUser } from '../types';
 import { getStyle, saveStyle, type StyleChoice } from '@/lib/style';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -61,36 +60,26 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
             {prefError}
           </p>
         )}
-        <Field label="Thème">
-          {({ id, describedBy }) => (
-            <Select id={id} value={user.theme} aria-describedby={describedBy} onChange={(e) => void savePreferences({ theme: e.target.value })}>
-              {THEMES.map((theme) => (
-                <option key={theme.value} value={theme.value}>
-                  {theme.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Style d’affichage" hint="Préférence de ce navigateur : Notion est plus sobre, avec des lignes au lieu de cadres.">
-          {({ id, describedBy }) => (
-            <Select id={id} value={style} aria-describedby={describedBy} onChange={(e) => { const next = e.target.value as StyleChoice; saveStyle(next); setStyle(next); }}>
-              <option value="standard">Standard</option>
-              <option value="notion">Notion</option>
-            </Select>
-          )}
-        </Field>
-        <Field label="Fuseau horaire" hint="Sert au calcul des retards et à l'affichage des horaires d'entretien.">
-          {({ id, describedBy }) => (
-            <Select id={id} value={user.timezone} aria-describedby={describedBy} onChange={(e) => void savePreferences({ timezone: e.target.value })}>
-              {TIMEZONES.map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Selector
+          label="Thème"
+          options={THEMES.map((theme) => ({ value: theme.value, label: theme.label }))}
+          value={user.theme || undefined}
+          onChange={(v) => void savePreferences({ theme: (v ?? '') })}
+        />
+        <Selector
+          label="Style d’affichage"
+          description="Préférence de ce navigateur : Notion est plus sobre, avec des lignes au lieu de cadres."
+          options={[{ value: 'standard', label: 'Standard' }, { value: 'notion', label: 'Notion' }]}
+          value={style || undefined}
+          onChange={(v) => { const next = (v ?? '') as StyleChoice; saveStyle(next); setStyle(next); }}
+        />
+        <Selector
+          label="Fuseau horaire"
+          description="Sert au calcul des retards et à l'affichage des horaires d'entretien."
+          options={TIMEZONES.map((zone) => ({ value: zone, label: zone }))}
+          value={user.timezone || undefined}
+          onChange={(v) => void savePreferences({ timezone: (v ?? '') })}
+        />
       </section>
 
       <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-export">

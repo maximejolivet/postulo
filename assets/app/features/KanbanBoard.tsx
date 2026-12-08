@@ -3,7 +3,7 @@ import { GripVertical, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { cn } from '@/lib/utils';
 import { categoryLabel, categoryTone, label } from '../referential';
 
@@ -142,16 +142,16 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
           {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
           {application.archived && <Badge variant="neutral" label="Archivée" />}
         </div>
-        <label className="grid gap-1 text-xs text-muted-foreground">
+        <div className="grid gap-1 text-xs text-muted-foreground">
           <span>Étape</span>
-          <Select className="h-9 text-sm text-foreground" value={application.stage.id} onChange={(event) => onSelectStage(application, event.target.value)} aria-label={`Étape de ${application.title}`}>
-            {stages.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.label}
-              </option>
-            ))}
-          </Select>
-        </label>
+          <Selector
+            label={`Étape de ${application.title}`}
+            options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
+            value={application.stage.id || undefined}
+            onChange={(v) => onSelectStage(application, v ?? '')}
+            isLabelHidden
+          />
+        </div>
       </article>
     </li>
   );

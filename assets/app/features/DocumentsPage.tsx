@@ -1,8 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
 import type { ApplicationSummary, JobOffer, Page } from '../types';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { FileInput } from '@astryxdesign/core/FileInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@/components/ui/button';
@@ -125,42 +124,29 @@ export function DocumentsPage() {
           onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
           status={errors.file ? { type: 'error', message: errors.file } : undefined}
         />
-        <Field label="Type">
-          {({ id, describedBy }) => (
-            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
-              {DOCUMENT_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {typeLabel(value)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Selector
+          label="Type"
+          options={DOCUMENT_TYPES.map((value) => ({ value, label: typeLabel(value) }))}
+          value={type || undefined}
+          onChange={(v) => setType((v ?? ''))}
+        />
         <TextInput label="Libellé (facultatif)" value={label} onChange={setLabel} />
-        <Field label="Candidature (facultative)">
-          {({ id, describedBy }) => (
-            <Select id={id} value={applicationId} aria-describedby={describedBy} onChange={(e) => setApplicationId(e.target.value)}>
-              <option value="">Aucune (bibliothèque)</option>
-              {applications.map((application) => (
-                <option key={application.id} value={application.id}>
-                  {application.title} — {application.company.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Offre d’emploi (facultative)">
-          {({ id, describedBy }) => (
-            <Select id={id} value={jobOfferId} aria-describedby={describedBy} onChange={(e) => setJobOfferId(e.target.value)}>
-              <option value="">Aucune</option>
-              {offers.map((offer) => (
-                <option key={offer.id} value={offer.id}>
-                  {offer.title} — {offer.company.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Selector
+          label="Candidature (facultative)"
+          options={applications.map((application) => ({ value: application.id, label: `${application.title} — ${application.company.name}` }))}
+          hasClear
+          placeholder="Aucune (bibliothèque)"
+          value={applicationId || null}
+          onChange={(v) => setApplicationId((v ?? ''))}
+        />
+        <Selector
+          label="Offre d’emploi (facultative)"
+          options={offers.map((offer) => ({ value: offer.id, label: `${offer.title} — ${offer.company.name}` }))}
+          hasClear
+          placeholder="Aucune"
+          value={jobOfferId || null}
+          onChange={(v) => setJobOfferId((v ?? ''))}
+        />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit">Téléverser</Button>
         </div>

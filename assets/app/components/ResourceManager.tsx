@@ -8,7 +8,7 @@ import { Heading } from '@astryxdesign/core/Heading';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import type { ComponentProps } from 'react';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { Field } from './Field';
@@ -275,43 +275,42 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                 const status = error ? { type: 'error' as const, message: error } : undefined;
                 const value = values[field.name] ?? '';
                 const update = (next: string) => setValues((current) => ({ ...current, [field.name]: next }));
-                if (field.type === 'richtext' || field.relation || field.choices) {
+                if (field.relation) {
+                  return (
+                    <Selector
+                      key={field.name}
+                      label={fieldLabel}
+                      description={field.hint}
+                      status={error ? { type: 'error', message: error } : undefined}
+                      options={(relationOptions[field.name] ?? []).map((option) => ({ value: option.id, label: option.name ?? option.displayName ?? option.title ?? option.id }))}
+                      hasClear
+                      placeholder={field.relation.placeholder}
+                      value={value || null}
+                      onChange={(next) => update(next ?? '')}
+                    />
+                  );
+                }
+                if (field.choices) {
+                  return (
+                    <Selector
+                      key={field.name}
+                      label={fieldLabel}
+                      description={field.hint}
+                      status={error ? { type: 'error', message: error } : undefined}
+                      options={field.choices.map((choice) => ({ value: choice, label: label(choice) }))}
+                      hasClear
+                      placeholder="—"
+                      value={value || null}
+                      onChange={(next) => update(next ?? '')}
+                    />
+                  );
+                }
+                if (field.type === 'richtext') {
                   return (
                     <Field key={field.name} label={fieldLabel} error={error} hint={field.hint}>
-                      {({ id, describedBy, invalid }) => {
-                        const common = {
-                          id,
-                          'aria-describedby': describedBy,
-                          'aria-invalid': invalid,
-                          value,
-                          onChange: (event: { target: { value: string } }) => update(event.target.value),
-                        };
-                        if (field.relation) {
-                          return (
-                            <Select {...common}>
-                              <option value="">{field.relation.placeholder}</option>
-                              {(relationOptions[field.name] ?? []).map((option) => (
-                                <option key={option.id} value={option.id}>
-                                  {option.name ?? option.displayName ?? option.title}
-                                </option>
-                              ))}
-                            </Select>
-                          );
-                        }
-                        if (field.choices) {
-                          return (
-                            <Select {...common}>
-                              <option value="">—</option>
-                              {field.choices.map((choice) => (
-                                <option key={choice} value={choice}>
-                                  {label(choice)}
-                                </option>
-                              ))}
-                            </Select>
-                          );
-                        }
-                        return <RichTextEditor id={id} label={field.label} value={value} describedBy={describedBy} invalid={invalid} onChange={update} />;
-                      }}
+                      {({ id, describedBy, invalid }) => (
+                        <RichTextEditor id={id} label={field.label} value={value} describedBy={describedBy} invalid={invalid} onChange={update} />
+                      )}
                     </Field>
                   );
                 }

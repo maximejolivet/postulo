@@ -1,9 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
 import { label } from '../referential';
 import { TextArea } from '@astryxdesign/core/TextArea';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@astryxdesign/core/Selector';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import type { ComponentProps } from 'react';
@@ -106,17 +105,12 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
                 {offer.rttDays !== null && <span>RTT {offer.rttDays} j</span>}
                 {offer.paidLeaveDays !== null && <span>Congés {offer.paidLeaveDays} j</span>}
               </p>
-              <Field label="Statut">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={offer.status} aria-describedby={describedBy} onChange={(e) => void changeStatus(offer, e.target.value)}>
-                    {STATUSES.map((value) => (
-                      <option key={value} value={value} disabled={value === 'brouillon' && !offer.editable}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              <Selector
+                label="Statut"
+                options={STATUSES.map((value) => ({ value, label: label(value), disabled: value === 'brouillon' && !offer.editable }))}
+                value={offer.status || undefined}
+                onChange={(v) => void changeStatus(offer, (v ?? ''))}
+              />
             </li>
           ))}
         </ul>
@@ -140,17 +134,12 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
           status={errors.variableAmount ? { type: 'error', message: errors.variableAmount } : undefined}
         />
         <TextInput label="Description de la part variable" value={form.variableDescription} onChange={(next) => set('variableDescription', next)} />
-        <Field label="Statut cadre / ETAM">
-          {({ id, describedBy }) => (
-            <Select id={id} value={form.employeeCategory} aria-describedby={describedBy} onChange={(e) => set('employeeCategory', e.target.value)}>
-              {CATEGORIES.map((value) => (
-                <option key={value} value={value}>
-                  {label(value)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Selector
+          label="Statut cadre / ETAM"
+          options={CATEGORIES.map((value) => ({ value, label: label(value) }))}
+          value={form.employeeCategory || undefined}
+          onChange={(v) => set('employeeCategory', (v ?? ''))}
+        />
         <TextInput
           label="Télétravail (jours par semaine)"
           inputMode="numeric"
@@ -166,17 +155,12 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
           value={(form.receivedOn || undefined) as ComponentProps<typeof DateInput>['value']}
           onChange={(next) => set('receivedOn', next ?? '')}
         />
-        <Field label="Statut initial">
-          {({ id, describedBy }) => (
-            <Select id={id} value={form.status} aria-describedby={describedBy} onChange={(e) => set('status', e.target.value)}>
-              {STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {label(value)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <Selector
+          label="Statut initial"
+          options={STATUSES.map((value) => ({ value, label: label(value) }))}
+          value={form.status || undefined}
+          onChange={(v) => set('status', (v ?? ''))}
+        />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit">Enregistrer la proposition</Button>
         </div>

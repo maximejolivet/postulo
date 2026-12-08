@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Selector } from '@astryxdesign/core/Selector';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { ApiError, apiRequest } from '../api';
 import { categoryLabel, CLOSING_REASONS, closesApplication, label } from '../referential';
 import type { ApplicationSummary, BoardColumn, Page, Stage } from '../types';
@@ -259,12 +259,12 @@ function ApplicationTable({ rows }: { rows: ApplicationSummary[] }) {
       <caption className="sr-only">Liste des candidatures</caption>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col">Intitulé</TableHead>
-          <TableHead scope="col">Entreprise</TableHead>
-          <TableHead scope="col">Étape</TableHead>
-          <TableHead scope="col">Statut</TableHead>
-          <TableHead scope="col">Priorité</TableHead>
-          <TableHead scope="col">Envoi</TableHead>
+          <TableHeaderCell scope="col">Intitulé</TableHeaderCell>
+          <TableHeaderCell scope="col">Entreprise</TableHeaderCell>
+          <TableHeaderCell scope="col">Étape</TableHeaderCell>
+          <TableHeaderCell scope="col">Statut</TableHeaderCell>
+          <TableHeaderCell scope="col">Priorité</TableHeaderCell>
+          <TableHeaderCell scope="col">Envoi</TableHeaderCell>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -284,7 +284,7 @@ function ApplicationTable({ rows }: { rows: ApplicationSummary[] }) {
             <TableCell>{row.stage.label}</TableCell>
             <TableCell>{row.archived ? 'Archivée' : row.closed ? `Clôturée (${row.closingReason})` : categoryLabel(row.stage.category)}</TableCell>
             <TableCell>{label(row.priority)}</TableCell>
-            <TableCell className="tabular-nums">{row.sentOn ?? (row.sentDateMissing ? 'Date manquante' : 'Non envoyée')}</TableCell>
+            <TableCell><span className="tabular-nums">{row.sentOn ?? (row.sentDateMissing ? 'Date manquante' : 'Non envoyée')}</span></TableCell>
           </TableRow>
         ))}
       </TableBody>

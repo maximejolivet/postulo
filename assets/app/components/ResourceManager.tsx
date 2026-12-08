@@ -9,7 +9,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import type { ComponentProps } from 'react';
 import { Selector } from '@astryxdesign/core/Selector';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { Field } from './Field';
 import { PageHeader } from '@/components/admin/page-header';
@@ -380,13 +380,13 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
           <TableHeader>
             <TableRow>
               {columns.map((column) => (
-                <TableHead key={column.label} scope="col">
+                <TableHeaderCell key={column.label} scope="col">
                   {column.label}
-                </TableHead>
+                </TableHeaderCell>
               ))}
-              <TableHead scope="col">
+              <TableHeaderCell scope="col">
                 <span className="sr-only">Actions</span>
-              </TableHead>
+              </TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -395,7 +395,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                 {columns.map((column) => (
                   <TableCell key={column.label}>{column.cell ? column.cell(item) : column.render(item)}</TableCell>
                 ))}
-                <TableCell className="whitespace-nowrap text-right">{renderActions(item)}</TableCell>
+                <TableCell><div className="flex justify-end whitespace-nowrap">{renderActions(item)}</div></TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -5,7 +5,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
 import type { ApplicationSummary } from '@/app/types';
 
 type SortKey = 'title' | 'company' | 'stage' | 'updatedAt';
@@ -57,22 +57,22 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
         {rows.length === 0 ? (
           <p className="p-5 pt-0 text-sm text-muted-foreground">Aucune candidature pour le moment.</p>
         ) : (
-          <Table className="border-0 rounded-none">
+          <Table>
             <TableHeader>
               <TableRow>
                 {COLUMNS.map((column) => {
                   const active = sort.key === column.key;
                   const Icon = !active ? ArrowUpDown : sort.direction === 'ascending' ? ArrowUp : ArrowDown;
                   return (
-                    <TableHead key={column.key} scope="col" aria-sort={active ? sort.direction : 'none'}>
+                    <TableHeaderCell key={column.key} scope="col" aria-sort={active ? sort.direction : 'none'}>
                       <button type="button" onClick={() => toggle(column.key)} className="inline-flex items-center gap-1 rounded-sm font-semibold hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
                         {column.label}
                         <Icon className="size-3.5" aria-hidden="true" />
                       </button>
-                    </TableHead>
+                    </TableHeaderCell>
                   );
                 })}
-                <TableHead scope="col">Relance</TableHead>
+                <TableHeaderCell scope="col">Relance</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -85,7 +85,7 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
                   </TableCell>
                   <TableCell>{row.company.name}</TableCell>
                   <TableCell>{row.stage.label}</TableCell>
-                  <TableCell className="tabular-nums">{row.updatedAt.slice(0, 10)}</TableCell>
+                  <TableCell><span className="tabular-nums">{row.updatedAt.slice(0, 10)}</span></TableCell>
                   <TableCell>{row.needsFollowUp ? <Badge variant="warning" label="À relancer" /> : <span className="text-muted-foreground">—</span>}</TableCell>
                 </TableRow>
               ))}

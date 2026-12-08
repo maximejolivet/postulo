@@ -2,6 +2,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { Badge } from '@astryxdesign/core/Badge';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { ApiError, apiRequest } from '../api';
 import type { Contact } from '../types';
 
@@ -54,14 +56,12 @@ export function ContactDetail({ contact }: { contact: Contact }) {
     <div className="grid content-start gap-8">
       <header className="grid gap-3">
         <CompanyLogo name={contact.company.name} size="lg" />
-        <h2 className="font-heading text-3xl leading-tight">{contact.displayName}</h2>
-        <p className="text-muted-foreground">{contact.jobTitle ?? 'Fonction non renseignée'}</p>
+        <Heading level={2}>{contact.displayName}</Heading>
+        <Text type="supporting" display="block">{contact.jobTitle ?? 'Fonction non renseignée'}</Text>
       </header>
 
       <section aria-labelledby="proprietes-contact" className="grid gap-3">
-        <h3 id="proprietes-contact" className="text-base">
-          Propriétés
-        </h3>
+        <div id="proprietes-contact"><Heading level={3}>Propriétés</Heading></div>
         <dl className="divide-y divide-border border-y border-border text-sm">
           {properties.map((property) => (
             <div key={property.label} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 py-2.5">
@@ -73,16 +73,14 @@ export function ContactDetail({ contact }: { contact: Contact }) {
       </section>
 
       <section aria-labelledby="candidatures-contact" className="grid gap-3">
-        <h3 id="candidatures-contact" className="text-base">
-          Candidatures liées{linked ? ` (${linked.length})` : ''}
-        </h3>
+        <div id="candidatures-contact"><Heading level={3}>Candidatures liées{linked ? ` (${linked.length})` : ''}</Heading></div>
         {error && (
           <p role="alert" className="text-sm font-medium text-destructive">
             {error}
           </p>
         )}
-        {!error && linked === null && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
-        {linked && linked.length === 0 && <p className="text-sm text-muted-foreground">Aucune candidature liée. Ajoutez ce contact depuis une candidature.</p>}
+        {!error && linked === null && <Text type="supporting" display="block" aria-busy="true">Chargement…</Text>}
+        {linked && linked.length === 0 && <Text type="supporting" display="block">Aucune candidature liée. Ajoutez ce contact depuis une candidature.</Text>}
         {linked && linked.length > 0 && (
           <ul className="divide-y divide-border border-y border-border text-sm">
             {linked.map((application) => (
@@ -104,9 +102,7 @@ export function ContactDetail({ contact }: { contact: Contact }) {
 
       {contact.notes && (
         <section aria-labelledby="notes-contact" className="grid gap-3">
-          <h3 id="notes-contact" className="text-base">
-            Notes
-          </h3>
+          <div id="notes-contact"><Heading level={3}>Notes</Heading></div>
           <p className="whitespace-pre-wrap text-sm">{contact.notes}</p>
         </section>
       )}

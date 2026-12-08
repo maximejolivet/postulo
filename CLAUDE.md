@@ -15,7 +15,7 @@ Construire un CRM personnel, en français, auto-hébergeable, inspiré de Twenty
 ## Stack cible
 - Symfony (version maintenue compatible avec PHP et les dépendances du projet), Doctrine ORM et migrations.
 - React, TypeScript, Vite, Tailwind CSS et shadcn/ui.
-- PostgreSQL, Docker Compose, PHPUnit, Vitest.
+- MariaDB, Docker Compose, PHPUnit, Vitest.
 - dnd-kit pour le Kanban ; Recharts pour les graphiques si nécessaire.
 - Architecture monolithique modulaire : Symfony et React dans un seul dépôt et une seule application déployable. Pas de service frontend autonome imposé.
 - Symfony sert le point d’entrée de l’interface et expose des endpoints JSON internes. Authentification par session sécurisée, même origine et protection CSRF des mutations.
@@ -35,7 +35,7 @@ Construire un CRM personnel, en français, auto-hébergeable, inspiré de Twenty
 |---|---|
 | User | Compte, préférences, fuseau horaire |
 | Company | Nom, site, secteur, localisation, type (ESN, agence, éditeur, client final, cabinet, autre), notes |
-| Contact | Entreprise facultative, nom, fonction, email, téléphone, LinkedIn |
+| Contact | Entreprise obligatoire, nom, fonction, email, téléphone, LinkedIn |
 | JobOffer | Entreprise, intitulé, URL source, description, localisation, contrat, salaire annoncé, date de publication |
 | Application | Entreprise obligatoire, offre facultative, intitulé, origine, mode de recrutement, étape, priorité, date d’envoi, notes, motif de clôture |
 | PipelineStage | Libellé, ordre, catégorie ouverte/gagnée/perdue, configuration utilisateur |
@@ -136,7 +136,7 @@ public/
 
 ## Roadmap
 - Phase 0 : spécifications, décisions d’architecture, modèle de données, maquettes et backlog ; validation utilisateur.
-- Phase 1 : socle Docker, Symfony, React, PostgreSQL, authentification, migrations et CI.
+- Phase 1 : socle Docker, Symfony, React, MariaDB, authentification, migrations et CI.
 - Phase 2 : entreprises, contacts, offres, candidatures, pipeline et historique.
 - Phase 3 : tâches, relances, entretiens, tests techniques, agenda et tableau de bord.
 - Phase 4 : documents, rémunération, export, accessibilité, sécurité et déploiement.

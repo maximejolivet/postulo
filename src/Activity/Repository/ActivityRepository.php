@@ -17,7 +17,9 @@ class ActivityRepository extends ServiceEntityRepository
         parent::__construct($registry, Activity::class);
     }
 
-    /** @return list<Activity> chronologie inverse (la plus récente d'abord) */
+    /**
+     * @return list<Activity> chronologie inverse (la plus récente d'abord)
+     */
     public function findForApplication(Application $application): array
     {
         return $this->findBy(['application' => $application], ['occurredAt' => 'DESC', 'id' => 'DESC']);

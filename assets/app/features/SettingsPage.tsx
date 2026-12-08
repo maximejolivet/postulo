@@ -3,6 +3,7 @@ import { ApiError, apiRequest, resetCsrfToken } from '../api';
 import { Field } from '../components/Field';
 import { Select } from '@/components/ui/select';
 import type { CurrentUser } from '../types';
+import { getStyle, saveStyle, type StyleChoice } from '@/lib/style';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +20,7 @@ const TIMEZONES = ['Europe/Paris', 'Europe/London', 'Europe/Berlin', 'America/Mo
 
 export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: { onAccountDeleted: () => void; user: CurrentUser; onPreferencesChanged: (user: CurrentUser) => void }) {
   const [prefError, setPrefError] = useState<string | null>(null);
+  const [style, setStyle] = useState<StyleChoice>(() => getStyle());
 
   async function savePreferences(patch: { theme?: string; timezone?: string }) {
     setPrefError(null);
@@ -67,6 +69,14 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
                   {theme.label}
                 </option>
               ))}
+            </Select>
+          )}
+        </Field>
+        <Field label="Style d’affichage" hint="Préférence de ce navigateur : Notion est plus sobre, avec des lignes au lieu de cadres.">
+          {({ id, describedBy }) => (
+            <Select id={id} value={style} aria-describedby={describedBy} onChange={(e) => { const next = e.target.value as StyleChoice; saveStyle(next); setStyle(next); }}>
+              <option value="standard">Standard</option>
+              <option value="notion">Notion</option>
             </Select>
           )}
         </Field>

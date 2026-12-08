@@ -61,7 +61,7 @@ export function KanbanBoard({ columns, stages, onRequestMove }: KanbanBoardProps
 
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-      <div role="list" aria-label="Pipeline des candidatures" className="flex snap-x gap-3 overflow-x-auto pb-4">
+      <div role="list" aria-label="Pipeline des candidatures" className="mr-0 flex snap-x gap-3 overflow-x-auto pb-4 pr-0 after:block after:w-6 after:shrink-0 after:content-['']">
         {columns.map((column) => (
           <KanbanColumn key={column.id} column={column} stages={stages} onSelectStage={selectStage} />
         ))}
@@ -86,12 +86,12 @@ function KanbanColumn({ column, stages, onSelectStage }: KanbanColumnProps) {
       ref={setNodeRef}
       role="listitem"
       aria-labelledby={`col-${column.id}`}
-      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-lg border border-border border-t-4 bg-muted/40 p-3 transition-colors', isOver && 'ring-2 ring-ring', closed && 'opacity-90', TONE_BORDER[tone])}
+      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-sm border border-border border-t-[3px] bg-muted/30 p-3 transition-colors', isOver && 'ring-2 ring-ring', closed && 'opacity-90', TONE_BORDER[tone])}
     >
       <header className="border-b border-border pb-2">
         <h2 id={`col-${column.id}`} className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <span className="font-semibold">{column.label}</span>
-          <span className={cn('text-xs font-semibold', TONE_TEXT[tone])}>
+          <span className={cn('flex items-baseline gap-2 text-xs font-semibold', TONE_TEXT[tone])}>
             <span className="tabular-nums text-muted-foreground">({column.applications.length})</span>
             <span>{categoryLabel(column.category)}</span>
           </span>
@@ -120,8 +120,8 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
 
   return (
-    <li ref={setDropRef} className={cn('rounded-md', isOver && 'ring-2 ring-ring')}>
-      <article style={style} className={cn('grid gap-2 rounded-md border border-border bg-card p-3 shadow-none', isDragging && 'opacity-70')}>
+    <li ref={setDropRef} className={cn('rounded-sm', isOver && 'ring-2 ring-ring')}>
+      <article style={style} className={cn('grid gap-2 rounded-sm border border-border bg-card p-3', isDragging && 'opacity-70')}>
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm leading-snug">
             <Link to={`/candidatures/${application.id}`} className="font-semibold underline-offset-4 hover:underline">

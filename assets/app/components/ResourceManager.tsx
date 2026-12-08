@@ -1,6 +1,7 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
+import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ApiError, apiRequest } from '../api';
-import { Plus } from 'lucide-react';
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,11 +9,16 @@ import { Select } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { Field } from './Field';
+import { PageHeader } from '@/components/admin/page-header';
+import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import type { LucideIcon } from 'lucide-react';
+import { label } from '../referential';
 
 export interface FieldDef<T> {
   name: string;
   label: string;
-  type?: 'text' | 'textarea' | 'email' | 'url' | 'date';
+  type?: 'text' | 'textarea' | 'email' | 'url' | 'date' | 'richtext';
   required?: boolean;
   /** Valeur initiale à partir d'un élément existant (par défaut : item[name]). */
   read?: (item: T) => string;
@@ -26,6 +32,21 @@ export interface FieldDef<T> {
 export interface ColumnDef<T> {
   label: string;
   render: (item: T) => string;
+  /** Rendu riche de la cellule (lien, badge) ; à défaut, render. */
+  cell?: (item: T) => ReactNode;
+}
+
+/** Présentation en cartes (à la place du tableau) : titre, méta-données et détail facultatif. */
+export interface CardDef<T> {
+  title: (item: T) => string;
+  meta: (item: T) => ReactNode;
+  body?: (item: T) => ReactNode;
+  /** Visuel en tête de carte (logo carré, vignette) ; affiché aussi dans le panneau « Voir ». */
+  media?: (item: T) => ReactNode;
+  /** Contenu complet du panneau « Voir » (à défaut : le détail de la carte). */
+  details?: (item: T) => ReactNode;
+  /** Page complète du panneau « Voir » : remplace l'en-tête et le détail par défaut (titre et méta restent accessibles). */
+  sheet?: (item: T, refresh: () => void) => ReactNode;
 }
 
 interface ResourceManagerProps<T extends { id: string }> {
@@ -35,6 +56,10 @@ interface ResourceManagerProps<T extends { id: string }> {
   fields: FieldDef<T>[];
   columns: ColumnDef<T>[];
   emptyText: string;
+  /** Si fourni, la liste peut s'afficher en cartes (bascule Cartes / Tableau). */
+  card?: CardDef<T>;
+  icon?: LucideIcon;
+  lead?: string;
 }
 
 interface RelationOption {
@@ -51,7 +76,10 @@ type FormErrors = Record<string, string>;
  * Liste, création, modification et suppression confirmée d'une ressource simple (UC-02 à UC-04).
  * Erreurs de validation de l'API rattachées à chaque champ.
  */
-export function ResourceManager<T extends { id: string }>({ title, endpoint, itemLabel, fields, columns, emptyText }: ResourceManagerProps<T>) {
+export function ResourceManager<T extends { id: string }>({ title, endpoint, itemLabel, fields, columns, emptyText, card, icon, lead }: ResourceManagerProps<T>) {
+  const [view, setView] = usePersistedView<'cards' | 'table'>(`postulo.view.${endpoint}`, 'cards', ['cards', 'table']);
+  const [detailItem, setDetailItem] = useState<T | null>(null);
+  const showCards = Boolean(card) && view === 'cards';
   const [items, setItems] = useState<T[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -165,11 +193,48 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
     }
   }
 
+  function renderActions(item: T) {
+    const name = columns[0] ? columns[0].render(item) : itemLabel;
+    return (
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="outline" size="icon" title="Modifier" onClick={() => startEdit(item)} aria-label={`Modifier ${name}`}>
+          <Pencil aria-hidden="true" />
+        </Button>
+        {confirmDeleteId === item.id ? (
+          <span className="flex flex-wrap items-center gap-2 text-sm">
+            <span>Confirmer la suppression ?</span>
+            <Button variant="destructive" size="sm" onClick={() => void handleDelete(item.id)}>
+              Supprimer définitivement
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setConfirmDeleteId(null)}>
+              Annuler
+            </Button>
+          </span>
+        ) : (
+          <Button variant="ghost" size="icon" title="Supprimer" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Supprimer ${name}`}>
+            <Trash2 aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section aria-labelledby="titre-ressource" className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 id="titre-ressource">{title}</h1>
+        <PageHeader id="titre-ressource" title={title} icon={icon} lead={lead} />
         <div className="flex flex-wrap items-end gap-3">
+          {card && (
+            <ViewSwitch
+              label="Affichage"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'cards', label: 'Cartes' },
+                { value: 'table', label: 'Tableau' },
+              ]}
+            />
+          )}
           <Field label="Rechercher">
             {({ id, describedBy }) => (
               <Input id={id} type="search" className="w-56" value={search} aria-describedby={describedBy} onChange={(event) => setSearch(event.target.value)} />
@@ -231,11 +296,14 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                           <option value="">—</option>
                           {field.choices.map((choice) => (
                             <option key={choice} value={choice}>
-                              {choice}
+                              {label(choice)}
                             </option>
                           ))}
                         </Select>
                       );
+                    }
+                    if (field.type === 'richtext') {
+                      return <RichTextEditor id={id} label={field.label} value={values[field.name] ?? ''} describedBy={describedBy} invalid={invalid} onChange={(html) => setValues((current) => ({ ...current, [field.name]: html }))} />;
                     }
                     if (field.type === 'textarea') {
                       return <Textarea {...common} rows={3} />;
@@ -259,7 +327,27 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
 
       {status === 'loading' && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
       {status === 'ready' && items.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
-      {status === 'ready' && items.length > 0 && (
+      {status === 'ready' && items.length > 0 && showCards && card && (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={title}>
+          {items.map((item) => (
+            <li key={item.id}>
+              <article className="grid h-full content-start gap-3 rounded-lg border border-border bg-card p-5">
+                {card.media && card.media(item)}
+                <h2 className="text-lg">{card.title(item)}</h2>
+                <div className="text-sm text-muted-foreground">{card.meta(item)}</div>
+                {card.body && <div className="text-sm">{card.body(item)}</div>}
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                  <Button variant="outline" size="icon" title="Voir" onClick={() => setDetailItem(item)} aria-haspopup="dialog" aria-label={`Voir ${card.title(item)}`}>
+                    <Eye aria-hidden="true" />
+                  </Button>
+                  {renderActions(item)}
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
+      {status === 'ready' && items.length > 0 && !showCards && (
         <Table>
           <TableHeader>
             <TableRow>
@@ -277,34 +365,51 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
             {items.map((item) => (
               <TableRow key={item.id}>
                 {columns.map((column) => (
-                  <TableCell key={column.label}>{column.render(item)}</TableCell>
+                  <TableCell key={column.label}>{column.cell ? column.cell(item) : column.render(item)}</TableCell>
                 ))}
-                <TableCell className="whitespace-nowrap text-right">
-                  <div className="flex flex-wrap justify-end gap-2">
-                    <Button variant="outline" size="sm" onClick={() => startEdit(item)} aria-label={`Modifier ${columns[0] ? columns[0].render(item) : itemLabel}`}>
-                      Modifier
-                    </Button>
-                    {confirmDeleteId === item.id ? (
-                      <span className="flex flex-wrap items-center gap-2 text-sm">
-                        <span>Confirmer la suppression ?</span>
-                        <Button variant="destructive" size="sm" onClick={() => void handleDelete(item.id)}>
-                          Supprimer définitivement
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => setConfirmDeleteId(null)}>
-                          Annuler
-                        </Button>
-                      </span>
-                    ) : (
-                      <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteId(item.id)} aria-label={`Supprimer ${columns[0] ? columns[0].render(item) : itemLabel}`}>
-                        Supprimer
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
+                <TableCell className="whitespace-nowrap text-right">{renderActions(item)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+      )}
+      {card && (
+        <Dialog open={detailItem !== null} onOpenChange={(open) => !open && setDetailItem(null)}>
+          {detailItem && (
+            <DialogContent className="left-auto right-0 top-0 h-dvh max-h-dvh w-full max-w-2xl translate-x-0 translate-y-0 content-start gap-5 overflow-y-auto rounded-none border-y-0 border-r-0 p-6">
+              {card.sheet ? (
+                <>
+                  <DialogTitle className="sr-only">{card.title(detailItem)}</DialogTitle>
+                  <DialogDescription className="sr-only">{card.meta(detailItem)}</DialogDescription>
+                  {card.sheet(detailItem, () => void load())}
+                </>
+              ) : (
+                <>
+                  {card.media && card.media(detailItem)}
+                  <DialogTitle className="font-serif text-2xl">{card.title(detailItem)}</DialogTitle>
+                  <DialogDescription className="text-sm text-muted-foreground">{card.meta(detailItem)}</DialogDescription>
+                  <div className="grid gap-4 text-sm">{(card.details ?? card.body)?.(detailItem)}</div>
+                </>
+              )}
+              <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    const item = detailItem;
+                    setDetailItem(null);
+                    startEdit(item);
+                  }}
+                >
+                  <Pencil aria-hidden="true" />
+                  <span className="sr-only">Modifier</span>
+                </Button>
+                <Button variant="outline" onClick={() => setDetailItem(null)}>
+                  Fermer
+                </Button>
+              </div>
+            </DialogContent>
+          )}
+        </Dialog>
       )}
     </section>
   );

@@ -16,6 +16,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
 
 /** Export et suppression du compte (UC-19). Suppression : texte de confirmation + mot de passe. */
 final class AccountController extends AbstractController
@@ -34,7 +35,9 @@ final class AccountController extends AbstractController
     #[Route('/api/account/export', name: 'api_account_export', methods: ['GET'])]
     public function export(): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $response = $this->json($this->account->export($user));
         $response->headers->set('Content-Disposition', 'attachment; filename="postulo-export.json"');
@@ -46,7 +49,9 @@ final class AccountController extends AbstractController
     #[Route('/api/account/preferences', name: 'api_account_preferences', methods: ['PATCH'])]
     public function preferences(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $data = $this->input->validate($this->input->body($request), new Assert\Collection(
             fields: [
@@ -55,7 +60,7 @@ final class AccountController extends AbstractController
             ],
             allowExtraFields: false,
         ));
-        $user->updatePreferences((string) ($data['timezone'] ?? $user->getTimezone()), (string) ($data['theme'] ?? $user->getTheme()));
+        $user->updatePreferences(Scalar::string($data['timezone'] ?? $user->getTimezone()), Scalar::string($data['theme'] ?? $user->getTheme()));
         $this->entityManager->flush();
 
         return $this->json(['timezone' => $user->getTimezone(), 'theme' => $user->getTheme()]);
@@ -64,7 +69,9 @@ final class AccountController extends AbstractController
     #[Route('/api/account', name: 'api_account_delete', methods: ['DELETE'])]
     public function delete(Request $request): Response
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $data = $this->input->validate($this->input->body($request), new Assert\Collection(
             fields: [
@@ -73,7 +80,7 @@ final class AccountController extends AbstractController
             ],
             allowExtraFields: false,
         ));
-        if (!$this->passwordHasher->isPasswordValid($user, (string) $data['password'])) {
+        if (!$this->passwordHasher->isPasswordValid($user, Scalar::string($data['password']))) {
             throw new DomainRuleViolation('Mot de passe incorrect.');
         }
 

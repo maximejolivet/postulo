@@ -6,6 +6,8 @@ namespace App\Tests\Identity;
 
 use App\Identity\Entity\User;
 use App\Tests\Support\ApiTestCase;
+use App\Tests\Support\Json;
+use App\Shared\Api\Scalar;
 
 /** Back office : accès réservé aux administrateurs, métadonnées seulement, aucune donnée métier (BR-01). */
 final class AdminApiTest extends ApiTestCase
@@ -30,34 +32,35 @@ final class AdminApiTest extends ApiTestCase
 
     public function testAdminListsAccountsWithoutBusinessContent(): void
     {
+        $this->loginAs($this->createUser('bob@example.test'));
         $this->createApplication('Candidature secrète', 'À contacter', null, 'Entreprise secrète');
         $this->loginAs($this->createUser('ada@example.test'));
         $this->createApplication('Candidature d’Ada', 'À contacter', null, 'Entreprise Ada');
         $this->admin();
-        $this->loginAs($this->createUser('bob@example.test'));
-        $this->loginAs($this->entityManager->getRepository(User::class)->findOneByEmail('admin@example.test'));
+        $this->loginAs($this->userByEmail('admin@example.test'));
 
         $list = $this->api('GET', '/api/admin/accounts')['data'];
         $byEmail = [];
-        foreach ($list['items'] as $item) {
-            $byEmail[$item['email']] = $item;
+        foreach (Json::arr($list['items']) as $item) {
+            $byEmail[Scalar::string(Json::arr($item)['email'])] = $item;
         }
 
-        self::assertTrue($byEmail['admin@example.test']['isAdmin']);
-        self::assertSame(1, $byEmail['ada@example.test']['applications'], 'compte compté, contenu non exposé');
+        self::assertTrue(Json::arr($byEmail['admin@example.test'])['isAdmin']);
+        self::assertSame(1, Json::arr($byEmail['ada@example.test'])['applications'], 'compte compté, contenu non exposé');
         self::assertStringNotContainsString('Candidature d’Ada', json_encode($list, JSON_THROW_ON_ERROR));
-        self::assertArrayNotHasKey('password', $byEmail['ada@example.test']);
+        self::assertStringNotContainsString('Candidature secrète', json_encode($list, JSON_THROW_ON_ERROR));
+        self::assertArrayNotHasKey('password', Json::arr($byEmail['ada@example.test']));
     }
 
     public function testAdminCreatesAccountWithDefaultPipeline(): void
     {
         $this->admin();
-        $this->loginAs($this->entityManager->getRepository(User::class)->findOneByEmail('admin@example.test'));
+        $this->loginAs($this->userByEmail('admin@example.test'));
 
         $created = $this->api('POST', '/api/admin/accounts', ['email' => 'nouveau@example.test', 'displayName' => 'Nouvelle', 'password' => 'mot-de-passe-initial-1']);
         self::assertSame(201, $created['status']);
 
-        $this->loginAs($this->entityManager->getRepository(User::class)->findOneByEmail('nouveau@example.test'));
+        $this->loginAs($this->userByEmail('nouveau@example.test'));
         self::assertCount(14, $this->api('GET', '/api/pipeline-stages')['data'], 'pipeline initial créé');
     }
 
@@ -78,6 +81,6 @@ final class AdminApiTest extends ApiTestCase
         self::assertSame(422, $this->api('DELETE', '/api/admin/accounts/'.$admin->getId(), ['confirm' => true])['status'], 'pas d’auto-suppression');
         self::assertSame(422, $this->api('DELETE', '/api/admin/accounts/'.$ada->getId(), [])['status'], 'confirmation requise');
         self::assertSame(204, $this->api('DELETE', '/api/admin/accounts/'.$ada->getId(), ['confirm' => true])['status']);
-        self::assertNull($this->entityManager->getRepository(User::class)->findOneByEmail('ada@example.test'));
+        self::assertNull($this->entityManager->getRepository(User::class)->findOneBy(['email' => 'ada@example.test']));
     }
 }

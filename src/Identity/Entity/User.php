@@ -29,7 +29,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180, unique: true)]
     private string $email;
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     #[ORM\Column(type: Types::JSON)]
     private array $roles = [];
 
@@ -73,6 +75,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
+        if ('' === $this->email) {
+            throw new \LogicException('Un utilisateur sans adresse e-mail ne peut pas être identifié.');
+        }
+
         return $this->email;
     }
 
@@ -91,7 +97,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->theme;
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function getRoles(): array
     {
         return array_values(array_unique([...$this->roles, 'ROLE_USER']));

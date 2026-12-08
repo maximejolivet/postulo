@@ -12,6 +12,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use App\Shared\Api\Scalar;
 
 /** Donne le rôle administrateur à un compte existant (amorçage du back office). */
 #[AsCommand(name: 'app:user:promote', description: 'Donne le rôle administrateur à un compte existant.')]
@@ -30,7 +31,7 @@ final class PromoteUserCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $user = $this->users->findOneByEmail((string) $input->getArgument('email'));
+        $user = $this->users->findOneByEmail(Scalar::string($input->getArgument('email')));
         if (null === $user) {
             $io->error('Compte introuvable.');
 

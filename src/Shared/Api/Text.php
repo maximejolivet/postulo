@@ -7,12 +7,14 @@ namespace App\Shared\Api;
 /** Normalisation des saisies texte : chaînes vides ramenées à null. */
 final class Text
 {
-    public static function nullIfBlank(?string $value): ?string
+    /** Accepte une valeur brute (mixed) issue du JSON : seule une valeur scalaire non vide est conservée. */
+    public static function nullIfBlank(mixed $value): ?string
     {
-        if (null === $value) {
+        $string = Scalar::nullableString($value);
+        if (null === $string) {
             return null;
         }
-        $trimmed = trim($value);
+        $trimmed = trim($string);
 
         return '' === $trimmed ? null : $trimmed;
     }

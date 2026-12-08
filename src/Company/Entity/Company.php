@@ -46,6 +46,13 @@ class Company
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $notes = null;
 
+    /** Logo carré : nom physique dans le stockage privé (null = initiales affichées). */
+    #[ORM\Column(length: 80, nullable: true)]
+    private ?string $logoPath = null;
+
+    #[ORM\Column(length: 60, nullable: true)]
+    private ?string $logoMime = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -71,6 +78,32 @@ class Company
     public function getNotes(): ?string { return $this->notes; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+
+    public function hasLogo(): bool { return null !== $this->logoPath; }
+    public function getLogoPath(): ?string { return $this->logoPath; }
+    public function getLogoMime(): ?string { return $this->logoMime; }
+
+    /** Remplace le logo : renvoie l'ancien chemin pour suppression du fichier. */
+    public function setLogo(string $path, string $mime, \DateTimeImmutable $now): ?string
+    {
+        $previous = $this->logoPath;
+        $this->logoPath = $path;
+        $this->logoMime = $mime;
+        $this->updatedAt = $now;
+
+        return $previous;
+    }
+
+    /** Retire le logo : renvoie l'ancien chemin pour suppression du fichier. */
+    public function clearLogo(\DateTimeImmutable $now): ?string
+    {
+        $previous = $this->logoPath;
+        $this->logoPath = null;
+        $this->logoMime = null;
+        $this->updatedAt = $now;
+
+        return $previous;
+    }
 
     public function update(string $name, CompanyType $type, ?string $website, ?string $sector, ?string $city, ?string $country, ?string $notes): void
     {

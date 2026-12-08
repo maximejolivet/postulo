@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
 
 /** Tâches et relances (UC-08, BR-27 à BR-30). */
 final class TaskController extends AbstractController
@@ -41,7 +42,9 @@ final class TaskController extends AbstractController
     #[Route('/api/tasks', name: 'api_tasks_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $page = max(1, $request->query->getInt('page', 1));
         $perPage = Page::normalizePerPage($request->query->getInt('perPage', 25));
@@ -55,13 +58,15 @@ final class TaskController extends AbstractController
     #[Route('/api/tasks', name: 'api_tasks_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $data = $this->input->validate($this->input->body($request), $this->constraints(true));
-        $application = isset($data['applicationId']) ? $this->ownedApplication((string) $data['applicationId']) : null;
-        $company = isset($data['companyId']) ? $this->ownedCompany((string) $data['companyId']) : null;
+        $application = isset($data['applicationId']) ? $this->ownedApplication(Scalar::string($data['applicationId'])) : null;
+        $company = isset($data['companyId']) ? $this->ownedCompany(Scalar::string($data['companyId'])) : null;
 
-        $task = new Task($user, (string) $data['title'], TaskType::from((string) $data['type']), $this->day($data['dueOn']), $application, $company, Clock::nowUtc());
+        $task = new Task($user, Scalar::string($data['title']), TaskType::from(Scalar::string($data['type'])), $this->day($data['dueOn']), $application, $company, Clock::nowUtc());
         $this->entityManager->persist($task);
         $this->entityManager->flush();
 
@@ -71,13 +76,15 @@ final class TaskController extends AbstractController
     #[Route('/api/tasks/{id}', name: 'api_tasks_update', methods: ['PATCH'], requirements: ['id' => '\d+'])]
     public function update(string $id, Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $task = $this->owned($id);
         $data = $this->input->validate($this->input->body($request), $this->constraints(false));
         $task->update(
-            (string) ($data['title'] ?? $task->getTitle()),
-            isset($data['type']) ? TaskType::from((string) $data['type']) : $task->getType(),
+            Scalar::string($data['title'] ?? $task->getTitle()),
+            isset($data['type']) ? TaskType::from(Scalar::string($data['type'])) : $task->getType(),
             isset($data['dueOn']) ? $this->day($data['dueOn']) : $task->getDueOn(),
             Clock::nowUtc(),
         );
@@ -89,7 +96,9 @@ final class TaskController extends AbstractController
     #[Route('/api/tasks/{id}/complete', name: 'api_tasks_complete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function complete(string $id): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $task = $this->owned($id);
         $task->complete(Clock::nowUtc());
@@ -101,7 +110,9 @@ final class TaskController extends AbstractController
     #[Route('/api/tasks/{id}/reopen', name: 'api_tasks_reopen', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function reopen(string $id): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $task = $this->owned($id);
         $task->reopen(Clock::nowUtc());
@@ -121,7 +132,9 @@ final class TaskController extends AbstractController
 
     private function owned(string $id): Task
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->tasks->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -129,7 +142,9 @@ final class TaskController extends AbstractController
 
     private function ownedApplication(string $id): Application
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->applications->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -137,7 +152,9 @@ final class TaskController extends AbstractController
 
     private function ownedCompany(string $id): Company
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->companies->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -145,10 +162,12 @@ final class TaskController extends AbstractController
 
     private function day(mixed $value): \DateTimeImmutable
     {
-        return new \DateTimeImmutable((string) $value, new \DateTimeZone('UTC'));
+        return new \DateTimeImmutable(Scalar::string($value), new \DateTimeZone('UTC'));
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serialize(Task $task, \DateTimeImmutable $today): array
     {
         return [

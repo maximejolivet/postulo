@@ -38,6 +38,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
 
 /**
  * Candidatures (UC-05, UC-06, UC-11, UC-13). Une seule étape courante, historisée (BR-15, BR-16).
@@ -69,7 +70,9 @@ final class ApplicationController extends AbstractController
     #[Route('/api/applications', name: 'api_applications_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $page = max(1, $request->query->getInt('page', 1));
         $perPage = Page::normalizePerPage($request->query->getInt('perPage', 25));
@@ -89,7 +92,9 @@ final class ApplicationController extends AbstractController
     #[Route('/api/applications/board', name: 'api_applications_board', methods: ['GET'])]
     public function board(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $ids = $this->searchIds($user, $request->query->getString('q'));
         $cards = $this->applications->findBoardForOwner($user, $ids);
@@ -117,13 +122,15 @@ final class ApplicationController extends AbstractController
     #[Route('/api/applications', name: 'api_applications_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $data = $this->input->validate($this->input->body($request), $this->createConstraints());
 
-        $company = $this->ownedCompany((string) $data['companyId']);
-        $stage = $this->ownedStage((string) $data['stageId']);
-        $offer = isset($data['jobOfferId']) ? $this->ownedOffer((string) $data['jobOfferId']) : null;
+        $company = $this->ownedCompany(Scalar::string($data['companyId']));
+        $stage = $this->ownedStage(Scalar::string($data['stageId']));
+        $offer = isset($data['jobOfferId']) ? $this->ownedOffer(Scalar::string($data['jobOfferId'])) : null;
         $title = Text::nullIfBlank($data['title'] ?? null) ?? $offer?->getTitle();
         if (null === $title) {
             throw new DomainRuleViolation('L\'intitulé est obligatoire lorsqu\'il n\'y a pas d\'offre liée.');
@@ -134,9 +141,9 @@ final class ApplicationController extends AbstractController
             $user,
             $company,
             $title,
-            Origin::from((string) $data['origin']),
-            Channel::from((string) $data['channel']),
-            RecruitmentMode::from((string) $data['recruitmentMode']),
+            Origin::from(Scalar::string($data['origin'])),
+            Channel::from(Scalar::string($data['channel'])),
+            RecruitmentMode::from(Scalar::string($data['recruitmentMode'])),
             $stage,
             $now,
         );
@@ -153,10 +160,10 @@ final class ApplicationController extends AbstractController
 
         $payload = $this->serializeDetail($application);
         // BR-11 : doublons potentiels signalés, sans blocage.
-        $payload['possibleDuplicateIds'] = array_values(array_map(
+        $payload['possibleDuplicateIds'] = array_map(
             static fn (Application $other): string => (string) $other->getId(),
             $this->applications->findPossibleDuplicates($user, $company, $title, $application),
-        ));
+        );
 
         return $this->json($payload, Response::HTTP_CREATED);
     }
@@ -170,11 +177,13 @@ final class ApplicationController extends AbstractController
     #[Route('/api/applications/{id}', name: 'api_applications_update', methods: ['PATCH'], requirements: ['id' => '\d+'])]
     public function update(string $id, Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $application = $this->owned($id);
         $data = $this->input->validate($this->input->body($request), $this->updateConstraints());
-        $offer = array_key_exists('jobOfferId', $data) && null !== $data['jobOfferId'] ? $this->ownedOffer((string) $data['jobOfferId']) : null;
+        $offer = array_key_exists('jobOfferId', $data) && null !== $data['jobOfferId'] ? $this->ownedOffer(Scalar::string($data['jobOfferId'])) : null;
 
         $this->applyFields($application, $data, $offer, $this->now());
         $this->entityManager->flush();
@@ -187,7 +196,9 @@ final class ApplicationController extends AbstractController
     #[Route('/api/applications/{id}/move', name: 'api_applications_move', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function move(string $id, Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $application = $this->owned($id);
         $data = $this->input->validate($this->input->body($request), new Assert\Collection(
@@ -201,8 +212,8 @@ final class ApplicationController extends AbstractController
 
         $this->pipeline->move(
             $application,
-            $this->ownedStage((string) $data['stageId']),
-            (int) $data['position'],
+            $this->ownedStage(Scalar::string($data['stageId'])),
+            Scalar::int($data['position']),
             $this->closingReason($data),
             $user,
             $this->now(),
@@ -281,7 +292,9 @@ final class ApplicationController extends AbstractController
         return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
-    /** @return list<string>|null identifiants correspondant à la recherche plein texte, null sans recherche */
+    /**
+     * @return list<string>|null identifiants correspondant à la recherche plein texte, null sans recherche
+     */
     private function searchIds(User $user, string $query): ?array
     {
         $query = trim($query);
@@ -292,7 +305,9 @@ final class ApplicationController extends AbstractController
         return $this->searchIndex->search((string) $user->getId(), $query, self::SEARCH_LIMIT);
     }
 
-    /** @param list<Application> $column */
+    /**
+     * @param list<Application> $column
+     */
     private function renumber(array $column): void
     {
         foreach ($column as $index => $application) {
@@ -301,43 +316,49 @@ final class ApplicationController extends AbstractController
         $this->entityManager->flush();
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param array<string, mixed> $data
+     */
     private function applyFields(Application $application, array $data, ?JobOffer $offer, \DateTimeImmutable $now): void
     {
         $get = static fn (string $key, mixed $current) => array_key_exists($key, $data) ? $data[$key] : $current;
 
         $endClient = $application->getEndClientCompany();
         if (array_key_exists('endClientCompanyId', $data)) {
-            $endClient = null === $data['endClientCompanyId'] ? null : $this->ownedCompany((string) $data['endClientCompanyId']);
+            $endClient = null === $data['endClientCompanyId'] ? null : $this->ownedCompany(Scalar::string($data['endClientCompanyId']));
         }
         $jobOffer = array_key_exists('jobOfferId', $data) ? $offer : $application->getJobOffer();
         $contacts = array_key_exists('contactIds', $data) ? $this->ownedContacts($data['contactIds']) : $application->getContacts()->toArray();
         $sentOnRaw = $get('sentOn', $application->getSentOn()?->format('Y-m-d'));
 
         $application->update(
-            (string) $get('title', $application->getTitle()),
-            Origin::from((string) $get('origin', $application->getOrigin()->value)),
-            Channel::from((string) $get('channel', $application->getChannel()->value)),
-            RecruitmentMode::from((string) $get('recruitmentMode', $application->getRecruitmentMode()->value)),
-            Priority::from((string) $get('priority', $application->getPriority()->value)),
+            Scalar::string($get('title', $application->getTitle())),
+            Origin::from(Scalar::string($get('origin', $application->getOrigin()->value))),
+            Channel::from(Scalar::string($get('channel', $application->getChannel()->value))),
+            RecruitmentMode::from(Scalar::string($get('recruitmentMode', $application->getRecruitmentMode()->value))),
+            Priority::from(Scalar::string($get('priority', $application->getPriority()->value))),
             $endClient,
             $jobOffer,
-            null === $sentOnRaw ? null : new \DateTimeImmutable((string) $sentOnRaw),
+            null === $sentOnRaw ? null : new \DateTimeImmutable(Scalar::string($sentOnRaw)),
             Text::nullIfBlank($get('notes', $application->getNotes())),
-            $contacts,
+            array_values($contacts),
             $now,
         );
     }
 
-    /** @return list<\App\Company\Entity\Contact> */
+    /**
+     * @return list<\App\Company\Entity\Contact>
+     */
     private function ownedContacts(mixed $ids): array
     {
         if (null === $ids || [] === $ids) {
             return [];
         }
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
-        $ids = array_map(static fn ($id): string => (string) $id, (array) $ids);
+        $ids = array_values(array_map(static fn ($id): string => Scalar::string($id), (array) $ids));
         $found = $this->contacts->findByIdsForOwner($user, $ids);
         if (\count($found) !== \count(array_unique($ids))) {
             throw new DomainRuleViolation('Un contact sélectionné est introuvable.');
@@ -348,7 +369,9 @@ final class ApplicationController extends AbstractController
 
     private function owned(string $id): Application
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->applications->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -356,7 +379,9 @@ final class ApplicationController extends AbstractController
 
     private function ownedStage(string $id): PipelineStage
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $stage = $this->stages->findOwned($user, $id) ?? throw new NotFoundHttpException();
         if (!$stage->isActive()) {
@@ -368,7 +393,9 @@ final class ApplicationController extends AbstractController
 
     private function ownedCompany(string $id): Company
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->companies->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -376,16 +403,20 @@ final class ApplicationController extends AbstractController
 
     private function ownedOffer(string $id): JobOffer
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->offers->findOwned($user, $id) ?? throw new NotFoundHttpException();
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param array<string, mixed> $data
+     */
     private function closingReason(array $data): ?ClosingReason
     {
-        return isset($data['closingReason']) && null !== $data['closingReason'] ? ClosingReason::from((string) $data['closingReason']) : null;
+        return isset($data['closingReason']) ? ClosingReason::from(Scalar::string($data['closingReason'])) : null;
     }
 
     private function now(): \DateTimeImmutable
@@ -393,8 +424,12 @@ final class ApplicationController extends AbstractController
         return new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
-    /** @return array<string, mixed> */
-    /** @return list<string> candidatures « À relancer » (BR-30) */
+    /**
+     * @return array<string, mixed>
+     */
+    /**
+     * @return list<string> candidatures « À relancer » (BR-30)
+     */
     private function followUpIds(User $user): array
     {
         return $this->tasks->applicationIdsNeedingFollowUp($user, Clock::today($user));
@@ -428,7 +463,9 @@ final class ApplicationController extends AbstractController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serializeDetail(Application $application): array
     {
         $jobOffer = $application->getJobOffer();
@@ -451,7 +488,9 @@ final class ApplicationController extends AbstractController
         ]);
     }
 
-    /** @return Assert\Collection */
+    /**
+     * @return Assert\Collection
+     */
     private function createConstraints(): Assert\Collection
     {
         return new Assert\Collection(
@@ -478,7 +517,9 @@ final class ApplicationController extends AbstractController
         );
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, Assert\Required|Assert\Optional>
+     */
     private function commonFields(): array
     {
         return [

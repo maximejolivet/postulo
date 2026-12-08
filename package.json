@@ -9,15 +9,21 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.20",
+    "@astryxdesign/theme-neutral": "0.7.20",
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/utilities": "3.2.2",
-    "@fontsource/atkinson-hyperlegible": "5.3.0",
-    "@fontsource/newsreader": "5.3.0",
+    "@fontsource-variable/fraunces": "5.3.0",
     "@radix-ui/react-dialog": "1.3.1",
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@radix-ui/react-label": "2.1.17",
     "@radix-ui/react-separator": "1.2.0",
     "@radix-ui/react-slot": "1.5.0",
+    "@stylexjs/stylex": "0.19.2",
+    "@tiptap/extension-link": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/react": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.84.0",
@@ -28,6 +34,7 @@
     "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.20",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

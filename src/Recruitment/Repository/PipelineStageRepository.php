@@ -22,13 +22,17 @@ class PipelineStageRepository extends ServiceEntityRepository
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);
     }
 
-    /** @return list<PipelineStage> étapes actives, dans l'ordre du pipeline */
+    /**
+     * @return list<PipelineStage> étapes actives, dans l'ordre du pipeline
+     */
     public function findActiveForOwner(User $owner): array
     {
         return $this->findBy(['owner' => $owner, 'archivedAt' => null], ['position' => 'ASC']);
     }
 
-    /** @return list<PipelineStage> toutes les étapes, y compris désactivées */
+    /**
+     * @return list<PipelineStage> toutes les étapes, y compris désactivées
+     */
     public function findAllForOwner(User $owner): array
     {
         return $this->findBy(['owner' => $owner], ['position' => 'ASC']);

@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Recruitment\Search;
 
+use App\Shared\Api\Scalar;
+
 /**
  * Double de test de l'index : câblé uniquement dans l'environnement test (config/services.yaml).
  * Recherche par sous-chaînes insensibles à la casse et aux accents ; n'imite pas l'analyseur français.
  */
 final class InMemoryApplicationSearchIndex implements ApplicationSearchIndex
 {
-    /** @var array<string, array<string, mixed>> */
+    /**
+     * @var array<string, array<string, mixed>>
+     */
     private array $documents = [];
 
     private bool $unavailable = false;
@@ -28,7 +32,7 @@ final class InMemoryApplicationSearchIndex implements ApplicationSearchIndex
     public function index(array $document): void
     {
         $this->assertAvailable();
-        $this->documents[(string) $document['id']] = $document;
+        $this->documents[Scalar::string($document['id'])] = $document;
     }
 
     public function delete(string $id): void
@@ -42,7 +46,7 @@ final class InMemoryApplicationSearchIndex implements ApplicationSearchIndex
         $needle = self::normalize($query);
         $ids = [];
         foreach ($this->documents as $id => $document) {
-            if ((string) $document['owner_id'] !== $ownerId) {
+            if (Scalar::string($document['owner_id']) !== $ownerId) {
                 continue;
             }
             $haystack = self::normalize(implode(' ', array_filter(array_map(

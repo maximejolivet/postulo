@@ -1,110 +1,114 @@
-@import "@fontsource/atkinson-hyperlegible/400.css";
-@import "@fontsource/atkinson-hyperlegible/700.css";
-@import "@fontsource/newsreader/500.css";
-@import "@fontsource/newsreader/600.css";
-@import "@fontsource/newsreader/500-italic.css";
+/* Ordre des couches Astryx : doit précéder tout import de Tailwind (doc astryx styling-libraries/tailwind). */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
 
 /* Le mode sombre suit le réglage utilisateur (data-theme) ou le système (BR-03). */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Tokens sémantiques shadcn/ui. Valeurs : papier gris-bleu froid, encre marine, un seul signal chaud (retards). */
+/* Tokens sémantiques shadcn/ui. Registre de recherche : papier vert-gris, encre presque noire,
+   un vert sapin pour l'action, un vermillon réservé aux relances. Rayons de fiche, aucune ombre. */
 :root {
-  --background: #eef1f4;
-  --foreground: #14213d;
-  --card: #f7f9fb;
-  --card-foreground: #14213d;
-  --popover: #f7f9fb;
-  --popover-foreground: #14213d;
-  --primary: #1d3a5f;
-  --primary-foreground: #f7f9fb;
-  --secondary: #dfe6ee;
-  --secondary-foreground: #14213d;
-  --muted: #e2e8ef;
-  --muted-foreground: #4a5a70;
-  --accent: #d5e0ec;
-  --accent-foreground: #14213d;
-  --destructive: #a8351a;
-  --destructive-foreground: #ffffff;
-  --border: #c9d2dd;
-  --input: #b3bfcd;
-  --ring: #1d3a5f;
-  --radius: 0.375rem;
-  /* Sémantique métier : chaque couleur est doublée d'un libellé textuel. */
-  --signal: #a8351a;
-  --success: #1e6f5c;
-  --warning: #7a5c0e;
-  --neutral: #4f5b6b;
-  /* Teintes de catégorie (classeur) : chacune a un libellé et un contraste >= 4,5:1. */
-  --teal: #0f766e;
+  --radius: 0.125rem;
+  --font-scale: 1;
+}
+:root {
+  --background: #f2f3ef;
+  --foreground: #17201c;
+  --card: #fafaf7;
+  --card-foreground: #17201c;
+  --popover: #fafaf7;
+  --popover-foreground: #17201c;
+  --primary: #1e4a3d;
+  --primary-foreground: #fafaf7;
+  --secondary: #e4e7e1;
+  --secondary-foreground: #17201c;
+  --muted: #e6e9e3;
+  --muted-foreground: #55625b;
+  --accent: #dfe6de;
+  --accent-foreground: #17201c;
+  --destructive: #b5401d;
+  --destructive-foreground: #fafaf7;
+  --border: #d3d8d0;
+  --input: #b4bdb4;
+  --ring: #1e4a3d;
+  --signal: #b5401d;
+  --success: #2f6b3a;
+  --warning: #8a5a00;
+  --neutral: #55625b;
+  --teal: #1e4a3d;
   --ochre: #8a5a00;
   --olive: #3f6212;
-  --plum: #6b3e7a;
-  --sky: #075985;
+  --plum: #5b5470;
+  --sky: #2c5f7a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #0e1623;
-    --foreground: #e6ecf3;
-    --card: #15202f;
-    --card-foreground: #e6ecf3;
-    --popover: #15202f;
-    --popover-foreground: #e6ecf3;
-    --primary: #9cc0e8;
-    --primary-foreground: #0e1623;
-    --secondary: #1b2839;
-    --secondary-foreground: #e6ecf3;
-    --muted: #1e2b3d;
-    --muted-foreground: #a7b4c4;
-    --accent: #22344a;
-    --accent-foreground: #e6ecf3;
-    --destructive: #ff8f70;
-    --destructive-foreground: #0e1623;
-    --border: #2a3848;
-    --input: #3a4a5e;
-    --ring: #9cc0e8;
-    --signal: #ff8f70;
-    --success: #6ccfb0;
-    --warning: #e7c15c;
-    --neutral: #aeb9c8;
-    --teal: #5eead4;
-    --ochre: #f2c46d;
-    --olive: #bef264;
-    --plum: #e9b8f5;
-    --sky: #7dd3fc;
+    --background: #0f1412;
+    --foreground: #e6ece7;
+    --card: #161d1a;
+    --card-foreground: #e6ece7;
+    --popover: #161d1a;
+    --popover-foreground: #e6ece7;
+    --primary: #9fd3bd;
+    --primary-foreground: #0f1412;
+    --secondary: #1a221f;
+    --secondary-foreground: #e6ece7;
+    --muted: #1d2622;
+    --muted-foreground: #a2b0a7;
+    --accent: #24302b;
+    --accent-foreground: #e6ece7;
+    --destructive: #ff9a7a;
+    --destructive-foreground: #0f1412;
+    --border: #2a3530;
+    --input: #3b4a43;
+    --ring: #9fd3bd;
+    --signal: #ff9a7a;
+    --success: #7fd4a4;
+    --warning: #e8c26a;
+    --neutral: #a2b0a7;
+    --teal: #7fd4bd;
+    --ochre: #efc46a;
+    --olive: #c3e27a;
+    --plum: #c7bfe6;
+    --sky: #8cc8e6;
   }
 }
 
 :root[data-theme="dark"] {
-  --background: #0e1623;
-  --foreground: #e6ecf3;
-  --card: #15202f;
-  --card-foreground: #e6ecf3;
-  --popover: #15202f;
-  --popover-foreground: #e6ecf3;
-  --primary: #9cc0e8;
-  --primary-foreground: #0e1623;
-  --secondary: #1b2839;
-  --secondary-foreground: #e6ecf3;
-  --muted: #1e2b3d;
-  --muted-foreground: #a7b4c4;
-  --accent: #22344a;
-  --accent-foreground: #e6ecf3;
-  --destructive: #ff8f70;
-  --destructive-foreground: #0e1623;
-  --border: #2a3848;
-  --input: #3a4a5e;
-  --ring: #9cc0e8;
-  --signal: #ff8f70;
-  --success: #6ccfb0;
-  --warning: #e7c15c;
-  --neutral: #aeb9c8;
-  --teal: #5eead4;
-  --ochre: #f2c46d;
-  --olive: #bef264;
-  --plum: #e9b8f5;
-  --sky: #7dd3fc;
+  --background: #0f1412;
+  --foreground: #e6ece7;
+  --card: #161d1a;
+  --card-foreground: #e6ece7;
+  --popover: #161d1a;
+  --popover-foreground: #e6ece7;
+  --primary: #9fd3bd;
+  --primary-foreground: #0f1412;
+  --secondary: #1a221f;
+  --secondary-foreground: #e6ece7;
+  --muted: #1d2622;
+  --muted-foreground: #a2b0a7;
+  --accent: #24302b;
+  --accent-foreground: #e6ece7;
+  --destructive: #ff9a7a;
+  --destructive-foreground: #0f1412;
+  --border: #2a3530;
+  --input: #3b4a43;
+  --ring: #9fd3bd;
+  --signal: #ff9a7a;
+  --success: #7fd4a4;
+  --warning: #e8c26a;
+  --neutral: #a2b0a7;
+  --teal: #7fd4bd;
+  --ochre: #efc46a;
+  --olive: #c3e27a;
+  --plum: #c7bfe6;
+  --sky: #8cc8e6;
 }
 
 @theme inline {
@@ -139,9 +143,9 @@
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
-  /* Atkinson Hyperlegible : interface (lisibilité, WCAG). Newsreader : titres (éditorial). */
-  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
+  /* Fraunces : typographie principale (corps, interface et titres). */
+  --font-sans: "Fraunces", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
 }
 
 @layer base {
@@ -157,8 +161,8 @@
   h1, h2, h3 {
     @apply font-serif font-semibold tracking-tight;
   }
-  h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.015em; }
-  h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.01em; }
+  h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.02em; }
+  h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -0.015em; }
   h3 { font-size: 1.05rem; line-height: 1.3; }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
@@ -168,4 +172,41 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Style Notion : page de document sobre, cadres remplacés par des filets, titres plus grands. */
+html[data-style="notion"] {
+  --radius: 0.125rem;
+}
+html[data-style="notion"] main {
+  max-width: 56rem;
+}
+html[data-style="notion"] h1 {
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+html[data-style="notion"] .bg-card {
+  background-color: transparent;
+}
+html[data-style="notion"] .rounded-lg.border {
+  border-color: transparent;
+  border-bottom-color: var(--border);
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  box-shadow: none;
+}
+html[data-style="notion"] table thead th {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+html[data-style="notion"] table tbody tr:hover {
+  background-color: var(--muted);
+}
+
+/* Largeur de contenu : conteneur étendu pour les grilles de cartes. */
+@theme {
+  --container-12xl: 120rem;
 }

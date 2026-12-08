@@ -10,6 +10,7 @@ use App\Identity\Entity\User;
 use App\Shared\Api\Page;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Shared\Persistence\QueryResults;
 
 /** @extends ServiceEntityRepository<Company> */
 class CompanyRepository extends ServiceEntityRepository
@@ -24,7 +25,9 @@ class CompanyRepository extends ServiceEntityRepository
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);
     }
 
-    /** @return array{0: list<Company>, 1: int} */
+    /**
+     * @return array{0: list<Company>, 1: int}
+     */
     public function paginate(User $owner, ?string $query, ?CompanyType $type, int $page, int $perPage): array
     {
         $qb = $this->createQueryBuilder('c')->where('c.owner = :owner')->setParameter('owner', $owner);
@@ -35,15 +38,17 @@ class CompanyRepository extends ServiceEntityRepository
             $qb->andWhere('c.type = :type')->setParameter('type', $type);
         }
         $total = (int) (clone $qb)->select('COUNT(c.id)')->getQuery()->getSingleScalarResult();
-        $items = $qb->orderBy('c.name', 'ASC')
+        $items = QueryResults::entities($qb->orderBy('c.name', 'ASC')
             ->setFirstResult(Page::offset($page, $perPage))
             ->setMaxResults($perPage)
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Company::class);
 
         return [$items, $total];
     }
 
-    /** @return list<Company> */
+    /**
+     * @return list<Company>
+     */
     public function findAllForOwner(User $owner): array
     {
         return $this->findBy(['owner' => $owner], ['name' => 'ASC']);

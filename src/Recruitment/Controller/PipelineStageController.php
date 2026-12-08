@@ -21,7 +21,9 @@ final class PipelineStageController extends AbstractController
     #[Route('/api/pipeline-stages', name: 'api_pipeline_stages', methods: ['GET'])]
     public function list(): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->json(array_map(

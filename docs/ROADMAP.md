@@ -22,7 +22,7 @@ Source : CLAUDE.md, section « Roadmap ». Les ajustements proposés sont signal
 Livrables :
 - [x] Inspection du dépôt (dépôt contenant uniquement `CLAUDE.md`, pas de Git).
 - [x] `SPECIFICATIONS.md` : cas d'usage, critères d'acceptation.
-- [x] `ARCHITECTURE.md` : architecture, stack candidate, ADR proposés, risques.
+- [x] `ARCHITECTURE.md` : architecture, stack candidate, décisions proposées, risques.
 - [x] `DATABASE.md` : modèle relationnel, contraintes, index.
 - [x] `BUSINESS_RULES.md` : règles métier numérotées.
 - [x] `DESIGN_SYSTEM.md` : principes, accessibilité, tokens, composants.
@@ -47,7 +47,7 @@ Contenu :
 - Symfony, Doctrine, migrations versionnées. React, TypeScript strict, Vite, Tailwind, shadcn/ui.
 - Authentification : formulaire, session sécurisée, CSRF, limitation des tentatives. Commande de création de compte (D-01).
 - Données initiales du pipeline (migration de données fictives ou seed sans donnée personnelle).
-- ADR des versions figées (ADR-009).
+- Versions figées consignées dans `docs/VERSIONS.md`.
 - CI : lint PHP et TypeScript, analyse statique, PHPUnit, Vitest, build.
 - `.env.example` sans secret ; `README.md` avec installation, démarrage, tests.
 

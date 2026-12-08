@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
 
 /** Journal d'activités et notes d'une candidature (UC-07). */
 final class ActivityController extends AbstractController
@@ -48,7 +49,9 @@ final class ActivityController extends AbstractController
     #[Route('/api/applications/{id}/activities', name: 'api_activities_create', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function create(string $id, Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $application = $this->owned($id);
         $data = $this->input->validate($this->input->body($request), new Assert\Collection(
@@ -62,8 +65,8 @@ final class ActivityController extends AbstractController
         ));
 
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-        $occurredAt = isset($data['occurredAt']) ? (new \DateTimeImmutable((string) $data['occurredAt']))->setTimezone(new \DateTimeZone('UTC')) : $now;
-        $activity = new Activity($user, $application, null, ActivityType::from((string) $data['type']), $occurredAt, Text::nullIfBlank($data['content'] ?? null), $now);
+        $occurredAt = isset($data['occurredAt']) ? (new \DateTimeImmutable(Scalar::string($data['occurredAt'])))->setTimezone(new \DateTimeZone('UTC')) : $now;
+        $activity = new Activity($user, $application, null, ActivityType::from(Scalar::string($data['type'])), $occurredAt, Text::nullIfBlank($data['content'] ?? null), $now);
 
         foreach ($this->ownedContacts($data['contactIds'] ?? []) as $contact) {
             $activity->getContacts()->add($contact);
@@ -79,21 +82,28 @@ final class ActivityController extends AbstractController
 
     private function owned(string $id): Application
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->applications->findOwned($user, $id) ?? throw new NotFoundHttpException();
     }
 
-    /** @param array<int, mixed>|list<mixed> $ids @return list<\App\Company\Entity\Contact> */
-    private function ownedContacts(array $ids): array
+    /**
+     * @param mixed $ids
+     * @return list<\App\Company\Entity\Contact>
+     */
+    private function ownedContacts(mixed $ids): array
     {
-        if ([] === $ids) {
+        if (!\is_array($ids) || [] === $ids) {
             return [];
         }
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
-        $ids = array_values(array_unique(array_map(static fn ($id): string => (string) $id, $ids)));
+        $ids = array_values(array_unique(array_map(static fn ($id): string => Scalar::string($id), $ids)));
         $found = $this->contacts->findByIdsForOwner($user, $ids);
         if (\count($found) !== \count($ids)) {
             throw new DomainRuleViolation('Un contact sélectionné est introuvable.');
@@ -102,7 +112,9 @@ final class ActivityController extends AbstractController
         return $found;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serialize(Activity $activity): array
     {
         return [

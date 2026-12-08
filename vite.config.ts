@@ -15,11 +15,14 @@ export default defineConfig({
   build: {
     outDir: 'public/build',
     emptyOutDir: true,
+    // Les polices ne sont jamais intégrées en data: (la CSP interdit font-src data:).
+    assetsInlineLimit: (file: string, content: Uint8Array) => !/\.woff2?$/.test(file) && content.length < 4096,
     rollupOptions: {
       input: 'assets/app/main.tsx',
       output: {
         entryFileNames: 'app.js',
-        assetFileNames: 'app[extname]',
+        // CSS à nom fixe ; chaque polices/image a un nom distinct (évite les collisions app.woff2).
+        assetFileNames: (info) => (info.name?.endsWith('.css') ? 'app.css' : 'assets/[name]-[hash][extname]'),
       },
     },
   },

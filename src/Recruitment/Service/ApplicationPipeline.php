@@ -57,7 +57,9 @@ final class ApplicationPipeline
         $this->indexer->reindex($application);
     }
 
-    /** @param list<Application> $column */
+    /**
+     * @param list<Application> $column
+     */
     private function renumber(array $column): void
     {
         foreach ($column as $index => $item) {

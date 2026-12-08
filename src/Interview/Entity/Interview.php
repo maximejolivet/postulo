@@ -54,7 +54,9 @@ class Interview
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $report = null;
 
-    /** @var Collection<int, Contact> */
+    /**
+     * @var Collection<int, Contact>
+     */
     #[ORM\ManyToMany(targetEntity: Contact::class)]
     #[ORM\JoinTable(name: 'interview_participant')]
     #[ORM\JoinColumn(name: 'interview_id', onDelete: 'CASCADE')]
@@ -88,11 +90,15 @@ class Interview
     public function getEndsAt(): ?\DateTimeImmutable { return $this->endsAt; }
     public function getLocation(): ?string { return $this->location; }
     public function getReport(): ?string { return $this->report; }
-    /** @return Collection<int, Contact> */
+    /**
+     * @return Collection<int, Contact>
+     */
     public function getParticipants(): Collection { return $this->participants; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
 
-    /** @param list<Contact> $participants */
+    /**
+     * @param list<Contact> $participants
+     */
     public function update(InterviewType $type, InterviewStatus $status, \DateTimeImmutable $startsAt, ?\DateTimeImmutable $endsAt, ?string $location, ?string $report, array $participants, \DateTimeImmutable $now): void
     {
         $this->assertPeriod($startsAt, $endsAt);

@@ -8,6 +8,7 @@ use App\Recruitment\Entity\Application;
 use App\Recruitment\Entity\StageHistory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Shared\Persistence\QueryResults;
 
 /** @extends ServiceEntityRepository<StageHistory> */
 class StageHistoryRepository extends ServiceEntityRepository
@@ -17,7 +18,9 @@ class StageHistoryRepository extends ServiceEntityRepository
         parent::__construct($registry, StageHistory::class);
     }
 
-    /** @return list<StageHistory> chronologique */
+    /**
+     * @return list<StageHistory> chronologique
+     */
     public function findForApplication(Application $application): array
     {
         return $this->findBy(['application' => $application], ['changedAt' => 'ASC', 'id' => 'ASC']);
@@ -34,9 +37,9 @@ class StageHistoryRepository extends ServiceEntityRepository
             return [];
         }
 
-        return $this->createQueryBuilder('h')
+        return QueryResults::entities($this->createQueryBuilder('h')
             ->where('h.application IN (:apps)')->setParameter('apps', $applications)
             ->orderBy('h.changedAt', 'ASC')
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), StageHistory::class);
     }
 }

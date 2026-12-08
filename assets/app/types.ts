@@ -41,6 +41,8 @@ export interface Company {
   city: string | null;
   country: string | null;
   notes: string | null;
+  hasLogo: boolean;
+  updatedAt: string;
 }
 
 export interface Contact {
@@ -48,7 +50,7 @@ export interface Contact {
   displayName: string;
   lastName: string;
   firstName: string | null;
-  company: NamedRef | null;
+  company: NamedRef;
   jobTitle: string | null;
   email: string | null;
   phone: string | null;

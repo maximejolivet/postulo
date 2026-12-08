@@ -72,14 +72,14 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
   // Les liens du tiroir mobile ignorent le mode replié (préférence de bureau).
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'flex h-10 w-full items-center justify-start gap-2.5 rounded-md border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
+      'flex h-10 w-full items-center justify-start gap-2.5 rounded-sm border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
       collapsed && 'justify-center px-0',
-      isActive ? 'border-primary bg-accent font-semibold' : 'border-transparent text-muted-foreground',
+      isActive ? 'border-primary font-semibold text-foreground' : 'border-transparent text-muted-foreground',
     );
   const drawerLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'flex h-10 w-full items-center justify-start gap-2.5 rounded-md border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
-      isActive ? 'border-primary bg-accent font-semibold' : 'border-transparent text-muted-foreground',
+      'flex h-10 w-full items-center justify-start gap-2.5 rounded-sm border-l-2 px-3 text-sm text-foreground transition-colors hover:bg-accent',
+      isActive ? 'border-primary font-semibold text-foreground' : 'border-transparent text-muted-foreground',
     );
 
   return (
@@ -91,7 +91,7 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
       <aside
         id="sidebar-toggle-target"
         aria-label="Barre latérale"
-        className={cn('hidden flex-col gap-4 border-r border-border bg-card/60 px-3 py-4 transition-[width] md:sticky md:top-0 md:flex md:h-screen', collapsed ? 'md:w-16' : 'md:w-60')}
+        className={cn('hidden flex-col gap-4 border-r border-border bg-background px-3 py-4 transition-[width] md:sticky md:top-0 md:flex md:h-screen', collapsed ? 'md:w-16' : 'md:w-60')}
       >
         <div className={cn('flex items-center gap-2 px-2', collapsed && 'justify-center px-0')}>
           <span className={cn('font-serif text-xl font-semibold tracking-tight', collapsed && 'sr-only')}>Postulo</span>
@@ -205,7 +205,7 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
             </nav>
           </DialogContent>
         </Dialog>
-        <main id="contenu" className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+        <main id="contenu" className="mx-auto w-full max-w-12xl pl-4 pr-4 py-6 md:pl-8 md:pr-8 md:py-8">
           <Outlet />
         </main>
       </div>

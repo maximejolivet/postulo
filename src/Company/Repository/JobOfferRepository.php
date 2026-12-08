@@ -10,6 +10,7 @@ use App\Identity\Entity\User;
 use App\Shared\Api\Page;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Shared\Persistence\QueryResults;
 
 /** @extends ServiceEntityRepository<JobOffer> */
 class JobOfferRepository extends ServiceEntityRepository
@@ -24,7 +25,9 @@ class JobOfferRepository extends ServiceEntityRepository
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);
     }
 
-    /** @return array{0: list<JobOffer>, 1: int} */
+    /**
+     * @return array{0: list<JobOffer>, 1: int}
+     */
     public function paginate(User $owner, ?string $query, ?Company $company, int $page, int $perPage): array
     {
         $qb = $this->createQueryBuilder('o')->where('o.owner = :owner')->setParameter('owner', $owner);
@@ -35,10 +38,10 @@ class JobOfferRepository extends ServiceEntityRepository
             $qb->andWhere('o.company = :company')->setParameter('company', $company);
         }
         $total = (int) (clone $qb)->select('COUNT(o.id)')->getQuery()->getSingleScalarResult();
-        $items = $qb->orderBy('o.title', 'ASC')
+        $items = QueryResults::entities($qb->orderBy('o.title', 'ASC')
             ->setFirstResult(Page::offset($page, $perPage))
             ->setMaxResults($perPage)
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), JobOffer::class);
 
         return [$items, $total];
     }

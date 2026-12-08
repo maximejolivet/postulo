@@ -23,13 +23,18 @@ class DocumentRepository extends ServiceEntityRepository
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);
     }
 
-    /** @return list<Document> */
+    /**
+     * @return list<Document>
+     */
     public function findForApplication(Application $application): array
     {
         return $this->findBy(['application' => $application], ['uploadedAt' => 'DESC', 'id' => 'DESC']);
     }
 
-    /** Bibliothèque de l'utilisateur, ou documents d'une candidature. @return list<Document> */
+    /**
+     * Bibliothèque de l'utilisateur, ou documents d'une candidature.
+     * @return list<Document>
+     */
     public function findLibrary(User $owner, ?Application $application): array
     {
         $criteria = ['owner' => $owner];
@@ -40,13 +45,17 @@ class DocumentRepository extends ServiceEntityRepository
         return $this->findBy($criteria, ['uploadedAt' => 'DESC', 'id' => 'DESC']);
     }
 
-    /** @return list<Document> documents rattachés à une offre */
+    /**
+     * @return list<Document> documents rattachés à une offre
+     */
     public function findForJobOffer(User $owner, \App\Company\Entity\JobOffer $offer): array
     {
         return $this->findBy(['owner' => $owner, 'jobOffer' => $offer], ['uploadedAt' => 'DESC', 'id' => 'DESC']);
     }
 
-    /** @return list<Document> tous les documents d'un utilisateur, pour l'export et la suppression de compte */
+    /**
+     * @return list<Document> tous les documents d'un utilisateur, pour l'export et la suppression de compte
+     */
     public function findAllForOwner(User $owner): array
     {
         return $this->findBy(['owner' => $owner], ['id' => 'ASC']);

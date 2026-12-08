@@ -1,17 +1,21 @@
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Card } from '@astryxdesign/core/Card';
+import { Grid } from '@astryxdesign/core/Grid';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { cn } from '@/lib/utils';
 import { formatRate } from '@/lib/format';
 import type { Dashboard } from '@/app/types';
 
 /** Classes complètes par teinte (Tailwind ne compile pas les classes construites dynamiquement). */
-const BORDER = { teal: 'border-l-teal', sky: 'border-l-sky', olive: 'border-l-olive', signal: 'border-l-signal' } as const;
+const BORDER = { teal: 'border-t-teal', sky: 'border-t-sky', olive: 'border-t-olive', signal: 'border-t-signal' } as const;
 
 export interface StatCardsProps {
   data: Dashboard;
 }
 
-/** Rangée d'indicateurs (structure reprise de « SectionCards » du gabarit MIT, données réelles). */
+/** Rangée d'indicateurs (structure reprise de « SectionCards » du gabarit MIT, données réelles), en composants Astryx. */
 export function StatCards({ data }: StatCardsProps) {
   const cards = [
     {
@@ -45,21 +49,25 @@ export function StatCards({ data }: StatCardsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <Grid columns={{ minWidth: 240, max: 4 }} gap={6} columnGap={8}>
       {cards.map((card) => (
-        <Card key={card.label} className={cn('border-l-4', BORDER[card.tone])}>
-          <CardHeader>
-            <CardDescription>{card.label}</CardDescription>
-            <CardTitle className="text-3xl font-semibold tabular-nums">{card.value}</CardTitle>
-            {card.badge && (
-              <CardAction>
-                <Badge variant="signal">{card.badge}</Badge>
-              </CardAction>
-            )}
-          </CardHeader>
-          <CardContent className="pt-0 text-sm text-muted-foreground">{card.note}</CardContent>
+        <Card key={card.label} variant="transparent" elevation="none" padding={0} className={cn('border-0 border-t-2 pt-3', BORDER[card.tone])}>
+          <VStack gap={1}>
+            <HStack gap={2} justify="between">
+              <Text type="label" color="secondary">
+                {card.label}
+              </Text>
+              {card.badge && <Badge variant="warning" label={card.badge} />}
+            </HStack>
+            <Text type="display-3" weight="semibold" className="tabular-nums">
+              {card.value}
+            </Text>
+            <Text type="supporting" color="secondary">
+              {card.note}
+            </Text>
+          </VStack>
         </Card>
       ))}
-    </div>
+    </Grid>
   );
 }

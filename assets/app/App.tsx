@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { apiRequest, resetCsrfToken } from './api';
 import { applyTheme } from '@/lib/theme';
+import { applyStyle, getStyle } from '@/lib/style';
 import { AppShell } from '@/components/admin/app-shell';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
@@ -22,6 +23,10 @@ export function App() {
     apiRequest<CurrentUser>('/api/me')
       .then((user) => setSession({ status: 'authenticated', user }))
       .catch(() => setSession({ status: 'anonymous' }));
+  }, []);
+
+  useEffect(() => {
+    applyStyle(getStyle());
   }, []);
 
   useEffect(() => {

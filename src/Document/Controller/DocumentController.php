@@ -41,7 +41,9 @@ final class DocumentController extends AbstractController
     #[Route('/api/documents', name: 'api_documents_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $application = $request->query->has('applicationId') ? $this->ownedApplication($request->query->getString('applicationId')) : null;
         $offer = $request->query->has('jobOfferId') ? $this->ownedOffer($request->query->getString('jobOfferId')) : null;
@@ -55,7 +57,9 @@ final class DocumentController extends AbstractController
     #[Route('/api/documents', name: 'api_documents_upload', methods: ['POST'])]
     public function upload(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $file = $request->files->get('file');
         if (!$file instanceof UploadedFile) {
@@ -117,7 +121,9 @@ final class DocumentController extends AbstractController
 
     private function owned(string $id): Document
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->documents->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -125,7 +131,9 @@ final class DocumentController extends AbstractController
 
     private function ownedOffer(string $id): JobOffer
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->offers->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -133,7 +141,9 @@ final class DocumentController extends AbstractController
 
     private function ownedApplication(string $id): Application
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->applications->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -147,7 +157,9 @@ final class DocumentController extends AbstractController
         return trim(preg_replace('/[\x00-\x1F\x7F]/u', '', $base) ?? '') ?: 'document';
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serialize(Document $document): array
     {
         return [

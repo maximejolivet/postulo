@@ -228,7 +228,7 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
           <Select id={id} value={form.channel} aria-describedby={describedBy} onChange={(e) => update('channel', e.target.value)}>
             {CHANNELS.map((value) => (
               <option key={value} value={value}>
-                {value}
+                {label(value)}
               </option>
             ))}
           </Select>

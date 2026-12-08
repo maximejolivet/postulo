@@ -15,18 +15,23 @@ final class ApiInput
     {
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function body(Request $request): array
     {
         if ('' === $request->getContent()) {
             return [];
         }
         try {
-            $data = $request->toArray();
+            $data = json_decode($request->getContent(), true, 512, \JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             throw new ApiValidationFailed(['body' => 'Le corps de la requête doit être un objet JSON valide.']);
         }
-
+        if (!\is_array($data)) {
+            throw new ApiValidationFailed(['body' => 'Le corps de la requête doit être un objet JSON valide.']);
+        }
+        /** @var array<string, mixed> $data */
         return $data;
     }
 

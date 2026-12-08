@@ -125,7 +125,7 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
             <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
               {INTERVIEW_TYPES.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {label(value)}
                 </option>
               ))}
             </Select>

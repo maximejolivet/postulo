@@ -23,7 +23,9 @@ final class DashboardController extends AbstractController
     #[Route('/api/dashboard', name: 'api_dashboard', methods: ['GET'])]
     public function dashboard(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $today = Clock::today($user);
         $to = $this->date($request->query->getString('to'), $today);
@@ -38,7 +40,9 @@ final class DashboardController extends AbstractController
     #[Route('/api/dashboard/series', name: 'api_dashboard_series', methods: ['GET'])]
     public function series(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $today = Clock::today($user);
         $to = $this->date($request->query->getString('to'), $today);

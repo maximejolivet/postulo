@@ -9,7 +9,9 @@ final readonly class Page
 {
     public const MAX_PER_PAGE = 100;
 
-    /** @param list<mixed> $items */
+    /**
+     * @param list<mixed> $items
+     */
     public function __construct(
         public array $items,
         public int $total,
@@ -18,7 +20,9 @@ final readonly class Page
     ) {
     }
 
-    /** @return array{items: list<mixed>, total: int, page: int, perPage: int} */
+    /**
+     * @return array{items: list<mixed>, total: int, page: int, perPage: int}
+     */
     public function toArray(): array
     {
         return ['items' => $this->items, 'total' => $this->total, 'page' => $this->page, 'perPage' => $this->perPage];

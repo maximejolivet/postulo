@@ -6,6 +6,8 @@ namespace App\Tests\Document;
 
 use App\Document\Service\DocumentStorage;
 use App\Tests\Support\ApiTestCase;
+use App\Tests\Support\Json;
+use App\Shared\Api\Scalar;
 
 /** Documents : type réel, taille, stockage privé, téléchargement réservé au propriétaire (UC-16, BR-43 à BR-46). */
 final class DocumentApiTest extends ApiTestCase
@@ -18,7 +20,7 @@ final class DocumentApiTest extends ApiTestCase
         $app = $this->createApplication('Dev');
 
         $file = $this->tempFile(self::PDF, '../../mon CV.pdf', 'application/pdf');
-        $response = $this->upload('/api/documents', ['type' => 'CV', 'applicationId' => (string) $app['id']], $file);
+        $response = $this->upload('/api/documents', ['type' => 'CV', 'applicationId' => Scalar::string($app['id'])], $file);
 
         self::assertSame(201, $response['status']);
         self::assertSame('mon CV.pdf', $response['data']['originalName'], 'nom affiché nettoyé, sans chemin (BR-44)');
@@ -46,15 +48,16 @@ final class DocumentApiTest extends ApiTestCase
         $this->loginAs($this->createUser('owner@example.test'));
         $doc = $this->upload('/api/documents', ['type' => 'CV'], $this->tempFile(self::PDF, 'cv.pdf', 'application/pdf'))['data'];
 
-        $this->client->request('GET', '/api/documents/'.$doc['id'].'/download');
+        $this->client->request('GET', '/api/documents/'.Scalar::string($doc['id']).'/download');
         $response = $this->client->getResponse();
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
         self::assertStringStartsWith('attachment', (string) $response->headers->get('Content-Disposition'));
+        \assert($response instanceof \Symfony\Component\HttpFoundation\BinaryFileResponse);
         self::assertSame(self::PDF, file_get_contents($response->getFile()->getPathname()));
 
         $this->loginAs($this->createUser('intrus@example.test'));
-        $this->client->request('GET', '/api/documents/'.$doc['id'].'/download');
+        $this->client->request('GET', '/api/documents/'.Scalar::string($doc['id']).'/download');
         self::assertSame(404, $this->client->getResponse()->getStatusCode(), 'téléchargement non autorisé refusé (BR-46)');
     }
 
@@ -62,12 +65,13 @@ final class DocumentApiTest extends ApiTestCase
     {
         $this->loginAs($this->createUser('ada@example.test'));
         $app = $this->createApplication('Dev');
-        $doc = $this->upload('/api/documents', ['type' => 'offre', 'applicationId' => (string) $app['id']], $this->tempFile(self::PDF, 'offre.pdf', 'application/pdf'))['data'];
+        $doc = $this->upload('/api/documents', ['type' => 'offre', 'applicationId' => Scalar::string($app['id'])], $this->tempFile(self::PDF, 'offre.pdf', 'application/pdf'))['data'];
         $stored = $this->entityManager->getRepository(\App\Document\Entity\Document::class)->find($doc['id']);
         $storage = static::getContainer()->get(DocumentStorage::class);
+        \assert($stored instanceof \App\Document\Entity\Document);
         self::assertTrue($storage->exists($stored->getStoragePath()));
 
-        $this->api('DELETE', '/api/applications/'.$app['id'], ['confirm' => true]);
+        $this->api('DELETE', '/api/applications/'.Scalar::string($app['id']), ['confirm' => true]);
 
         self::assertFalse($storage->exists($stored->getStoragePath()), 'fichier supprimé avec la candidature (BR-49)');
     }
@@ -75,15 +79,15 @@ final class DocumentApiTest extends ApiTestCase
     public function testDocumentIsLinkedToJobOfferAndListedWithIt(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));
-        $companyId = (string) $this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id'];
+        $companyId = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id']);
         $offer = $this->api('POST', '/api/offers', ['title' => 'Dev PHP', 'companyId' => $companyId])['data'];
 
-        $doc = $this->upload('/api/documents', ['type' => 'offre', 'jobOfferId' => (string) $offer['id']], $this->tempFile(self::PDF, 'annonce.pdf', 'application/pdf'))['data'];
+        $doc = $this->upload('/api/documents', ['type' => 'offre', 'jobOfferId' => Scalar::string($offer['id'])], $this->tempFile(self::PDF, 'annonce.pdf', 'application/pdf'))['data'];
         $this->upload('/api/documents', ['type' => 'CV'], $this->tempFile(self::PDF, 'cv.pdf', 'application/pdf'));
 
-        self::assertSame('Dev PHP', $doc['jobOffer']['title']);
-        $linked = $this->api('GET', '/api/documents?jobOfferId='.$offer['id'])['data'];
+        self::assertSame('Dev PHP', Json::arr($doc['jobOffer'])['title']);
+        $linked = $this->api('GET', '/api/documents?jobOfferId='.Scalar::string($offer['id']))['data'];
         self::assertCount(1, $linked, 'seul le document rattaché à l’offre est listé');
-        self::assertSame($doc['id'], $linked[0]['id']);
+        self::assertSame(Json::arr($doc)['id'], Json::arr($linked[0])['id']);
     }
 }

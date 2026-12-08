@@ -33,7 +33,9 @@ final class AgendaController extends AbstractController
     #[Route('/api/agenda', name: 'api_agenda', methods: ['GET'])]
     public function agenda(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $today = Clock::today($user);
         $from = $this->date($request->query->getString('from'), $today->modify('-7 days'));
@@ -78,7 +80,9 @@ final class AgendaController extends AbstractController
         return $parsed;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function taskItem(Task $task, \DateTimeImmutable $today): array
     {
         return [
@@ -91,7 +95,9 @@ final class AgendaController extends AbstractController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function testItem(TechnicalTest $test, \DateTimeImmutable $today): array
     {
         return [
@@ -104,7 +110,9 @@ final class AgendaController extends AbstractController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function interviewItem(Interview $interview, User $user): array
     {
         $local = $interview->getStartsAt()->setTimezone(new \DateTimeZone($user->getTimezone()));

@@ -13,7 +13,9 @@ use Doctrine\ORM\EntityManagerInterface;
 /** Crée le pipeline initial de CLAUDE.md pour un nouvel utilisateur (une seule fois). */
 final class PipelineStageSeeder
 {
-    /** @var list<array{0: string, 1: StageCategory}> */
+    /**
+     * @var list<array{0: string, 1: StageCategory}>
+     */
     public const DEFAULT_STAGES = [
         ['Entreprise identifiée', StageCategory::Ouverte],
         ['À contacter', StageCategory::Ouverte],

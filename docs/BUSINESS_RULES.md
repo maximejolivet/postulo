@@ -13,9 +13,9 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 ## 2. Entreprises, contacts et offres
 
 - **BR-04 Entreprise.** Le type est une valeur parmi : `ESN`, `agence`, `éditeur`, `client final`, `cabinet`, `autre`. Une entreprise peut exister sans candidature.
-- **BR-05 Contact.** Un contact peut être rattaché à une entreprise ou non. Un contact peut intervenir dans plusieurs candidatures et plusieurs activités.
+- **BR-05 Contact.** Un contact est toujours rattaché à une entreprise (obligatoire) ; un contact sans entreprise est refusé à la création et ne peut pas être détaché. Un contact peut intervenir dans plusieurs candidatures et plusieurs activités.
 - **BR-06 Offre.** Une offre appartient toujours à une entreprise. Une offre peut être liée à plusieurs candidatures.
-- **BR-07 Suppression d'une entreprise ou d'un contact.** Une entreprise liée à au moins une candidature ne peut pas être supprimée : l'utilisateur doit d'abord archiver ou réaffecter les candidatures. Un contact supprimé est retiré des participants ; ses activités restent. `[À VALIDER]` D-11
+- **BR-07 Suppression d'une entreprise ou d'un contact.** Une entreprise liée à au moins une candidature ne peut pas être supprimée : l'utilisateur doit d'abord archiver ou réaffecter les candidatures. Une entreprise qui a encore des contacts ne peut pas être supprimée : il faut d'abord réaffecter ses contacts. Un contact supprimé est retiré des participants ; ses activités restent. `[À VALIDER]` D-11
 
 ## 3. Candidatures
 
@@ -129,8 +129,8 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 
 Décision utilisateur du 2026-11-30 (révise D-12). Détails techniques dans `ARCHITECTURE.md`, section 16.
 
-- **BR-63 Source de vérité.** PostgreSQL est la seule source de vérité. L'index Elasticsearch est dérivé : il peut être supprimé puis reconstruit à partir de la base sans perte.
+- **BR-63 Source de vérité.** MariaDB est la seule source de vérité. L'index Elasticsearch est dérivé : il peut être supprimé puis reconstruit à partir de la base sans perte.
 - **BR-64 Isolation dans l'index.** Chaque requête Elasticsearch contient un filtre `owner_id` ajouté côté serveur. Le client ne fournit jamais ce filtre. Un test vérifie qu'une recherche ne renvoie jamais une candidature d'un autre utilisateur.
-- **BR-65 Synchronisation.** Après le commit PostgreSQL, le document est indexé ou mis à jour. Un échec d'indexation est journalisé (sans contenu, BR-62) et n'annule pas l'écriture métier. La réindexation complète est prévue par une commande dédiée.
-- **BR-66 Dégradation.** Si Elasticsearch est indisponible, la recherche textuelle répond `503` avec un Problem Details en français. Le reste de l'application (listes, Kanban, fiches) continue de fonctionner, car les listes et filtres restent calculés par PostgreSQL.
+- **BR-65 Synchronisation.** Après le commit en base, le document est indexé ou mis à jour. Un échec d'indexation est journalisé (sans contenu, BR-62) et n'annule pas l'écriture métier. La réindexation complète est prévue par une commande dédiée.
+- **BR-66 Dégradation.** Si Elasticsearch est indisponible, la recherche textuelle répond `503` avec un Problem Details en français. Le reste de l'application (listes, Kanban, fiches) continue de fonctionner, car les listes et filtres restent calculés par MariaDB.
 - **BR-67 Langue française.** La recherche utilise un analyseur français : minuscules, élisions, mots vides français, racinisation française, repli des accents. Une recherche « ecole » trouve « école » ; une recherche « développeurs » trouve « développeur ».

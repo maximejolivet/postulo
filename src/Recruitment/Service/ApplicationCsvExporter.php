@@ -14,7 +14,9 @@ final class ApplicationCsvExporter
 {
     public const HEADERS = ['Intitulé', 'Entreprise', 'Client final', 'Offre', 'Étape', 'Statut', 'Origine', 'Canal', 'Mode de recrutement', 'Priorité', 'Date d’envoi', 'Archivée', 'Créée le'];
 
-    /** @param list<Application> $applications */
+    /**
+     * @param list<Application> $applications
+     */
     public function export(array $applications): string
     {
         $lines = [self::line(self::HEADERS)];
@@ -39,7 +41,9 @@ final class ApplicationCsvExporter
         return "\xEF\xBB\xBF".implode("\r\n", $lines)."\r\n";
     }
 
-    /** @param list<string> $cells */
+    /**
+     * @param list<string> $cells
+     */
     private static function line(array $cells): string
     {
         return implode(';', array_map(static fn (string $cell): string => '"'.str_replace('"', '""', self::neutralize($cell)).'"', $cells));

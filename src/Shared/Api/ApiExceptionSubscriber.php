@@ -77,7 +77,9 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         $event->setResponse($this->problem(500, 'Erreur interne. Réessayez plus tard.'));
     }
 
-    /** @param array<string, mixed> $extra */
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function problem(int $status, string $title, array $extra = []): JsonResponse
     {
         return new JsonResponse(

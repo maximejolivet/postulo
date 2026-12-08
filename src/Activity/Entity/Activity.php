@@ -48,7 +48,9 @@ class Activity
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $content = null;
 
-    /** @var Collection<int, Contact> */
+    /**
+     * @var Collection<int, Contact>
+     */
     #[ORM\ManyToMany(targetEntity: Contact::class)]
     #[ORM\JoinTable(name: 'activity_contact')]
     #[ORM\JoinColumn(name: 'activity_id', onDelete: 'CASCADE')]
@@ -80,7 +82,9 @@ class Activity
     public function getType(): ActivityType { return $this->type; }
     public function getOccurredAt(): \DateTimeImmutable { return $this->occurredAt; }
     public function getContent(): ?string { return $this->content; }
-    /** @return Collection<int, Contact> */
+    /**
+     * @return Collection<int, Contact>
+     */
     public function getContacts(): Collection { return $this->contacts; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }

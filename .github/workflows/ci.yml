@@ -13,27 +13,28 @@ jobs:
     runs-on: ubuntu-latest
     services:
       database:
-        image: postgres:18
+        image: mariadb:11.4
         env:
-          POSTGRES_DB: postulo
-          POSTGRES_USER: postulo
-          POSTGRES_PASSWORD: ci-only-password
+          MARIADB_DATABASE: postulo
+          MARIADB_USER: postulo
+          MARIADB_PASSWORD: ci-only-password
+          MARIADB_ROOT_PASSWORD: ci-only-root-password
         ports:
-          - 5432:5432
+          - 3306:3306
         options: >-
-          --health-cmd "pg_isready -U postulo -d postulo"
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       APP_ENV: test
-      POSTGRES_USER: postulo
-      POSTGRES_PASSWORD: ci-only-password
-      POSTGRES_DB: postulo
+      DB_USER: postulo
+      DB_PASSWORD: ci-only-password
+      DB_NAME: postulo
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: intl, pdo_pgsql
+          extensions: intl, pdo_mysql
           coverage: none
       - name: Installer les dépendances
         run: composer install --no-interaction --no-progress --prefer-dist

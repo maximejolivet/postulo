@@ -5,6 +5,10 @@ import type { ApplicationSummary, JobOffer, Page } from '../types';
 import { Select } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Eye, Trash2 } from 'lucide-react';
+import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
+import { label as typeLabel } from '../referential';
+import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 
 const DOCUMENT_TYPES = ['CV', 'lettre de motivation', 'offre', 'test', 'autre'] as const;
 const ACCEPTED = '.pdf,.docx,.png,.jpg,.jpeg';
@@ -27,6 +31,8 @@ function formatSize(bytes: number): string {
 
 /** Bibliothèque de documents (UC-16) : téléversement contrôlé, téléchargement réservé au propriétaire. */
 export function DocumentsPage() {
+  const [view, setView] = usePersistedView<'cards' | 'list'>('postulo.view.documents', 'cards', ['cards', 'list']);
+  const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [applications, setApplications] = useState<ApplicationSummary[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -121,7 +127,7 @@ export function DocumentsPage() {
             <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
               {DOCUMENT_TYPES.map((value) => (
                 <option key={value} value={value}>
-                  {value}
+                  {typeLabel(value)}
                 </option>
               ))}
             </Select>
@@ -159,12 +165,28 @@ export function DocumentsPage() {
         </div>
       </form>
 
+      {documents.length > 0 && (
+        <ViewSwitch
+          label="Affichage"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'cards', label: 'Cartes' },
+            { value: 'list', label: 'Liste' },
+          ]}
+        />
+      )}
       {documents.length === 0 ? (
         <p className="text-sm text-muted-foreground">Aucun document pour le moment.</p>
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className={view === 'cards' ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3' : 'divide-y divide-border border-y border-border'} aria-label="Documents">
           {documents.map((doc) => (
-            <li key={doc.id} className="grid gap-1 py-3 text-sm">
+            <li key={doc.id} className={view === 'cards' ? 'grid h-full content-start gap-3 rounded-sm border border-border bg-card p-5 text-sm' : 'grid gap-1 py-3 text-sm'}>
+              {view === 'cards' && (
+                <Button type="button" variant="outline" size="icon" title="Voir" onClick={() => setSelectedDoc(doc)} aria-haspopup="dialog" aria-label={`Voir ${doc.label}`}>
+                  <Eye aria-hidden="true" />
+                </Button>
+              )}
               <p>
                 <strong>{doc.label}</strong><span className="text-muted-foreground">{doc.type}</span><span className="tabular-nums text-muted-foreground">{formatSize(doc.sizeBytes)}</span>
                 {doc.application && <a href={`/candidatures/${doc.application.id}`} className="underline-offset-4 hover:underline">{doc.application.title}</a>}
@@ -185,8 +207,8 @@ export function DocumentsPage() {
                     </Button>
                   </span>
                 ) : (
-                  <Button type="button" variant="outline" onClick={() => setConfirmId(doc.id)}>
-                    Supprimer <span className="sr-only">{doc.label}</span>
+                  <Button type="button" variant="ghost" size="icon" title="Supprimer" onClick={() => setConfirmId(doc.id)} aria-label={`Supprimer ${doc.label}`}>
+                    <Trash2 aria-hidden="true" />
                   </Button>
                 )}
               </div>
@@ -194,7 +216,34 @@ export function DocumentsPage() {
           ))}
         </ul>
       )}
-    </section>
+          <SidePanel
+        open={selectedDoc !== null}
+        onClose={() => setSelectedDoc(null)}
+        title={selectedDoc?.label ?? ''}
+        description={selectedDoc ? selectedDoc.originalName : undefined}
+        footer={
+          selectedDoc ? (
+            <a className="inline-flex h-10 items-center rounded-sm border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${selectedDoc.id}/download`}>
+              Télécharger
+            </a>
+          ) : undefined
+        }
+      >
+        {selectedDoc && (
+          <PropertyList
+            items={[
+              { label: 'Type', value: selectedDoc.type },
+              { label: 'Fichier', value: selectedDoc.originalName },
+              { label: 'Taille', value: formatSize(selectedDoc.sizeBytes) },
+              { label: 'Format', value: selectedDoc.mimeType },
+              { label: 'Ajouté le', value: selectedDoc.uploadedAt.slice(0, 10) },
+              { label: 'Candidature', value: selectedDoc.application ? <a href={`/candidatures/${selectedDoc.application.id}`} className="underline-offset-4 hover:underline">{selectedDoc.application.title}</a> : '—' },
+              { label: 'Offre', value: selectedDoc.jobOffer?.title ?? '—' },
+            ]}
+          />
+        )}
+      </SidePanel>
+</section>
   );
 }
 

@@ -30,6 +30,15 @@ services:
         arguments:
             $rootDir: '%kernel.project_dir%/var/storage/documents'
 
+    App\Shared\Twig\BuildAssetExtension:
+        arguments:
+            $publicDir: '%kernel.project_dir%/public'
+
+    # Logos d'entreprise : même principe, dossier distinct.
+    App\Company\Service\CompanyLogoStorage:
+        arguments:
+            $rootDir: '%kernel.project_dir%/var/storage/logos'
+
 when@test:
     services:
         # En test, l'index est remplacé par un double en mémoire : les tests ne dépendent pas d'Elasticsearch.

@@ -30,7 +30,9 @@ final class DashboardService
     ) {
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function metrics(User $user, \DateTimeImmutable $from, \DateTimeImmutable $to, \DateTimeImmutable $today, \DateTimeImmutable $now): array
     {
         $sent = $this->applications->findSentBetween($user, $from, $to);

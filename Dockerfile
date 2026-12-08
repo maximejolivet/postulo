@@ -9,9 +9,9 @@ COPY tsconfig.json vite.config.ts ./
 COPY assets ./assets
 RUN npm run build
 
-# 2. Runtime PHP (FrankenPHP, PHP 8.4, version figée dans docs/adr/ADR-009-versions.md).
+# 2. Runtime PHP (FrankenPHP, PHP 8.4, version figée dans docs/VERSIONS.md).
 FROM dunglas/frankenphp:1.14.0-php8.4 AS runtime
-RUN install-php-extensions pdo_pgsql intl opcache zip
+RUN install-php-extensions pdo_mysql intl opcache zip
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ENV APP_ENV=prod \

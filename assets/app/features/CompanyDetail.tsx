@@ -75,7 +75,7 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
     <div className="grid content-start gap-8">
       <header className="grid gap-3">
         <CompanyLogo name={company.name} size="lg" src={previewSrc} className="size-20" />
-        <h2 className="font-serif text-3xl leading-tight">{company.name}</h2>
+        <h2 className="font-heading text-3xl leading-tight">{company.name}</h2>
         <p className="text-muted-foreground">{[company.type, company.sector].filter(Boolean).join(' · ')}</p>
       </header>
 

@@ -33,7 +33,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   return (
     <main id="contenu" className="mx-auto grid min-h-screen w-full max-w-sm content-center gap-8 px-4 py-12">
       <div className="grid gap-2">
-        <p className="font-serif text-2xl font-semibold tracking-tight">Postulo</p>
+        <p className="font-heading text-2xl font-semibold tracking-tight">Postulo</p>
         <h1 className="text-xl">Connexion</h1>
       </div>
       <form onSubmit={handleSubmit} noValidate className="grid gap-4">

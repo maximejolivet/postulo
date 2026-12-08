@@ -198,7 +198,7 @@ export function ApplicationsPage() {
         <div className={fullscreen ? 'fixed inset-0 z-40 flex flex-col gap-4 overflow-hidden bg-background p-4 md:p-6' : 'min-w-0'} role={fullscreen ? 'dialog' : undefined} aria-modal={fullscreen ? 'true' : undefined} aria-label={fullscreen ? 'Pipeline en plein écran' : undefined}>
           {fullscreen && (
             <div className="flex items-center justify-between gap-2">
-              <p className="font-serif text-xl font-semibold">Pipeline des candidatures</p>
+              <p className="font-heading text-xl font-semibold">Pipeline des candidatures</p>
               <ToggleButton size="sm" icon={<Minimize2 aria-hidden="true" />} label="Quitter le plein écran" isPressed onPressedChange={() => setFullscreen(false)} />
             </div>
           )}

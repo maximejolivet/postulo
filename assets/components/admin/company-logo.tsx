@@ -22,7 +22,7 @@ export function CompanyLogo({ name, size = 'sm', className, src }: CompanyLogoPr
     <span
       aria-hidden="true"
       className={cn(
-        'grid aspect-square shrink-0 place-items-center overflow-hidden rounded-sm border border-border bg-card font-serif font-semibold text-foreground',
+        'grid aspect-square shrink-0 place-items-center overflow-hidden rounded-sm border border-border bg-card font-heading font-semibold text-foreground',
         size === 'lg' ? 'size-14 text-xl' : 'size-10 text-sm',
         className,
       )}

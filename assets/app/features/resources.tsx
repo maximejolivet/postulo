@@ -145,7 +145,7 @@ export function OffersPage() {
             <div><dt className="text-muted-foreground">Lieu</dt><dd>{o.location ?? '—'}</dd></div>
             <div><dt className="text-muted-foreground">Salaire annoncé</dt><dd className="tabular-nums">{o.announcedSalaryMin || o.announcedSalaryMax ? `${[o.announcedSalaryMin, o.announcedSalaryMax].filter(Boolean).join(' – ')} ${o.currency} brut annuel` : '—'}</dd></div>
             <div><dt className="text-muted-foreground">Annonce</dt><dd>{o.sourceUrl ? <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline-offset-4 hover:underline">Ouvrir l’annonce<span className="sr-only"> (nouvelle fenêtre)</span></a> : '—'}</dd></div>
-            {o.description && <div><dt className="text-muted-foreground">Description</dt><dd className="[&_h2]:mt-3 [&_h2]:font-serif [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3" dangerouslySetInnerHTML={{ __html: sanitizeRichText(o.description) }} /></div>}
+            {o.description && <div><dt className="text-muted-foreground">Description</dt><dd className="[&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3" dangerouslySetInnerHTML={{ __html: sanitizeRichText(o.description) }} /></div>}
           </dl>
         ),
       }}

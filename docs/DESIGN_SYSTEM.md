@@ -9,7 +9,7 @@ Statut : **proposition de phase 0**. Ce document fixe les principes, les tokens 
 3. **Accessible par défaut** : WCAG 2.2 AA, clavier et lecteur d'écran traités comme des cas nominaux, pas comme des options.
 4. **Sobre** : pas de bibliothèque de graphiques ni d'animation superflue (YAGNI).
 
-Base technique : Tailwind CSS et shadcn/ui (composants copiés dans le dépôt, donc modifiables), tokens définis en variables CSS.
+Base technique : Tailwind CSS 4 et @astryxdesign/core, seule bibliothèque de composants. Le thème « charte » (`assets/themes/charte/charteTheme.ts`) fournit les tokens ; les alias Tailwind sont dans `assets/app/styles.css`.
 
 ## 2. Accessibilité (règles obligatoires)
 
@@ -151,23 +151,24 @@ Les maquettes ne sont pas incluses dans cette phase 0. Elles sont nécessaires a
 
 Décision attendue : `[À VALIDER]` D-18.
 
-## 10. Réalisation (shadcn/ui + Tailwind CSS 4)
+## 10. Réalisation (Astryx + Tailwind CSS 4)
 
-Statut : **implémenté** (2026-11-30). Composants dans `assets/components/ui/` (code local, modifiable), tokens dans `assets/app/styles.css`, alias `@/` vers `assets/`.
+Statut : **en cours** (refonte sur la branche `feat/astryx-design`). Les composants viennent de `@astryxdesign/core` ; les anciens composants shadcn sont supprimés. Les écrans restants et les graphiques Recharts sont à migrer (étapes 4 et 5 de la refonte).
 
-**Direction** : un dossier de travail. Papier gris-bleu froid, encre marine, sérif pour les titres et une seule couleur de signal.
+**Direction** : charte « bleu encre et ambre », dense, rayons de 6 px. Valeurs clair / sombre du thème `charteTheme.ts` :
 
 | Rôle | Clair | Sombre |
 |---|---|---|
-| Fond | `#EEF1F4` | `#0E1623` |
-| Texte | `#14213D` | `#E6ECF3` |
-| Action principale | `#1D3A5F` | `#9CC0E8` |
-| Signal (retard, relance due) | `#A8351A` | `#FF8F70` |
-| Succès / attention | `#1E6F5C` / `#7A5C0E` | `#6CCFB0` / `#E7C15C` |
+| Fond de page | `#F4F6F8` | `#0E1522` |
+| Texte principal | `#101828` | `#E8EEF7` |
+| Texte secondaire | `#475467` | `#A7B3C6` |
+| Action principale | `#1F3A5F` | `#9CC1EE` |
+| Attention (ambre) | `#E0A93B` | `#E0A93B` |
+| Succès / erreur / information | `#15803D` / `#B42318` / `#1D4ED8` | `#6FD39B` / `#FF8A7A` / `#8CB8FF` |
 
-Contrastes texte calculés : au moins 5,3:1 sur fond clair et 8,1:1 sur fond sombre (WCAG 1.4.3 respecté).
+Les contrastes du texte et des bordures de contrôle ont été vérifiés contre WCAG AA (4,5:1 pour le texte, 3:1 pour les bordures de contrôle).
 
-**Typographie** : Fraunces (corps, interface et titres, axe optique), avec Georgia puis serif en repli. Auto-hébergée via `@fontsource-variable` (la CSP interdit les polices externes). Échelle : corps 16 px, titres 36 / 22 / 17 px.
+**Typographie** : Atkinson Hyperlegible Next (corps et titres), auto-hébergée via `@fontsource-variable/atkinson-hyperlegible-next` (la CSP interdit les polices externes). Repli : `system-ui, sans-serif`.
 
 **Teintes de catégorie** : sarcelle (ouverte), ochre (en pause), olive (gagnée), prune (perdue), et sable-bleu pour les graphiques. Chaque teinte est doublée d'un libellé et atteint au moins 4,5:1 sur le fond, en clair comme en sombre.
 

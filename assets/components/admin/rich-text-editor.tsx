@@ -39,7 +39,7 @@ export function RichTextEditor({ id, label, value, onChange, describedBy, invali
         'aria-label': label,
         'aria-describedby': describedBy ?? '',
         'aria-invalid': invalid ? 'true' : 'false',
-        class: 'min-h-40 rounded-b-md px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring [&_h2]:mt-3 [&_h2]:font-serif [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
+        class: 'min-h-40 rounded-b-md px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring [&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
       },
     },
     onUpdate: ({ editor: current }: { editor: Editor }) => onChange(normalize(current.getHTML())),

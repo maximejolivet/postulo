@@ -15,7 +15,7 @@ interface LinkedApplication {
 }
 
 /**
- * Fiche d'un contact, façon page Notion : en-tête, propriétés sur des filets, candidatures liées.
+ * Fiche d'un contact : en-tête, propriétés sur des filets, candidatures liées.
  * Les candidatures sont chargées à l'ouverture (données propres au compte).
  */
 export function ContactDetail({ contact }: { contact: Contact }) {
@@ -54,7 +54,7 @@ export function ContactDetail({ contact }: { contact: Contact }) {
     <div className="grid content-start gap-8">
       <header className="grid gap-3">
         <CompanyLogo name={contact.company.name} size="lg" />
-        <h2 className="font-serif text-3xl leading-tight">{contact.displayName}</h2>
+        <h2 className="font-heading text-3xl leading-tight">{contact.displayName}</h2>
         <p className="text-muted-foreground">{contact.jobTitle ?? 'Fonction non renseignée'}</p>
       </header>
 

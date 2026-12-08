@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react';
 import { ApiError, apiRequest, resetCsrfToken } from '../api';
 import { Selector } from '@astryxdesign/core/Selector';
 import type { CurrentUser } from '../types';
-import { getStyle, saveStyle, type StyleChoice } from '@/lib/style';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
 
@@ -19,7 +18,6 @@ const TIMEZONES = ['Europe/Paris', 'Europe/London', 'Europe/Berlin', 'America/Mo
 
 export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: { onAccountDeleted: () => void; user: CurrentUser; onPreferencesChanged: (user: CurrentUser) => void }) {
   const [prefError, setPrefError] = useState<string | null>(null);
-  const [style, setStyle] = useState<StyleChoice>(() => getStyle());
 
   async function savePreferences(patch: { theme?: string; timezone?: string }) {
     setPrefError(null);
@@ -65,13 +63,6 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
           options={THEMES.map((theme) => ({ value: theme.value, label: theme.label }))}
           value={user.theme || undefined}
           onChange={(v) => void savePreferences({ theme: (v ?? '') })}
-        />
-        <Selector
-          label="Style d’affichage"
-          description="Préférence de ce navigateur : Notion est plus sobre, avec des lignes au lieu de cadres."
-          options={[{ value: 'standard', label: 'Standard' }, { value: 'notion', label: 'Notion' }]}
-          value={style || undefined}
-          onChange={(v) => { const next = (v ?? '') as StyleChoice; saveStyle(next); setStyle(next); }}
         />
         <Selector
           label="Fuseau horaire"

@@ -12,7 +12,7 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Alias des rôles historiques vers les tokens Astryx de la charte : une seule source de couleurs.
-   Les noms shadcn disparaissent à l'étape 3 (migration) puis à l'étape 6 (nettoyage). */
+   Les composants viennent d'Astryx ; les anciens noms shadcn ont été retirés. */
 :root {
   --background: var(--color-background-body);
   --foreground: var(--color-text-primary);
@@ -97,7 +97,7 @@
 
   /* Atkinson Hyperlegible : police unique pour l'interface et les titres. */
   --font-sans: var(--font-family-body);
-  --font-serif: var(--font-family-heading);
+  --font-heading: var(--font-family-heading);
 }
 
 @layer base {
@@ -114,7 +114,7 @@
   h2 { font-size: var(--text-heading-2-size); line-height: var(--text-heading-2-leading); }
   h3 { font-size: var(--text-heading-3-size); line-height: var(--text-heading-3-leading); }
   h1, h2, h3 {
-    @apply font-serif font-semibold tracking-tight;
+    @apply font-heading font-semibold tracking-tight;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;

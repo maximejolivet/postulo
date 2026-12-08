@@ -94,7 +94,7 @@ export function AppShell({ onLogout, userName, isAdmin }: AppShellProps) {
         className={cn('hidden flex-col gap-4 border-r border-border bg-background px-3 py-4 transition-[width] md:sticky md:top-0 md:flex md:h-screen', collapsed ? 'md:w-16' : 'md:w-60')}
       >
         <div className={cn('flex items-center gap-2 px-2', collapsed && 'justify-center px-0')}>
-          <span className={cn('font-serif text-xl font-semibold tracking-tight', collapsed && 'sr-only')}>Postulo</span>
+          <span className={cn('font-heading text-xl font-semibold tracking-tight', collapsed && 'sr-only')}>Postulo</span>
         </div>
         <nav aria-label="Navigation principale" className="-mx-1">
           <ul className="grid gap-0.5">

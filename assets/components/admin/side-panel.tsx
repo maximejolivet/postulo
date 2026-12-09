@@ -46,7 +46,7 @@ export function PropertyList({ items }: { items: { label: string; value: ReactNo
     <dl className="divide-y divide-gray-200 border-y border-gray-200 dark:divide-gray-800 dark:border-gray-800">
       {items.map((item) => (
         <div key={item.label} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-4 py-2.5">
-          <dt className="text-gray-500 dark:text-gray-400">{item.label}</dt>
+          <dt className="text-gray-600 dark:text-gray-400">{item.label}</dt>
           <dd className="min-w-0 break-words">{item.value}</dd>
         </div>
       ))}

@@ -56,7 +56,7 @@ describe('accessibilité (axe-core, WCAG 2.2 AA)', () => {
   });
 
   it('paramètres et suppression de compte', async () => {
-    const user = { id: '1', email: 'a@example.test', displayName: 'Ada', timezone: 'Europe/Paris', theme: 'system' as const, isAdmin: false };
+    const user = { id: '1', email: 'a@example.test', displayName: 'Ada', timezone: 'Europe/Paris', theme: 'system' as const, highContrast: false, isAdmin: false };
     const { container } = render(<SettingsPage onAccountDeleted={vi.fn()} user={user} onPreferencesChanged={vi.fn()} />);
     expect(await violationsOf(container)).toEqual([]);
   });

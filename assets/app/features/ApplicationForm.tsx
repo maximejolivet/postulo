@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiRequest } from '../api';
 import { CHANNELS, ORIGINS, PRIORITIES, RECRUITMENT_MODES, label } from '../referential';
-import type { ApplicationDetail, Contact, DocumentItem, JobOffer, NamedRef, Page, Stage } from '../types';
+import type { ApplicationDetail, Contact, JobOffer, NamedRef, Page, Stage } from '../types';
 import { CheckboxInput } from '@/components/ui/fields';
 import { TextArea } from '@/components/ui/fields';
 import { Selector } from '@/components/ui/fields';
@@ -32,7 +32,6 @@ interface FormState {
   sentOn: string;
   notes: string;
   contactIds: string[];
-  cvDocumentId: string;
 }
 
 /** Origines qui peuvent exister sans offre (BR-09) : candidature spontanée, approche d'un recruteur. */
@@ -52,7 +51,6 @@ function initialState(application?: ApplicationDetail): FormState {
     sentOn: application?.sentOn ?? '',
     notes: application?.notes ?? '',
     contactIds: application?.contacts.map((contact) => contact.id) ?? [],
-    cvDocumentId: application?.cvDocument?.id ?? '',
   };
 }
 
@@ -64,7 +62,6 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
   const [companies, setCompanies] = useState<NamedRef[]>([]);
   const [offers, setOffers] = useState<JobOffer[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [cvs, setCvs] = useState<DocumentItem[]>([]);
   const [stages, setStages] = useState<Stage[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -77,13 +74,11 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
       apiRequest<Page<JobOffer>>('/api/offers?perPage=100'),
       apiRequest<Page<Contact>>('/api/contacts?perPage=100'),
       apiRequest<Stage[]>('/api/pipeline-stages'),
-      apiRequest<DocumentItem[]>('/api/documents'),
-    ]).then(([c, o, ct, s, docs]) => {
+    ]).then(([c, o, ct, s]) => {
       setCompanies(c.items);
       setOffers(o.items);
       setContacts(ct.items);
       setStages(s.filter((stage) => stage.active));
-      setCvs(docs.filter((doc) => doc.type === 'CV'));
     });
   }, []);
 
@@ -137,7 +132,6 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
       sentOn: optional(form.sentOn),
       notes: optional(form.notes),
       contactIds: form.contactIds,
-      cvDocumentId: optional(form.cvDocumentId),
     };
 
     setSaving(true);
@@ -264,13 +258,6 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
         options={contacts.map((contact) => ({ value: contact.id, label: contact.displayName }))}
         value={form.contactIds}
         onChange={(next) => update('contactIds', next)}
-      />
-
-      <Selector
-        label="CV envoyé (facultatif)"
-        options={[{ value: '', label: 'Aucun CV lié' }, ...cvs.map((doc) => ({ value: doc.id, label: doc.label }))]}
-        value={form.cvDocumentId}
-        onChange={(value) => update('cvDocumentId', value ?? '')}
       />
 
       <TextArea label="Notes" rows={4} value={form.notes} onChange={(next) => update('notes', next)} />

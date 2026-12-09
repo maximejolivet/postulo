@@ -158,7 +158,7 @@ export function DropdownMenuItem({ icon: Icon, label, onClick, endContent }: Dro
         }}
         className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-100 focus-visible:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
       >
-        {Icon && <Icon className="size-4 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden />}
+        {Icon && <Icon className="size-4 shrink-0 text-gray-600 dark:text-gray-400" aria-hidden />}
         <span className="flex-1">{label}</span>
         {endContent}
       </button>

@@ -55,7 +55,7 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
       </div>
       <div className="pb-2">
         {rows.length === 0 ? (
-          <p className="px-5 pb-5 text-sm text-gray-500 dark:text-gray-400">Aucune candidature pour le moment.</p>
+          <p className="px-5 pb-5 text-sm text-gray-600 dark:text-gray-400">Aucune candidature pour le moment.</p>
         ) : (
           <Table>
             <TableHeader>

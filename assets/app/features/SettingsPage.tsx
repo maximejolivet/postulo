@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react';
 import { ApiError, apiRequest, resetCsrfToken } from '../api';
-import { Selector } from '@/components/ui/fields';
+import { CheckboxInput, Selector } from '@/components/ui/fields';
 import type { CurrentUser } from '../types';
 import { TextInput } from '@/components/ui/fields';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ const TIMEZONES = ['Europe/Paris', 'Europe/London', 'Europe/Berlin', 'America/Mo
 export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: { onAccountDeleted: () => void; user: CurrentUser; onPreferencesChanged: (user: CurrentUser) => void }) {
   const [prefError, setPrefError] = useState<string | null>(null);
 
-  async function savePreferences(patch: { theme?: string; timezone?: string }) {
+  async function savePreferences(patch: { theme?: string; timezone?: string; highContrast?: boolean }) {
     setPrefError(null);
     try {
       await apiRequest('/api/account/preferences', { method: 'PATCH', body: patch });
@@ -75,6 +75,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
           value={user.timezone || undefined}
           onChange={(v) => void savePreferences({ timezone: (v ?? '') })}
         />
+        <CheckboxInput label="Contraste élevé" value={user.highContrast} onChange={(value) => void savePreferences({ highContrast: value })} />
       </div></Card></section>
 
       <PipelineStagesSettings />
@@ -83,7 +84,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
 
       <section aria-labelledby="titre-export"><Card><div className="grid gap-3">
         <div id="titre-export"><Heading level={2}>Exporter mes données</Heading></div>
-        <p>Un fichier JSON contient vos entreprises, contacts, offres, candidatures, historiques, activités, tâches, entretiens, tests et propositions. Les fichiers des documents se téléchargent depuis la rubrique Documents.</p>
+        <p>Un fichier JSON contient vos entreprises, contacts, offres, candidatures, historiques, activités, tâches, entretiens, tests et propositions.</p>
         <Button variant="primary" href="/api/account/export" label="Télécharger l’export (JSON)" />
       </div></Card></section>
 

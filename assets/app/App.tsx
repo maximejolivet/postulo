@@ -6,7 +6,6 @@ import { AppShell } from '@/components/admin/app-shell';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
 import { AdminPage } from './features/AdminPage';
-import { DocumentsPage } from './features/DocumentsPage';
 import { SettingsPage } from './features/SettingsPage';
 import { CompaniesPage, ContactsPage, OffersPage } from './features/resources';
 import { DashboardPage } from './pages/DashboardPage';
@@ -25,7 +24,8 @@ export function App() {
   }, []);
 
   const themeMode = session.status === 'authenticated' ? (session.user.theme as ThemeChoice) : 'system';
-  useEffect(() => applyTheme(themeMode), [themeMode]);
+  const highContrast = session.status === 'authenticated' && session.user.highContrast;
+  useEffect(() => applyTheme(themeMode, highContrast), [themeMode, highContrast]);
 
   /** Applique tout de suite le thème, puis l'enregistre ; en cas d'échec, revient à l'ancien choix. */
   const changeTheme = useCallback(
@@ -35,6 +35,21 @@ export function App() {
       setSession({ status: 'authenticated', user: { ...previous, theme } });
       try {
         await apiRequest('/api/account/preferences', { method: 'PATCH', body: { theme } });
+      } catch {
+        setSession({ status: 'authenticated', user: previous });
+      }
+    },
+    [session],
+  );
+
+  /** Contraste élevé : même logique que le thème (affichage immédiat, retour arrière si l'enregistrement échoue). */
+  const changeContrast = useCallback(
+    async (enabled: boolean) => {
+      if (session.status !== 'authenticated') return;
+      const previous = session.user;
+      setSession({ status: 'authenticated', user: { ...previous, highContrast: enabled } });
+      try {
+        await apiRequest('/api/account/preferences', { method: 'PATCH', body: { highContrast: enabled } });
       } catch {
         setSession({ status: 'authenticated', user: previous });
       }
@@ -68,14 +83,13 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<AppShell onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} theme={session.user.theme as ThemeChoice} onThemeChange={(theme) => void changeTheme(theme)} isAdmin={session.user.isAdmin} />}>
+      <Route element={<AppShell onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} theme={session.user.theme as ThemeChoice} onThemeChange={(theme) => void changeTheme(theme)} highContrast={session.user.highContrast} onContrastChange={(enabled) => void changeContrast(enabled)} isAdmin={session.user.isAdmin} />}>
         <Route path="/" element={<DashboardPage displayName={session.user.displayName} />} />
         <Route path="/candidatures" element={<ApplicationsPage />} />
         <Route path="/candidatures/:id" element={<ApplicationDetailPage />} />
         <Route path="/entreprises" element={<CompaniesPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/offres" element={<OffersPage />} />
-        <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/admin" element={session.user.isAdmin ? <AdminPage /> : <Navigate to="/" replace />} />
         <Route path="/parametres" element={<SettingsPage onAccountDeleted={handleLogout} user={session.user} onPreferencesChanged={(user) => setSession({ status: 'authenticated', user })} />} />
       </Route>

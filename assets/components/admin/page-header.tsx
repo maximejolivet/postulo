@@ -21,7 +21,7 @@ export function PageHeader({ id, title, icon: Icon, lead, actions, className }: 
       <div className="grid min-w-0 gap-2">
         <div className="flex items-center gap-3">
           {Icon && (
-            <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-300">
+            <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-brand-800 text-ochre-400 dark:bg-brand-600">
               <Icon className="size-5" />
             </span>
           )}
@@ -29,7 +29,7 @@ export function PageHeader({ id, title, icon: Icon, lead, actions, className }: 
             {title}
           </h1>
         </div>
-        {lead && <p className="text-sm text-gray-500 dark:text-gray-400">{lead}</p>}
+        {lead && <p className="text-sm text-gray-600 dark:text-gray-400">{lead}</p>}
       </div>
       {actions}
     </header>

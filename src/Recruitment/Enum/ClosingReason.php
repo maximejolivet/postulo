@@ -10,6 +10,7 @@ enum ClosingReason: string
     case RefusEntreprise = 'refus entreprise';
     case AbandonCandidat = 'abandon candidat';
     case OffreRetiree = 'offre retirée';
+    case Ghosting = 'ghosting';
     case Embauche = 'embauche';
     case Autre = 'autre';
 }

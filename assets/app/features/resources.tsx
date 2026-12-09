@@ -6,7 +6,6 @@ import { formatDate } from '@/lib/dates';
 import { Badge } from '@/components/ui/surfaces';
 import { ContactDetail } from './ContactDetail';
 import { CompanyName } from './CompanyName';
-import { OfferDocuments } from './OfferDocuments';
 import { CompanyDetail, logoUrl } from './CompanyDetail';
 import { CompanyDuplicates } from './CompanyDuplicates';
 import { Building2, Handshake, Users } from 'lucide-react';
@@ -39,24 +38,13 @@ export function CompaniesPage() {
         },
         { label: 'Type', render: (c) => c.type, sortValue: (c) => c.type, cell: (c) => <Badge variant={companyTypeTag(c.type)} label={label(c.type)} /> },
         { label: 'Ville', render: (c) => c.city ?? '—', sortValue: (c) => c.city, cell: (c) => c.city ?? EMPTY_VALUE },
+        { label: 'Secteur', render: (c) => c.sector ?? '—', sortValue: (c) => c.sector, cell: (c) => c.sector ?? EMPTY_VALUE },
       ]}
       card={{
         title: (c) => c.name,
         media: (c) => <CompanyLogo name={c.name} size="lg" src={c.hasLogo ? logoUrl(c) : null} />,
         sheet: (c, refresh) => <CompanyDetail company={c} onChanged={refresh} />,
         meta: (c) => [c.type, c.sector, c.city].filter(Boolean).join(' · ') || 'Sans détail',
-        body: (c) =>
-          c.website || c.notes ? (
-            <div className="grid gap-2">
-              {c.website && (
-                <a href={c.website} target="_blank" rel="noopener noreferrer" className="w-fit break-all text-primary underline-offset-4 hover:underline">
-                  {c.website}
-                  <span className="sr-only"> (nouvelle fenêtre)</span>
-                </a>
-              )}
-              {c.notes && <p className="line-clamp-3 whitespace-pre-wrap text-muted-foreground">{c.notes}</p>}
-            </div>
-          ) : null,
       }}
       fields={[
         { name: 'name', label: 'Nom', required: true },
@@ -84,19 +72,9 @@ export function ContactsPage() {
       emptyText="Aucun contact pour le moment."
       card={{
         title: (c) => c.displayName,
-        meta: (c) => [c.jobTitle, c.company.name].filter(Boolean).join(' · '),
-        body: (c) =>
-          c.email || c.phone || c.linkedinUrl ? (
-            <div className="grid gap-1">
-              {c.email && <a href={`mailto:${c.email}`} className="w-fit break-all text-primary underline-offset-4 hover:underline">{c.email}</a>}
-              {c.phone && <span>{c.phone}</span>}
-              {c.linkedinUrl && (
-                <a href={c.linkedinUrl} target="_blank" rel="noopener noreferrer" className="w-fit text-primary underline-offset-4 hover:underline">
-                  Profil LinkedIn<span className="sr-only"> (nouvelle fenêtre)</span>
-                </a>
-              )}
-            </div>
-          ) : null,
+        media: (c) => <CompanyLogo name={c.company.name} size="lg" src={c.company.hasLogo ? logoUrl(c.company) : null} />,
+        meta: (c) => c.company.name,
+        body: (c) => (c.phone ? <span>{c.phone}</span> : null),
         sheet: (c) => <ContactDetail contact={c} />,
       }}
       columns={[
@@ -129,10 +107,11 @@ export function ContactsPage() {
 export function OffersPage() {
   return (
     <ResourceManager<JobOffer>
-      title="Offres"
+      title="Offres d’emplois"
       icon={Handshake}
       lead="Les annonces que vous suivez, avec leur salaire annoncé."
       endpoint="/api/offers"
+      tableOnly
       pageSize={100}
       defaultSort={{ key: 'Publiée le', direction: 'descending' }}
       itemLabel="Offre"
@@ -197,7 +176,6 @@ export function OffersPage() {
             <div><dt className="text-muted-foreground">Annonce</dt><dd>{o.sourceUrl ? <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline-offset-4 hover:underline">Ouvrir l’annonce<span className="sr-only"> (nouvelle fenêtre)</span></a> : EMPTY_VALUE}</dd></div>
             {o.description && <div><dt className="text-muted-foreground">Description</dt><dd className="[&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3" dangerouslySetInnerHTML={{ __html: sanitizeRichText(o.description) }} /></div>}
           </dl>
-          <OfferDocuments offer={o} />
           </>
         ),
       }}

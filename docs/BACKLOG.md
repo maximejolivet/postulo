@@ -96,7 +96,7 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-402 | Synchroniser Google Agenda |
 | US-403 | Importer une offre depuis une URL (contenu traité comme donnée) |
 | US-404 | Extension navigateur de capture d'offres |
-| US-405 | Installer l'application comme PWA |
+| US-405 | Installer l'application comme PWA (installation minimale : manifest et icônes, sans service worker ni hors-ligne) |
 | US-406 | Assistant IA local via Ollama (suggestions, jamais d'action automatique) |
 | US-407 | Exporter une fiche ou un tableau de bord en PDF |
 | US-408 | Authentification à deux facteurs |

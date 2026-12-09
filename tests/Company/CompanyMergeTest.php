@@ -72,9 +72,9 @@ final class CompanyMergeTest extends ApiTestCase
     public function testCannotMergeAnotherUsersCompanyOrItself(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));
-        $mine = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'éditeur'])['data']['id']);
+        $mine = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'Éditeur'])['data']['id']);
         $this->loginAs($this->createUser('bob@example.test'));
-        $theirs = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'éditeur'])['data']['id']);
+        $theirs = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'Éditeur'])['data']['id']);
 
         self::assertSame(404, $this->api('POST', '/api/companies/merge', ['keepId' => $mine, 'dropId' => $theirs])['status']);
         self::assertSame(422, $this->api('POST', '/api/companies/merge', ['keepId' => $theirs, 'dropId' => $theirs])['status']);

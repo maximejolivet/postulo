@@ -12,7 +12,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 
 ## 2. Entreprises, contacts et offres
 
-- **BR-04 Entreprise.** Le type est une valeur parmi : `ESN`, `agence`, `éditeur`, `client final`, `cabinet`, `autre`. Une entreprise peut exister sans candidature.
+- **BR-04 Entreprise.** Le type est une valeur parmi : `ESN`, `Agence`, `Éditeur`, `Client final`, `Cabinet`, `Autre`. Une entreprise peut exister sans candidature.
 - **BR-05 Contact.** Un contact est toujours rattaché à une entreprise (obligatoire) ; un contact sans entreprise est refusé à la création et ne peut pas être détaché. Un contact peut intervenir dans plusieurs candidatures et plusieurs activités.
 - **BR-06 Offre.** Une offre appartient toujours à une entreprise. Une offre peut être liée à plusieurs candidatures.
 - **BR-07 Suppression d'une entreprise ou d'un contact.** Une entreprise liée à au moins une candidature ne peut pas être supprimée : l'utilisateur doit d'abord archiver ou réaffecter les candidatures. Une entreprise qui a encore des contacts ne peut pas être supprimée : il faut d'abord réaffecter ses contacts. Un contact supprimé est retiré des participants ; ses activités restent. `[À VALIDER]` D-11
@@ -44,7 +44,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
   - `suspendue` : « En pause / vivier ». Active, mais hors relances.
   - `gagnée` : « Embauché ».
   - `perdue` : « Refusé », « Abandonné ».
-- **BR-19 Candidature clôturée.** Une candidature est clôturée si son étape est de catégorie `gagnée` ou `perdue`. Elle exige un motif de clôture : `refus entreprise`, `abandon candidat`, `offre retirée`, `embauche`, `autre`. Le motif est conservé à la réouverture mais n'est affiché que si la candidature est clôturée.
+- **BR-19 Candidature clôturée.** Une candidature est clôturée si son étape est de catégorie `gagnée` ou `perdue`. Elle exige un motif de clôture : `refus entreprise`, `abandon candidat`, `offre retirée`, `ghosting`, `embauche`, `autre`. Le motif est conservé à la réouverture mais n'est affiché que si la candidature est clôturée.
 - **BR-20 Étapes configurables.** L'utilisateur peut renommer, réordonner, ajouter et désactiver des étapes.
   - Une étape n'est jamais supprimée définitivement : elle se désactive. Une étape utilisée par au moins une candidature ne peut être désactivée sans réaffectation explicite vers une autre étape active ; chaque réaffectation est tracée dans l'historique (BR-16).
   - Une candidature non clôturée ne peut pas être réaffectée vers une étape de clôture (gagnée ou perdue).

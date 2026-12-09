@@ -74,7 +74,7 @@ export function TableRow({ children, className }: { children: ReactNode; classNa
 
 export function TableHeaderCell({ children, className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <th className={cn('px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400', className)} {...props}>
+    <th className={cn('px-4 py-3 text-xs font-medium text-gray-600 dark:text-gray-400', className)} {...props}>
       {children}
     </th>
   );

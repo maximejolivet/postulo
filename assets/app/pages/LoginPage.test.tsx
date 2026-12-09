@@ -53,6 +53,7 @@ describe('LoginPage', () => {
         displayName: 'Ada',
         timezone: 'Europe/Paris',
         theme: 'system',
+        highContrast: false,
       });
     });
     const onLogin = vi.fn();

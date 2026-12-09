@@ -1,4 +1,5 @@
-@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 
 /* Mode sombre : classe .dark posée sur <html> par assets/lib/theme.ts (convention du gabarit TailAdmin). */
@@ -6,27 +7,49 @@
 
 /* Palette et typographie reprises du gabarit TailAdmin React (MIT, voir NOTICE.md). */
 @theme {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
+  /* Typographie du site maxime.bzh : Space Grotesk (textes et titres), JetBrains Mono (données techniques). */
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
 
   /* Marque : sarcelle profond (remplace le bleu par défaut du gabarit). Brand-950 sert d'encre à la barre latérale. */
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d2f3ee;
-  --color-brand-200: #a6e6dd;
-  --color-brand-300: #6fd3c6;
-  --color-brand-400: #35b5a6;
-  --color-brand-500: #0f9488;
-  --color-brand-600: #0f766e;
-  --color-brand-700: #115e59;
-  --color-brand-800: #134e4a;
-  --color-brand-900: #14403d;
-  --color-brand-950: #0b2a28;
+  /* Marque : encre bleue (signature du dossier). Brand-950 sert d'encre à la barre latérale. */
+  /* Ocre : accent de la charte, réservé à l'élément actif du menu et au focus. */
+  --color-ochre-400: #efc78a;
+  --color-ochre-600: #866321;
+  /* Menthe du site (accent sur fond sombre) : élément actif du menu en mode sombre. */
+  --color-mint: #6fc7b1;
 
-  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-  --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
-  --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
-  --shadow-theme-lg: 0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
-  --shadow-focus-ring: 0px 0px 0px 4px rgba(15, 118, 110, 0.14);
+  /* Neutres chauds (papier et encre) : remplacent la gamme froide du gabarit. */
+  --color-gray-50: #fbfcfa;
+  --color-gray-100: #f3f4f0;
+  --color-gray-200: #e6e9e4;
+  --color-gray-300: #d3d9d5;
+  --color-gray-400: #a9b3b0;
+  --color-gray-500: #7b8a90;
+  --color-gray-600: #5b6b72;
+  --color-gray-700: #43545c;
+  --color-gray-800: #2c3d46;
+  --color-gray-900: #1d3540;
+  --color-gray-950: #10202a;
+  --color-brand-50: #eef3f2;
+  --color-brand-100: #dce7e6;
+  --color-brand-200: #b7cdcb;
+  --color-brand-300: #8db1ae;
+  --color-brand-400: #5f8e8c;
+  --color-brand-500: #3e6e6e;
+  --color-brand-600: #1d3540;
+  --color-brand-700: #1a2f39;
+  --color-brand-800: #152833;
+  --color-brand-900: #10202a;
+  --color-brand-950: #0d1b23;
+
+  /* Surfaces à plat : bordure fine, pas d'ombre. Ombre réservée aux superpositions (menus, panneaux). */
+  --shadow-theme-xs: none;
+  --shadow-theme-sm: none;
+  --shadow-theme-md: 0 4px 12px -6px rgba(30, 29, 26, 0.18);
+  --shadow-theme-lg: 0 12px 28px -10px rgba(30, 29, 26, 0.22);
+  --shadow-focus-ring: 0 0 0 3px rgba(239, 199, 138, 0.6);
 
   --text-title-sm: 18px;
   --text-title-sm--line-height: 28px;
@@ -38,65 +61,91 @@
 
 /* Alias de rôles : les composants gardent des noms sémantiques (text-muted-foreground, bg-card…). */
 :root {
-  --background: #f9fafb;
-  --foreground: #1d2939;
-  --card: #ffffff;
-  --muted: #f2f4f7;
-  --muted-foreground: #667085;
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
-  --secondary: #f2f4f7;
-  --secondary-foreground: #344054;
-  --accent: #effaf8;
-  --accent-foreground: #115e59;
-  --destructive: #d92d20;
+  --background: #f3f4f0;
+  --foreground: #1d3540;
+  --card: #fbfcfa;
+  --muted: #eceee9;
+  --muted-foreground: #4f6168;
+  --primary: #1d3540;
+  --primary-foreground: #f3f4f0;
+  --secondary: #eceee9;
+  --secondary-foreground: #1d3540;
+  --accent: #e4ece9;
+  --accent-foreground: #152833;
+  --destructive: #a32d2d;
   --destructive-foreground: #ffffff;
-  --border: #e4e7ec;
-  --input: #667085;
-  --ring: #0f766e;
-  --signal: #b54708;
-  --success: #067647;
-  --warning: #b54708;
-  --disabled: #98a2b3;
-  /* Teintes sémantiques : étapes, statuts. Toujours doublées d'un libellé. L'indigo « en cours » reste distinct du sarcelle de marque. */
-  --tone-accent: #0f766e;
-  --tone-progress: #4338ca;
-  --tone-won: #067647;
-  --tone-lost: #b42318;
-  --tone-paused: #b54708;
-  --tint-accent: color-mix(in oklab, var(--tone-accent) 12%, var(--card));
-  --tint-progress: color-mix(in oklab, var(--tone-progress) 12%, var(--card));
-  --tint-won: color-mix(in oklab, var(--tone-won) 12%, var(--card));
-  --tint-lost: color-mix(in oklab, var(--tone-lost) 12%, var(--card));
-  --tint-paused: color-mix(in oklab, var(--tone-paused) 12%, var(--card));
+  --border: #d3d9d5;
+  --input: #5b6b72;
+  --ring: #1d3540;
+  --signal: #9a4a00;
+  --success: #257565;
+  --warning: #9a4a00;
+  --disabled: #7b8a90;
+  /* Teintes sémantiques : étapes, statuts. Toujours doublées d'un libellé. Le « en cours » reste distinct de l'encre de marque par sa teinte. */
+  --tone-accent: #1d3540;
+  --tone-progress: #5b5a9a;
+  --tone-won: #257565;
+  --tone-lost: #a32d2d;
+  --tone-paused: #9a4a00;
+  --tint-accent: color-mix(in oklab, var(--tone-accent) 10%, var(--card));
+  --tint-progress: color-mix(in oklab, var(--tone-progress) 10%, var(--card));
+  --tint-won: color-mix(in oklab, var(--tone-won) 10%, var(--card));
+  --tint-lost: color-mix(in oklab, var(--tone-lost) 10%, var(--card));
+  --tint-paused: color-mix(in oklab, var(--tone-paused) 10%, var(--card));
 }
 
 .dark {
-  --background: #101828;
-  --foreground: #f2f4f7;
-  --card: #1d2939;
-  --muted: #344054;
-  --muted-foreground: #98a2b3;
-  --primary: #14b8a6;
-  --primary-foreground: #042f2e;
-  --secondary: #344054;
-  --secondary-foreground: #f2f4f7;
-  --accent: #123b38;
-  --accent-foreground: #99f6e4;
-  --destructive: #f04438;
-  --destructive-foreground: #ffffff;
-  --border: #344054;
-  --input: #98a2b3;
-  --ring: #5eead4;
-  --signal: #fdb022;
-  --success: #75e0a7;
-  --warning: #fdb022;
-  --disabled: #667085;
-  --tone-accent: #5eead4;
-  --tone-progress: #a5b4fc;
-  --tone-won: #75e0a7;
-  --tone-lost: #fda29b;
-  --tone-paused: #fdb022;
+  --background: #152833;
+  --foreground: #f3f4f0;
+  --card: #1e3945;
+  --muted: #10202a;
+  --muted-foreground: #aab8bb;
+  --primary: #f3f4f0;
+  --primary-foreground: #0d1b23;
+  --secondary: #10202a;
+  --secondary-foreground: #f3f4f0;
+  --accent: #1e3945;
+  --accent-foreground: #f3f4f0;
+  --destructive: #f08a8a;
+  --destructive-foreground: #1a0d0d;
+  --border: #2b3e47;
+  --input: #aab8bb;
+  --ring: #f3f4f0;
+  --signal: #f0a06a;
+  --success: #4fb39c;
+  --warning: #f0a06a;
+  --disabled: #5b6b72;
+  --tone-accent: #8db1ae;
+  --tone-progress: #b9a6e6;
+  --tone-won: #4fb39c;
+  --tone-lost: #f0a3a3;
+  --tone-paused: #f0a06a;
+}
+
+/* Contraste élevé (préférence utilisateur, classe .contrast sur <html>) : bordures, texte et anneaux renforcés, en clair comme en sombre. */
+:root.contrast:not(.dark) {
+  --background: #ffffff;
+  --foreground: #0d1b22;
+  --card: #ffffff;
+  --muted: #eef0ec;
+  --muted-foreground: #2b3b43;
+  --border: #5d6d74;
+  --input: #3f5058;
+  --ring: #1d3540;
+  --disabled: #5d6d74;
+}
+:root.contrast.dark {
+  --background: #0d1b23;
+  --foreground: #ffffff;
+  --card: #10202a;
+  --muted: #1e3945;
+  --muted-foreground: #d5dedf;
+  --border: #8fa0a6;
+  --input: #c2cdd0;
+  --ring: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #0d1b23;
+  --disabled: #8fa0a6;
 }
 
 @theme inline {
@@ -130,10 +179,10 @@
   --color-tint-won: var(--tint-won);
   --color-tint-lost: var(--tint-lost);
   --color-tint-paused: var(--tint-paused);
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
 }
 
 @layer base {
@@ -156,17 +205,23 @@
     cursor: pointer;
   }
   h1 {
-    @apply font-semibold text-foreground;
+    @apply font-medium text-foreground;
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
     font-size: 24px;
     line-height: 32px;
   }
   h2 {
-    @apply font-semibold text-foreground;
+    @apply font-medium text-foreground;
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
     font-size: 20px;
     line-height: 30px;
   }
   h3 {
-    @apply font-semibold text-foreground;
+    @apply font-medium text-foreground;
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
     font-size: 16px;
     line-height: 24px;
   }

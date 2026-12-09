@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const CONTROL =
-  'w-full min-w-0 rounded-[10px] border border-gray-500 bg-white text-sm text-gray-800 shadow-theme-xs outline-hidden transition-colors placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 aria-invalid:border-red-500 aria-invalid:ring-3 aria-invalid:ring-red-500/20 dark:border-gray-400 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-500 dark:focus:border-brand-500/40 dark:disabled:bg-gray-800/50 dark:disabled:text-gray-500';
+  'w-full min-w-0 rounded-[10px] border border-gray-500 bg-white text-sm text-gray-800 shadow-theme-xs outline-hidden transition-colors placeholder:text-gray-600 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 aria-invalid:border-red-500 aria-invalid:ring-3 aria-invalid:ring-red-500/20 dark:border-gray-400 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-400 dark:focus:border-brand-500/40 dark:disabled:bg-gray-800/50 dark:disabled:text-gray-500';
 
 /** Identifiants et attributs d'accessibilité partagés par tous les champs. */
 function useFieldIds(id: string | undefined, description: string | undefined, error: string | undefined, invalid = false) {
@@ -21,7 +21,7 @@ function FieldFrame({ fieldId, label, helpId, description, error, hideLabel = fa
       </label>
       {children}
       {helpId && (
-        <p id={helpId} role={error ? 'alert' : undefined} className={cn('text-xs', error ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400')}>
+        <p id={helpId} role={error ? 'alert' : undefined} className={cn('text-xs', error ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400')}>
           {error ?? description}
         </p>
       )}
@@ -58,7 +58,7 @@ export function TextInput({ label, value, onChange, error, invalid, hideLabel, d
     <FieldFrame fieldId={fieldId} label={label} helpId={helpId} description={description} error={error} hideLabel={hideLabel}>
       {startIcon ? (
         <div className="relative">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-500 [&_svg]:size-4">{startIcon}</span>
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-600 [&_svg]:size-4">{startIcon}</span>
           {input}
         </div>
       ) : (
@@ -119,12 +119,12 @@ function ChoiceDropdown({ label, hideLabel, description, error, summary, childre
       <details className="group relative">
         <summary className={cn(CONTROL, 'flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-1.5 px-3 py-1.5')}>
           {summary}
-          <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-gray-500 transition-transform group-open:rotate-180" />
+          <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-gray-600 transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-1 grid max-h-56 gap-1 overflow-y-auto rounded-[10px] border border-gray-500 bg-white p-2 shadow-theme-md dark:border-gray-400 dark:bg-gray-900">{children}</div>
       </details>
       {helpId && (
-        <p id={helpId} role={error ? 'alert' : undefined} className={cn('text-xs', error ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-gray-400')}>
+        <p id={helpId} role={error ? 'alert' : undefined} className={cn('text-xs', error ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400')}>
           {error ?? description}
         </p>
       )}
@@ -158,7 +158,7 @@ export function Selector({ label, options, value, onChange, placeholder = 'Chois
       hideLabel={hideLabel}
       description={description}
       error={error}
-      summary={current ? <span className={CHIP}>{current.label}</span> : <span className="text-gray-400 dark:text-gray-500">{placeholder}</span>}
+      summary={current ? <span className={CHIP}>{current.label}</span> : <span className="text-gray-600 dark:text-gray-400">{placeholder}</span>}
     >
       <input
         type="search"
@@ -173,7 +173,7 @@ export function Selector({ label, options, value, onChange, placeholder = 'Chois
       <div role="radiogroup" aria-label={label} className="grid gap-1">
         <label className={OPTION_ROW}>
           <input type="radio" name={name} className="size-4 accent-brand-500" checked={!value} onChange={(event) => { onChange(''); event.currentTarget.closest('details')?.removeAttribute('open'); }} />
-          <span className="text-gray-500 dark:text-gray-400">{placeholder}</span>
+          <span className="text-gray-600 dark:text-gray-400">{placeholder}</span>
         </label>
         {visible.map((option) => (
           <label key={option.value} className={OPTION_ROW}>
@@ -189,7 +189,7 @@ export function Selector({ label, options, value, onChange, placeholder = 'Chois
             {option.label}
           </label>
         ))}
-        {visible.length === 0 && <p className="p-1 text-sm text-gray-500 dark:text-gray-400">Aucun résultat.</p>}
+        {visible.length === 0 && <p className="p-1 text-sm text-gray-600 dark:text-gray-400">Aucun résultat.</p>}
       </div>
     </ChoiceDropdown>
   );
@@ -221,7 +221,7 @@ export function MultiSelector({ label, options, value, onChange, placeholder = '
       error={error}
       summary={
         selected.length === 0 ? (
-          <span className="text-gray-400 dark:text-gray-500">{placeholder}</span>
+          <span className="text-gray-600 dark:text-gray-400">{placeholder}</span>
         ) : (
           selected.map((option) => (
             <span key={option.value} className={CHIP}>
@@ -232,7 +232,7 @@ export function MultiSelector({ label, options, value, onChange, placeholder = '
       }
     >
       {options.length === 0 ? (
-        <p className="p-1 text-sm text-gray-500 dark:text-gray-400">{emptyText}</p>
+        <p className="p-1 text-sm text-gray-600 dark:text-gray-400">{emptyText}</p>
       ) : (
         options.map((option) => (
           <label key={option.value} className={OPTION_ROW}>

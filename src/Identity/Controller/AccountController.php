@@ -57,13 +57,14 @@ final class AccountController extends AbstractController
             fields: [
                 'theme' => new Assert\Optional([new Assert\Choice(choices: ['light', 'dark', 'system'], message: 'Thème inconnu.')]),
                 'timezone' => new Assert\Optional([new Assert\Timezone(message: 'Fuseau horaire inconnu.')]),
+                'highContrast' => new Assert\Optional([new Assert\Type(type: 'bool', message: 'Préférence de contraste invalide.')]),
             ],
             allowExtraFields: false,
         ));
-        $user->updatePreferences(Scalar::string($data['timezone'] ?? $user->getTimezone()), Scalar::string($data['theme'] ?? $user->getTheme()));
+        $user->updatePreferences(Scalar::string($data['timezone'] ?? $user->getTimezone()), Scalar::string($data['theme'] ?? $user->getTheme()), (bool) ($data['highContrast'] ?? $user->isHighContrast()));
         $this->entityManager->flush();
 
-        return $this->json(['timezone' => $user->getTimezone(), 'theme' => $user->getTheme()]);
+        return $this->json(['timezone' => $user->getTimezone(), 'theme' => $user->getTheme(), 'highContrast' => $user->isHighContrast()]);
     }
 
     #[Route('/api/account', name: 'api_account_delete', methods: ['DELETE'])]

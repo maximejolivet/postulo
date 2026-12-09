@@ -9,7 +9,7 @@ const BASE =
   'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-transparent text-sm font-medium transition-colors outline-hidden select-none focus-visible:ring-3 focus-visible:ring-brand-500/20 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-500 text-white shadow-theme-xs hover:bg-brand-600',
+  primary: 'bg-primary text-primary-foreground shadow-theme-xs hover:bg-brand-700 dark:hover:bg-gray-200',
   secondary: 'border-gray-300 bg-white text-gray-700 shadow-theme-xs hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/60',
   ghost: 'text-gray-700 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-white',
   warning: 'bg-amber-500 text-gray-900 shadow-theme-xs hover:bg-amber-600',

@@ -8,9 +8,9 @@ namespace App\Company\Enum;
 enum CompanyType: string
 {
     case Esn = 'ESN';
-    case Agence = 'agence';
-    case Editeur = 'éditeur';
-    case ClientFinal = 'client final';
-    case Cabinet = 'cabinet';
-    case Autre = 'autre';
+    case Agence = 'Agence';
+    case Editeur = 'Éditeur';
+    case ClientFinal = 'Client final';
+    case Cabinet = 'Cabinet';
+    case Autre = 'Autre';
 }

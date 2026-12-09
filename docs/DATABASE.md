@@ -68,7 +68,7 @@ Le diagramme omet les colonnes et les tables de liaison secondaires. `MESSAGE_TE
 | id | BIGINT | PK |
 | owner_id | BIGINT | NOT NULL, FK `app_user` ON DELETE CASCADE |
 | name | VARCHAR(200) | NOT NULL |
-| type | VARCHAR(30) | NOT NULL (`ESN`, `agence`, `éditeur`, `client final`, `cabinet`, `autre`) |
+| type | VARCHAR(30) | NOT NULL (`ESN`, `Agence`, `Éditeur`, `Client final`, `Cabinet`, `Autre`) |
 | website | VARCHAR(2048) | NULL |
 | sector | VARCHAR(120) | NULL |
 | city, country | VARCHAR(120) | NULL |
@@ -156,7 +156,7 @@ Données initiales : le pipeline de CLAUDE.md, créé à l'inscription du compte
 | kanban_position | INT | NOT NULL (ordre dans la colonne, BR-16) |
 | sent_on | DATE | NULL (BR-08). Date non future vérifiée côté applicatif |
 | notes | LONGTEXT | NULL |
-| closing_reason | VARCHAR(30) | NULL (`refus entreprise`, `abandon candidat`, `offre retirée`, `embauche`, `autre`) |
+| closing_reason | VARCHAR(30) | NULL (`refus entreprise`, `abandon candidat`, `offre retirée`, `ghosting`, `embauche`, `autre`) |
 | closed_at | DATETIME | NULL, renseigné avec la clôture (BR-19) |
 | archived_at | DATETIME | NULL (BR-48) |
 | created_at, updated_at | DATETIME | NOT NULL |

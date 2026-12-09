@@ -10,7 +10,7 @@ function application(id: string, title: string, stageId: string, stageLabel: str
     id,
     title,
     jobOffer: null,
-    company: { id: '10', name: 'Acme' },
+    company: { id: '10', name: 'Acme', hasLogo: false, updatedAt: '2026-01-01T00:00:00+00:00' },
     endClientCompany: null,
     stage: { id: stageId, label: stageLabel, category: 'ouverte' },
     origin: 'spontanée',

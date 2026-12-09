@@ -520,7 +520,7 @@ final class ApplicationController extends AbstractController
             'needsFollowUp' => \in_array((string) $application->getId(), $followUpIds, true),
             'id' => $application->getId(),
             'title' => $application->getTitle(),
-            'company' => ['id' => $application->getCompany()->getId(), 'name' => $application->getCompany()->getName()],
+            'company' => ['id' => $application->getCompany()->getId(), 'name' => $application->getCompany()->getName(), 'hasLogo' => $application->getCompany()->hasLogo(), 'updatedAt' => $application->getCompany()->getUpdatedAt()->format(\DATE_ATOM)],
             'endClientCompany' => $application->getEndClientCompany() ? ['id' => $application->getEndClientCompany()->getId(), 'name' => $application->getEndClientCompany()->getName()] : null,
             'stage' => ['id' => $application->getStage()->getId(), 'label' => $application->getStage()->getLabel(), 'category' => $application->getStage()->getCategory()->value],
             'origin' => $application->getOrigin()->value,

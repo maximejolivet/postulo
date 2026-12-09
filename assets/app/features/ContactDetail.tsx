@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { Badge } from '@/components/ui/surfaces';
+import { EMPTY_VALUE } from '@/components/admin/empty-value';
 import { Heading } from '@/components/ui/typography';
 import { Text } from '@/components/ui/typography';
 import { ApiError, apiRequest } from '../api';
@@ -40,9 +41,9 @@ export function ContactDetail({ contact }: { contact: Contact }) {
 
   const properties: { label: string; value: ReactNode }[] = [
     { label: 'Entreprise', value: contact.company.name },
-    { label: 'Fonction', value: contact.jobTitle ?? '—' },
-    { label: 'Email', value: contact.email ? <a href={`mailto:${contact.email}`} className="break-all text-primary underline-offset-4 hover:underline">{contact.email}</a> : '—' },
-    { label: 'Téléphone', value: contact.phone ?? '—' },
+    { label: 'Fonction', value: contact.jobTitle ?? EMPTY_VALUE },
+    { label: 'Email', value: contact.email ? <a href={`mailto:${contact.email}`} className="break-all text-primary underline-offset-4 hover:underline">{contact.email}</a> : EMPTY_VALUE },
+    { label: 'Téléphone', value: contact.phone ?? EMPTY_VALUE },
     {
       label: 'LinkedIn',
       value: contact.linkedinUrl ? (
@@ -50,7 +51,7 @@ export function ContactDetail({ contact }: { contact: Contact }) {
           Ouvrir le profil<span className="sr-only"> (nouvelle fenêtre)</span>
         </a>
       ) : (
-        '—'
+        EMPTY_VALUE
       ),
     },
   ];

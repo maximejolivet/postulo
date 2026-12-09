@@ -32,6 +32,12 @@ export interface NamedRef {
   name: string;
 }
 
+/** Entreprise résumée avec son logo (offres et candidatures). */
+export interface CompanyRef extends NamedRef {
+  hasLogo: boolean;
+  updatedAt: string;
+}
+
 export interface Company {
   id: string;
   name: string;
@@ -58,7 +64,7 @@ export interface Contact {
   displayName: string;
   lastName: string;
   firstName: string | null;
-  company: NamedRef;
+  company: CompanyRef;
   jobTitle: string | null;
   email: string | null;
   phone: string | null;
@@ -70,7 +76,7 @@ export interface Contact {
 export interface JobOffer {
   id: string;
   title: string;
-  company: NamedRef;
+  company: CompanyRef;
   sourceUrl: string | null;
   description: string | null;
   location: string | null;
@@ -113,7 +119,7 @@ export interface Stage extends StageRef {
 export interface ApplicationSummary {
   id: string;
   title: string;
-  company: NamedRef;
+  company: CompanyRef;
   endClientCompany: NamedRef | null;
   stage: StageRef;
   origin: string;

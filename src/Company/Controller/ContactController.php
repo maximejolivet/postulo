@@ -176,7 +176,7 @@ final class ContactController extends AbstractController
             'displayName' => $contact->getDisplayName(),
             'lastName' => $contact->getLastName(),
             'firstName' => $contact->getFirstName(),
-            'company' => ['id' => $contact->getCompany()->getId(), 'name' => $contact->getCompany()->getName()],
+            'company' => ['id' => $contact->getCompany()->getId(), 'name' => $contact->getCompany()->getName(), 'hasLogo' => $contact->getCompany()->hasLogo(), 'updatedAt' => $contact->getCompany()->getUpdatedAt()->format(\DATE_ATOM)],
             'jobTitle' => $contact->getJobTitle(),
             'email' => $contact->getEmail(),
             'phone' => $contact->getPhone(),

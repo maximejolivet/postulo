@@ -5,12 +5,14 @@ import { sanitizeRichText } from '@/lib/rich-text';
 import { formatDate } from '@/lib/dates';
 import { Badge } from '@/components/ui/surfaces';
 import { ContactDetail } from './ContactDetail';
+import { CompanyName } from './CompanyName';
 import { OfferDocuments } from './OfferDocuments';
 import { CompanyDetail, logoUrl } from './CompanyDetail';
 import { CompanyDuplicates } from './CompanyDuplicates';
 import { Building2, Handshake, Users } from 'lucide-react';
 import { COMPANY_TYPES, CONTRACT_TYPES, companyTypeTag, contractTag, label } from '../referential';
 import type { Company, Contact, JobOffer } from '../types';
+import { EMPTY_VALUE } from '@/components/admin/empty-value';
 
 export function CompaniesPage() {
   return (
@@ -36,7 +38,7 @@ export function CompaniesPage() {
           ),
         },
         { label: 'Type', render: (c) => c.type, sortValue: (c) => c.type, cell: (c) => <Badge variant={companyTypeTag(c.type)} label={label(c.type)} /> },
-        { label: 'Ville', render: (c) => c.city ?? '—', sortValue: (c) => c.city },
+        { label: 'Ville', render: (c) => c.city ?? '—', sortValue: (c) => c.city, cell: (c) => c.city ?? EMPTY_VALUE },
       ]}
       card={{
         title: (c) => c.name,
@@ -103,10 +105,11 @@ export function ContactsPage() {
           label: 'Entreprise',
           render: (c) => c.company?.name ?? '—',
           sortValue: (c) => c.company?.name ?? null,
-          cell: (c) => (c.company ? <Link to={`/entreprises?id=${c.company.id}`} className="underline-offset-4 hover:underline">{c.company.name}</Link> : <span className="text-muted-foreground">—</span>),
+          cell: (c) => (c.company ? <CompanyName company={c.company} link /> : EMPTY_VALUE),
         },
-        { label: 'Fonction', render: (c) => c.jobTitle ?? '—', sortValue: (c) => c.jobTitle },
-        { label: 'Email', render: (c) => c.email ?? '—', sortValue: (c) => c.email },
+        { label: 'Fonction', render: (c) => c.jobTitle ?? '—', sortValue: (c) => c.jobTitle, cell: (c) => c.jobTitle ?? EMPTY_VALUE },
+        { label: 'Email', render: (c) => c.email ?? '—', sortValue: (c) => c.email, cell: (c) => c.email ?? EMPTY_VALUE },
+        { label: 'Téléphone', render: (c) => c.phone ?? '—', sortValue: (c) => c.phone, cell: (c) => c.phone ?? EMPTY_VALUE },
       ]}
       fields={[
         { name: 'lastName', label: 'Nom', required: true },
@@ -157,10 +160,10 @@ export function OffersPage() {
           label: 'Entreprise',
           render: (o) => o.company.name,
           sortValue: (o) => o.company.name,
-          cell: (o) => <Link to={`/entreprises?id=${o.company.id}`} className="underline-offset-4 hover:underline">{o.company.name}</Link>,
+          cell: (o) => <CompanyName company={o.company} link />,
         },
-        { label: 'Contrat', render: (o) => label(o.contractType), sortValue: (o) => o.contractType, cell: (o) => (o.contractType ? <Badge variant={contractTag(o.contractType)} label={label(o.contractType)} /> : <span className="text-muted-foreground">—</span>) },
-        { label: 'Lieu', render: (o) => o.location ?? '—', sortValue: (o) => o.location },
+        { label: 'Contrat', render: (o) => label(o.contractType), sortValue: (o) => o.contractType, cell: (o) => (o.contractType ? <Badge variant={contractTag(o.contractType)} label={label(o.contractType)} /> : EMPTY_VALUE) },
+        { label: 'Lieu', render: (o) => o.location ?? '—', sortValue: (o) => o.location, cell: (o) => o.location ?? EMPTY_VALUE },
         { label: 'Publiée le', render: (o) => formatDate(o.publishedOn), sortValue: (o) => o.publishedOn },
         {
           label: 'Annonce',
@@ -171,22 +174,27 @@ export function OffersPage() {
                 Ouvrir l’annonce<span className="sr-only"> (nouvelle fenêtre)</span>
               </a>
             ) : (
-              <span className="text-muted-foreground">—</span>
+              EMPTY_VALUE
             ),
         },
       ]}
       card={{
         title: (o) => o.title,
-        meta: (o) => [o.company.name, o.location].filter(Boolean).join(' · '),
+        meta: (o) => (
+          <>
+            <CompanyName company={o.company} />
+            {o.location ? ` · ${o.location}` : ''}
+          </>
+        ),
         body: (o) => (o.announcedSalaryMin || o.announcedSalaryMax ? <p className="tabular-nums">{[o.announcedSalaryMin, o.announcedSalaryMax].filter(Boolean).join(' – ')} {o.currency} brut annuel</p> : null),
         details: (o) => (
           <>
           <dl className="grid gap-3">
             <div><dt className="text-muted-foreground">Entreprise</dt><dd>{o.company.name}</dd></div>
-            <div><dt className="text-muted-foreground">Contrat</dt><dd>{o.contractType ? label(o.contractType) : '—'}</dd></div>
-            <div><dt className="text-muted-foreground">Lieu</dt><dd>{o.location ?? '—'}</dd></div>
-            <div><dt className="text-muted-foreground">Salaire annoncé</dt><dd className="tabular-nums">{o.announcedSalaryMin || o.announcedSalaryMax ? `${[o.announcedSalaryMin, o.announcedSalaryMax].filter(Boolean).join(' – ')} ${o.currency} brut annuel` : '—'}</dd></div>
-            <div><dt className="text-muted-foreground">Annonce</dt><dd>{o.sourceUrl ? <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline-offset-4 hover:underline">Ouvrir l’annonce<span className="sr-only"> (nouvelle fenêtre)</span></a> : '—'}</dd></div>
+            <div><dt className="text-muted-foreground">Contrat</dt><dd>{o.contractType ? label(o.contractType) : EMPTY_VALUE}</dd></div>
+            <div><dt className="text-muted-foreground">Lieu</dt><dd>{o.location ?? EMPTY_VALUE}</dd></div>
+            <div><dt className="text-muted-foreground">Salaire annoncé</dt><dd className="tabular-nums">{o.announcedSalaryMin || o.announcedSalaryMax ? `${[o.announcedSalaryMin, o.announcedSalaryMax].filter(Boolean).join(' – ')} ${o.currency} brut annuel` : EMPTY_VALUE}</dd></div>
+            <div><dt className="text-muted-foreground">Annonce</dt><dd>{o.sourceUrl ? <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline-offset-4 hover:underline">Ouvrir l’annonce<span className="sr-only"> (nouvelle fenêtre)</span></a> : EMPTY_VALUE}</dd></div>
             {o.description && <div><dt className="text-muted-foreground">Description</dt><dd className="[&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3" dangerouslySetInnerHTML={{ __html: sanitizeRichText(o.description) }} /></div>}
           </dl>
           <OfferDocuments offer={o} />

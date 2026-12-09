@@ -19,6 +19,7 @@ final class PipelineStageSeeder
     public const DEFAULT_STAGES = [
         ['Entreprise identifiée', StageCategory::Ouverte],
         ['À contacter', StageCategory::Ouverte],
+        ['Dossier de compétences', StageCategory::Ouverte],
         ['Candidature envoyée', StageCategory::Ouverte],
         ['En attente de réponse', StageCategory::Ouverte],
         ['Premier échange RH', StageCategory::Ouverte],
@@ -33,8 +34,8 @@ final class PipelineStageSeeder
         ['En pause / vivier', StageCategory::Suspendue],
     ];
 
-    /** Position de « Candidature envoyée » dans le pipeline initial (CLAUDE.md). */
-    public const LAST_PRE_SEND_POSITION = 2;
+    /** Position de « Candidature envoyée » dans le pipeline initial : pas de date d'envoi requise jusqu'ici. */
+    public const LAST_PRE_SEND_POSITION = 3;
 
     public function __construct(
         private readonly PipelineStageRepository $stages,

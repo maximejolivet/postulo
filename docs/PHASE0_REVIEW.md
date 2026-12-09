@@ -33,7 +33,7 @@ Ce document accompagne la phase 0. Il liste ce qui doit être **validé par l'ut
 | I-18 | Versions | « Choisir et documenter les versions exactes après vérification » : c'est une tâche de phase 1, mais la phase 0 ne peut pas figer les versions sans vérification. | Versions reportées en phase 1 (DEC-009). Aucune version n'est annoncée dans les documents de phase 0. |
 | I-19 | Portfolio et données personnelles | Le projet doit servir de portfolio, mais il traite des données personnelles réelles. | Données de démonstration fictives uniquement (TECH-06). Mode démo à envisager. |
 | I-20 | Champs calculés du Kanban | « Dernier échange », « prochaine action » et « priorité » sur la carte ne sont pas définis (la priorité n'a pas de valeurs). | Dernier échange = dernière activité `occurred_at`. Prochaine action = tâche à faire la plus proche. Priorité : `basse`, `normale`, `haute` (BR-14). |
-| I-21 | Étapes pré-envoi | Une candidature peut-elle exister avant envoi ? | Oui : « Entreprise identifiée » et « À contacter » sont des étapes ouvertes sans `sent_on` (BR-21). |
+| I-21 | Étapes pré-envoi | Une candidature peut-elle exister avant envoi ? | Oui : « Entreprise identifiée » et « À contacter » sont des étapes ouvertes sans `sent_on` (BR-21). Mise à jour : « Dossier de compétences » s'ajoute à ces étapes (position 2 du pipeline initial). |
 | I-22 | Étape et date d'envoi | « Candidature envoyée » (étape) et `sent_on` (date) peuvent se contredire. | Pas de synchronisation automatique ; avertissement non bloquant (BR-22). Décision possible : renseigner `sent_on` automatiquement au passage à l'étape (D-08). |
 
 ## 3. Améliorations proposées

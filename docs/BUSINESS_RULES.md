@@ -28,7 +28,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
   - canal : `LinkedIn`, `email`, `site carrière`, `téléphone`, `autre` ;
   - mode de recrutement : `sur profil`, `sur mission`, `direct`, `inconnu`.
 - **BR-13 Client final (ESN, cabinet).** Une candidature peut référencer une entreprise « client final » facultative. Elle doit être différente de l'entreprise recruteuse (contrainte d'intégrité). `[À VALIDER]` D-06
-- **BR-14 Priorité.** Valeurs : `basse`, `normale`, `haute`. Valeur par défaut : `normale`.
+- **BR-14 Priorité.** Valeurs : `basse`, `normale`, `haute`. Valeur par défaut d'une nouvelle candidature : `haute`.
 
 ## 4. Pipeline et étapes
 
@@ -50,7 +50,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
   - Une candidature non clôturée ne peut pas être réaffectée vers une étape de clôture (gagnée ou perdue).
   - Au moins une étape active doit subsister.
   - La désactivation masque l'étape du Kanban mais conserve l'historique. Une étape désactivée peut être réactivée.
-- **BR-21 Étapes pré-envoi.** « Entreprise identifiée » et « À contacter » sont des étapes ouvertes qui peuvent précéder l'envoi. Elles ne requièrent pas de `sent_on`.
+- **BR-21 Étapes pré-envoi.** « Entreprise identifiée », « À contacter » et « Dossier de compétences » sont des étapes ouvertes qui peuvent précéder l'envoi. Elles ne requièrent pas de `sent_on` (et « Candidature envoyée » non plus, dans le pipeline initial).
 - **BR-22 Cohérence envoi / étape.** Si l'étape courante est au-delà de « Candidature envoyée » et que `sent_on` est vide, l'interface affiche un avertissement non bloquant.
 
 ## 5. Historique et activités

@@ -16,7 +16,7 @@ const contact: Contact = {
   displayName: 'Dupont Marie',
   lastName: 'Dupont',
   firstName: 'Marie',
-  company: { id: '1', name: 'Acme' },
+  company: { id: '1', name: 'Acme', hasLogo: false, updatedAt: '2026-01-01T00:00:00+00:00' },
   jobTitle: 'Responsable recrutement',
   email: 'marie@example.test',
   phone: null,

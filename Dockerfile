@@ -15,7 +15,7 @@ RUN install-php-extensions pdo_mysql intl opcache zip
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 ENV APP_ENV=prod \
-    SERVER_NAME=:80 \
+    SERVER_NAME=http://:8080 \
     COMPOSER_ALLOW_SUPERUSER=1
 WORKDIR /app
 
@@ -29,4 +29,10 @@ RUN composer dump-autoload --classmap-authoritative --no-dev \
  && mkdir -p var/storage/documents \
  && chown -R www-data:www-data var
 
-EXPOSE 80
+# Caddy (FrankenPHP) écrit son état dans /data et /config : à donner à l'utilisateur non root.
+RUN mkdir -p /data /config && chown -R www-data:www-data /data /config
+
+# Processus non root : une faille dans PHP ou FrankenPHP ne donne pas root dans le conteneur.
+USER www-data
+
+EXPOSE 8080

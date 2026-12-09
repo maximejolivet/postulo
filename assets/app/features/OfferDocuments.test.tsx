@@ -9,7 +9,7 @@ vi.mock('../api', () => ({ apiRequest: (...args: unknown[]) => apiRequest(...arg
 const offer: JobOffer = {
   id: '7',
   title: 'Développeur PHP',
-  company: { id: '1', name: 'Acme' },
+  company: { id: '1', name: 'Acme', hasLogo: false, updatedAt: '2026-01-01T00:00:00+00:00' },
   sourceUrl: null,
   description: null,
   location: null,

@@ -112,6 +112,7 @@ Propositions d'amélioration des pages. Priorité et phase proposées ; les crit
 | US-503 | P1 | 3 | En tant qu'utilisateur, je lance une recherche globale (Ctrl/Cmd + K) sur mes candidatures, entreprises et contacts. | BR-01, BR-67, UC-22, ARCHITECTURE §16 |
 | US-504 | P2 | 2 | En tant qu'utilisateur, je consulte la fiche d'une entreprise avec ses candidatures actives, ses contacts et son dernier échange. | BR-04, UC-02, UC-23 |
 | US-505 | P2 | 4 | En tant qu'utilisateur, je copie des modèles de messages (relance, remerciement) avec variables comme `{entreprise}`. Aucun envoi automatique. | CLAUDE.md, UC-24 |
+| US-506 | P2 | 2 | En tant qu'utilisateur, j'associe un logo carré à une entreprise, affiché devant son nom dans les listes et tableaux (candidatures, offres, contacts). Réalisée. | UC-02 |
 
 ## Dette et tâches techniques transverses
 

@@ -69,7 +69,7 @@ class Application
     private PipelineStage $stage;
 
     #[ORM\Column(type: 'string', enumType: Priority::class, length: 10)]
-    private Priority $priority = Priority::Normale;
+    private Priority $priority = Priority::Haute;
 
     #[ORM\Column(name: 'kanban_position', type: Types::INTEGER)]
     private int $kanbanPosition = 0;

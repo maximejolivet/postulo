@@ -10,7 +10,7 @@ export function initialsOf(name: string): string {
 
 interface CompanyLogoProps {
   name: string;
-  size?: 'sm' | 'lg';
+  size?: 'xs' | 'sm' | 'lg';
   className?: string;
   /** URL du logo importé ; à défaut, les initiales du nom. */
   src?: string | null;
@@ -23,7 +23,7 @@ export function CompanyLogo({ name, size = 'sm', className, src }: CompanyLogoPr
       aria-hidden="true"
       className={cn(
         'grid aspect-square shrink-0 place-items-center overflow-hidden rounded-sm border border-border bg-card font-heading font-semibold text-foreground',
-        size === 'lg' ? 'size-14 text-xl' : 'size-10 text-sm',
+        size === 'lg' ? 'size-14 text-xl' : size === 'xs' ? 'size-6 text-[0.625rem]' : 'size-10 text-sm',
         className,
       )}
     >

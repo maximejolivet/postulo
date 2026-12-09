@@ -61,7 +61,7 @@ final class AdminApiTest extends ApiTestCase
         self::assertSame(201, $created['status']);
 
         $this->loginAs($this->userByEmail('nouveau@example.test'));
-        self::assertCount(14, $this->api('GET', '/api/pipeline-stages')['data'], 'pipeline initial créé');
+        self::assertCount(15, $this->api('GET', '/api/pipeline-stages')['data'], 'pipeline initial créé (15 étapes, dont « Dossier de compétences »)');
     }
 
     public function testAdminCannotSetOtherUsersPasswordAndDeletesOtherAccountsOnly(): void
@@ -70,10 +70,10 @@ final class AdminApiTest extends ApiTestCase
         $admin = $this->admin();
         $this->loginAs($admin);
 
-        // BR-02 : pas de réinitialisation du mot de passe d'un autre compte depuis le web (CLI app:user:password uniquement).
+        // BR-01 : pas de réinitialisation du mot de passe d'un autre compte depuis le web (CLI app:user:password uniquement).
         self::assertSame(404, $this->api('PUT', '/api/admin/accounts/'.$ada->getId().'/password', ['password' => 'nouveau-mot-de-passe-1'])['status']);
 
-        self::assertSame(422, $this->api('DELETE', '/api/admin/accounts/'.$admin->getId(), ['confirm' => true])['status'], 'pas d’auto-suppression');
+        self::assertSame(422,$this->api('DELETE', '/api/admin/accounts/'.$admin->getId(), ['confirm' => true])['status'], 'pas d’auto-suppression');
         self::assertSame(422, $this->api('DELETE', '/api/admin/accounts/'.$ada->getId(), [])['status'], 'confirmation requise');
         self::assertSame(204, $this->api('DELETE', '/api/admin/accounts/'.$ada->getId(), ['confirm' => true])['status']);
         self::assertNull($this->entityManager->getRepository(User::class)->findOneBy(['email' => 'ada@example.test']));

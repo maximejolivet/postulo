@@ -20,6 +20,8 @@ import { ApiError, apiRequest } from '../api';
 import { applicationStatusLabel, CLOSING_REASONS, closesApplication, label, ORIGINS, originTag, PRIORITIES, priorityTag, stageTag, statusTag } from '../referential';
 import type { ApplicationSummary, BoardColumn, Page, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
+import { CompanyName } from './CompanyName';
+import { EMPTY_VALUE } from '@/components/admin/empty-value';
 import { KanbanBoard, type MoveRequest } from './KanbanBoard';
 
 import { formatDate } from '@/lib/dates';
@@ -284,7 +286,6 @@ export function ApplicationsPage() {
             <Selector label="Étape" options={[{ value: '', label: 'Toutes' }, ...stages.map((stage) => ({ value: stage.id, label: stage.label }))]} value={filters.stage} onChange={(value) => setFilters({ ...filters, stage: value ?? '' })} />
           </div>
         </div>
-        <SavedFiltersBar query={currentQuery} onApply={applyQuery} onAnnounce={setAnnouncement} />
         {showFilters && (
           <div id="filtres-avances" className="grid gap-3">
             <FilterChips label="Statut" options={STATUS_CHIPS} value={filters.status} onChange={(value) => setFilters({ ...filters, status: value })} />
@@ -292,6 +293,7 @@ export function ApplicationsPage() {
             <FilterChips label="Type" options={ORIGIN_CHIPS} value={filters.origin} onChange={(value) => setFilters({ ...filters, origin: value })} />
             <FilterChips label="Relance" options={FOLLOW_UP_CHIPS} value={filters.followUpOnly ? 'relance' : ''} onChange={(value) => setFilters({ ...filters, followUpOnly: value === 'relance' })} />
             {view !== 'board' && <FilterChips label="Archives" options={ARCHIVE_CHIPS} value={showArchived ? 'archivees' : ''} onChange={(value) => setShowArchived(value === 'archivees')} />}
+            <SavedFiltersBar query={currentQuery} onApply={applyQuery} onAnnounce={setAnnouncement} />
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm text-muted-foreground">
@@ -552,7 +554,7 @@ function ApplicationTable({
                 <Badge variant="neutral" label="Sans offre" />
               )}
             </TableCell>
-            <TableCell><Link to={`/entreprises?id=${row.company.id}`} className="underline-offset-4 hover:underline">{row.company.name}</Link></TableCell>
+            <TableCell><CompanyName company={row.company} link /></TableCell>
             <TableCell><Badge variant={stageTag(row.stage.category)} label={row.stage.label} /></TableCell>
             <TableCell>
               <span className="flex flex-wrap gap-1.5">
@@ -598,7 +600,7 @@ function ApplicationCards({ rows, noneAtAll, onCreate, resetKey }: { rows: Appli
                   </Heading>
                   {row.needsFollowUp && <Badge variant="warning" label="À relancer" />}
                 </div>
-                <Text tone="secondary">{row.company.name}</Text>
+                <Text tone="secondary"><CompanyName company={row.company} /></Text>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant={stageTag(row.stage.category)} label={row.stage.label} />
                   <Badge variant={originTag(row.origin)} label={label(row.origin)} />
@@ -633,7 +635,7 @@ function ApplicationCards({ rows, noneAtAll, onCreate, resetKey }: { rows: Appli
         <PropertyList
           items={[
             { label: 'Entreprise', value: selected.company.name },
-            { label: 'Client final', value: selected.endClientCompany?.name ?? '—' },
+            { label: 'Client final', value: selected.endClientCompany?.name ?? EMPTY_VALUE },
             { label: 'Étape', value: selected.stage.label },
             { label: 'Statut', value: applicationStatusLabel(selected) },
             { label: 'Origine', value: label(selected.origin) },

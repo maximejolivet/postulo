@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Selector } from '@/components/ui/fields';
 import { cn } from '@/lib/utils';
 import { categoryLabel, categoryTone, label, originTag } from '../referential';
+import { CompanyName } from './CompanyName';
 
 /** Classes complètes : Tailwind ne compile pas les classes construites dynamiquement. */
 const TONE_BORDER = { progress: 'border-t-tone-progress', paused: 'border-t-tone-paused', won: 'border-t-tone-won', lost: 'border-t-tone-lost' } as const;
@@ -145,7 +146,7 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
               <Button ref={setHandleRef} type="button" variant="ghost" isIconOnly icon={<GripVertical />} {...attributes} {...listeners} label={`Déplacer « ${application.title} » (glisser)`} />
             </span>
           </div>
-          <Text tone="secondary">{application.company.name}</Text>
+          <Text tone="secondary"><CompanyName company={application.company} /></Text>
           <div className="flex flex-wrap gap-1.5">
             <Badge variant={originTag(application.origin)} label={label(application.origin)} />
             {application.priority === 'haute' && <Badge variant="red" label="Priorité haute" />}

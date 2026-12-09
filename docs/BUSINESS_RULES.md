@@ -46,8 +46,10 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
   - `perdue` : « Refusé », « Abandonné ».
 - **BR-19 Candidature clôturée.** Une candidature est clôturée si son étape est de catégorie `gagnée` ou `perdue`. Elle exige un motif de clôture : `refus entreprise`, `abandon candidat`, `offre retirée`, `embauche`, `autre`. Le motif est conservé à la réouverture mais n'est affiché que si la candidature est clôturée.
 - **BR-20 Étapes configurables.** L'utilisateur peut renommer, réordonner, ajouter et désactiver des étapes.
-  - Une étape utilisée par au moins une candidature ne peut pas être supprimée sans réaffectation explicite vers une autre étape.
-  - La désactivation masque l'étape du Kanban mais conserve l'historique.
+  - Une étape n'est jamais supprimée définitivement : elle se désactive. Une étape utilisée par au moins une candidature ne peut être désactivée sans réaffectation explicite vers une autre étape active ; chaque réaffectation est tracée dans l'historique (BR-16).
+  - Une candidature non clôturée ne peut pas être réaffectée vers une étape de clôture (gagnée ou perdue).
+  - Au moins une étape active doit subsister.
+  - La désactivation masque l'étape du Kanban mais conserve l'historique. Une étape désactivée peut être réactivée.
 - **BR-21 Étapes pré-envoi.** « Entreprise identifiée » et « À contacter » sont des étapes ouvertes qui peuvent précéder l'envoi. Elles ne requièrent pas de `sent_on`.
 - **BR-22 Cohérence envoi / étape.** Si l'étape courante est au-delà de « Candidature envoyée » et que `sent_on` est vide, l'interface affiche un avertissement non bloquant.
 

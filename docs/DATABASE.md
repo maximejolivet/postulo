@@ -123,6 +123,7 @@ Index : `(owner_id)`, `(owner_id, source_url)` pour la détection de doublon.
 | position | smallint | NOT NULL, CHECK ≥ 0 |
 | category | varchar(12) | NOT NULL, CHECK ∈ {`ouverte`, `suspendue`, `gagnée`, `perdue`} |
 | archived_at | timestamptz | NULL (désactivation, BR-20) |
+| sent_date_required | boolean | NOT NULL, défaut `true` ; `false` pour les étapes pré-envoi (positions 0 à 2 du pipeline initial). Avertissement BR-22 |
 | created_at, updated_at | timestamptz | NOT NULL |
 
 Contraintes : `UNIQUE (owner_id, position) DEFERRABLE INITIALLY DEFERRED` (réordonnancement en une transaction) ; index unique partiel `(owner_id, lower(label)) WHERE archived_at IS NULL`.

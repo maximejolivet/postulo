@@ -33,6 +33,9 @@ final class PipelineStageSeeder
         ['En pause / vivier', StageCategory::Suspendue],
     ];
 
+    /** Position de « Candidature envoyée » dans le pipeline initial (CLAUDE.md). */
+    public const LAST_PRE_SEND_POSITION = 2;
+
     public function __construct(
         private readonly PipelineStageRepository $stages,
         private readonly EntityManagerInterface $entityManager,
@@ -45,7 +48,8 @@ final class PipelineStageSeeder
             return;
         }
         foreach (self::DEFAULT_STAGES as $position => [$label, $category]) {
-            $this->entityManager->persist(new PipelineStage($owner, $label, $position, $category));
+            // Les trois premières étapes (jusqu'à « Candidature envoyée » incluse) ne réclament pas de date d'envoi.
+            $this->entityManager->persist(new PipelineStage($owner, $label, $position, $category, $position > self::LAST_PRE_SEND_POSITION));
         }
         $this->entityManager->flush();
     }

@@ -188,7 +188,7 @@ Critères :
 
 Critères :
 - Modifier le nom, le fuseau horaire et le thème.
-- Gérer les étapes : renommer, réordonner, ajouter, désactiver ; supprimer une étape utilisée exige une réaffectation (BR-20).
+- Gérer les étapes : renommer, réordonner, ajouter, désactiver ; désactiver une étape utilisée exige une réaffectation vers une étape active (BR-20) ; pas de suppression définitive.
 - Le changement de fuseau réaffiche les instants dans le nouveau fuseau sans modifier les données.
 
 ### UC-19 Données du compte (P1, Phase 4)

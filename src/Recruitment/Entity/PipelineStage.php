@@ -38,12 +38,17 @@ class PipelineStage
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $archivedAt = null;
 
-    public function __construct(User $owner, string $label, int $position, StageCategory $category)
+    /** Avertissement BR-22 : une candidature à cette étape doit avoir une date d'envoi. */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $sentDateRequired = true;
+
+    public function __construct(User $owner, string $label, int $position, StageCategory $category, bool $sentDateRequired = true)
     {
         $this->owner = $owner;
         $this->label = $label;
         $this->position = $position;
         $this->category = $category;
+        $this->sentDateRequired = $sentDateRequired;
     }
 
     public function getId(): ?string { return $this->id; }
@@ -53,7 +58,9 @@ class PipelineStage
     public function getCategory(): StageCategory { return $this->category; }
     public function getArchivedAt(): ?\DateTimeImmutable { return $this->archivedAt; }
     public function isActive(): bool { return null === $this->archivedAt; }
+    public function isSentDateRequired(): bool { return $this->sentDateRequired; }
 
+    public function setSentDateRequired(bool $required): void { $this->sentDateRequired = $required; }
     public function rename(string $label): void { $this->label = $label; }
     public function moveTo(int $position): void { $this->position = $position; }
     public function archive(\DateTimeImmutable $now): void { $this->archivedAt = $now; }

@@ -9,6 +9,7 @@ use App\Identity\Entity\User;
 use App\Recruitment\Entity\Application;
 use App\Recruitment\Entity\PipelineStage;
 use App\Shared\Api\Page;
+use App\Shared\Api\Scalar;
 use App\Task\Entity\Task;
 use App\Task\Enum\TaskStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -224,4 +225,22 @@ class ApplicationRepository extends ServiceEntityRepository
             ->getQuery()->getSingleScalarResult();
     }
 
+    /**
+     * @return array<string, int> nombre de candidatures par identifiant d'étape, archivées comprises
+     */
+    public function countByStageForOwner(User $owner): array
+    {
+        $rows = $this->createQueryBuilder('a')
+            ->select('IDENTITY(a.stage) AS stageId, COUNT(a.id) AS total')
+            ->where('a.owner = :owner')->setParameter('owner', $owner)
+            ->groupBy('a.stage')
+            ->getQuery()->getArrayResult();
+
+        $counts = [];
+        foreach (QueryResults::arrays($rows) as $row) {
+            $counts[Scalar::string($row['stageId'])] = Scalar::int($row['total']);
+        }
+
+        return $counts;
+    }
 }

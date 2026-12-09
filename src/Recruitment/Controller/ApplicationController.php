@@ -48,9 +48,6 @@ final class ApplicationController extends AbstractController
     private const SEARCH_LIMIT = 1000;
     /** Nombre maximal de candidatures dans une action groupée. */
     private const BULK_LIMIT = 200;
-    /** Position de l'étape « Candidature envoyée » dans le pipeline initial (CLAUDE.md). */
-    private const STAGE_POSITION_SENT = 2;
-
     public function __construct(
         private readonly ApplicationRepository $applications,
         private readonly StageHistoryRepository $history,
@@ -538,7 +535,7 @@ final class ApplicationController extends AbstractController
             'archived' => $application->isArchived(),
             'updatedAt' => $application->getUpdatedAt()->format(\DATE_ATOM),
             // Avertissement non bloquant (BR-22) : étape au-delà de l'envoi, date d'envoi absente.
-            'sentDateMissing' => null === $application->getSentOn() && $application->getStage()->getPosition() > self::STAGE_POSITION_SENT,
+            'sentDateMissing' => null === $application->getSentOn() && $application->getStage()->isSentDateRequired(),
         ];
     }
 

@@ -29,8 +29,8 @@ function application(id: string, title: string, stageId: string, stageLabel: str
 }
 
 const stages: Stage[] = [
-  { id: '1', label: 'À contacter', category: 'ouverte', position: 1, active: true },
-  { id: '2', label: 'Refusé', category: 'perdue', position: 2, active: true },
+  { id: '1', label: 'À contacter', category: 'ouverte', position: 1, active: true, sentDateRequired: true, applicationCount: 0 },
+  { id: '2', label: 'Refusé', category: 'perdue', position: 2, active: true, sentDateRequired: true, applicationCount: 0 },
 ];
 
 const columns: BoardColumn[] = [

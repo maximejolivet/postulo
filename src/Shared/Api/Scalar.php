@@ -24,4 +24,12 @@ final class Scalar
     {
         return is_scalar($value) ? (int) $value : 0;
     }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    public static function list(mixed $value): array
+    {
+        return is_array($value) ? $value : [];
+    }
 }

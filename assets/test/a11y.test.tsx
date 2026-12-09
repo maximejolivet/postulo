@@ -20,7 +20,7 @@ async function violationsOf(container: HTMLElement): Promise<string[]> {
   return result.violations.map((v) => `${v.id}: ${v.help}`);
 }
 
-const stages: Stage[] = [{ id: '1', label: 'À contacter', category: 'ouverte', position: 0, active: true }];
+const stages: Stage[] = [{ id: '1', label: 'À contacter', category: 'ouverte', position: 0, active: true, sentDateRequired: false, applicationCount: 0 }];
 const columns: BoardColumn[] = [{ id: '1', label: 'À contacter', category: 'ouverte', applications: [] }];
 
 describe('accessibilité (axe-core, WCAG 2.2 AA)', () => {

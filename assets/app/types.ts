@@ -102,6 +102,10 @@ export interface StageRef {
 export interface Stage extends StageRef {
   position: number;
   active: boolean;
+  /** Avertissement BR-22 : une candidature à cette étape doit avoir une date d'envoi. */
+  sentDateRequired: boolean;
+  /** Candidatures utilisant l'étape, archivées comprises. */
+  applicationCount: number;
 }
 
 export interface ApplicationSummary {

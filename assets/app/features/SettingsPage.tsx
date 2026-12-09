@@ -6,6 +6,7 @@ import { TextInput } from '@/components/ui/fields';
 import { Button } from '@/components/ui/button';
 import { Heading } from '@/components/ui/typography';
 import { Card } from '@/components/ui/surfaces';
+import { PipelineStagesSettings } from './PipelineStagesSettings';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
 
@@ -74,6 +75,8 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
           onChange={(v) => void savePreferences({ timezone: (v ?? '') })}
         />
       </div></Card></section>
+
+      <PipelineStagesSettings />
 
       <section aria-labelledby="titre-export"><Card><div className="grid gap-3">
         <div id="titre-export"><Heading level={2}>Exporter mes données</Heading></div>

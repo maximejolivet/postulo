@@ -49,7 +49,7 @@ export function NextActionCard({ applicationId, revision }: { applicationId: str
           <div id="titre-prochaine-action"><Heading level={2}>Prochaine action</Heading></div>
           {status === 'loading' && <Text tone="secondary" aria-busy="true">Chargement de la prochaine action…</Text>}
           {status === 'error' && <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{message}</p>}
-          {status === 'ready' && next === null && <Text tone="secondary">Aucune action planifiée.</Text>}
+          {status === 'ready' && next === null && <Text tone="secondary">Aucune action planifiée. Ajoutez une tâche, un entretien ou un test dans les sections ci-dessous.</Text>}
           {status === 'ready' && next !== null && (
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="neutral" label={KIND_LABEL[next.kind]} />

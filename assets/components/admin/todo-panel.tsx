@@ -123,6 +123,11 @@ export function TodoPanel({ agenda, error, onRetry, onChanged, now }: TodoPanelP
               {overdue.map((entry) => <EntryRow key={`${entry.kind}-${entry.id}`} entry={entry} onComplete={complete} busy={busyId === `${entry.kind}-${entry.id}`} />)}
             </ul>
           )}
+          {agenda.overdue.length > LIMIT && (
+            <Link to="/candidatures" className="mt-2 inline-block text-sm text-gray-600 underline-offset-4 hover:underline dark:text-gray-400">
+              Et {agenda.overdue.length - LIMIT} autre(s) : voir les candidatures.
+            </Link>
+          )}
         </div>
         <div>
           <Heading level={3}>Prochains 7 jours</Heading>

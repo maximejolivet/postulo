@@ -62,4 +62,18 @@ describe('MessageTemplatesSection', () => {
 
     expect(await screen.findByText('Choisissez un modèle pour voir le message.')).toBeInTheDocument();
   });
+
+  it('désactive la copie tant qu’une variable n’est pas renseignée', async () => {
+    vi.mocked(apiRequest).mockReset();
+    vi.mocked(apiRequest).mockResolvedValue(templates);
+    render(<MessageTemplatePanel applicationTitle="Développeur" companyName="Acme" />);
+    await userEvent.click(await screen.findByRole('radio', { name: 'Relance' }));
+
+    expect(screen.getByRole('button', { name: 'Copier le texte' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Complétez les variables avant de copier le texte.')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Interlocuteur'), 'Claire');
+
+    expect(screen.getByRole('button', { name: 'Copier le texte' })).not.toHaveAttribute('aria-disabled', 'true');
+  });
 });

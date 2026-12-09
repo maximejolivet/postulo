@@ -152,7 +152,64 @@ export function ApplicationDetailPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="grid min-w-0 gap-6">
+        {/* Résumé et actions avant le contenu : sur petit écran, Modifier et Archiver restent en haut. L'ordre DOM suit l'ordre visuel (clavier). */}
+        <aside aria-label="Résumé et actions" className="grid gap-6 lg:order-last">
+          <section aria-labelledby="titre-resume"><Card><div className="grid gap-3">
+            <div id="titre-resume"><Heading level={2}>Résumé</Heading></div>
+            <dl className="grid gap-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Origine · canal</dt>
+                <dd>
+                  {label(application.origin)} · {application.channel}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Mode de recrutement</dt>
+                <dd>{label(application.recruitmentMode)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Date d’envoi</dt>
+                <dd className="tabular-nums">{application.sentOn ? formatDate(application.sentOn) : 'Non renseignée'}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Offre</dt>
+                <dd className="break-words">{application.jobOffer ? <Link to="/offres" className="underline-offset-4 hover:underline">{application.jobOffer.title}</Link> : 'Candidature spontanée'}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Contacts</dt>
+                <dd>
+                  {application.contacts.length > 0 ? (
+                    <ul className="flex flex-wrap gap-1.5" aria-label="Contacts impliqués">
+                      {application.contacts.map((c) => (
+                        <li key={c.id}>
+                          <Badge variant="purple" label={c.displayName} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    'Aucun'
+                  )}
+                </dd>
+              </div>
+            </dl>
+            {application.notes && (
+              <div className="grid gap-1 border-t border-border pt-3">
+                <h3 className="text-sm text-muted-foreground">Notes</h3>
+                <p className="whitespace-pre-wrap break-all text-sm">{application.notes}</p>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(true)} label="Modifier" />
+              {application.archived ? (
+                <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')} label="Restaurer" />
+              ) : (
+                <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')} label="Archiver" />
+              )}
+            </div>
+          </div></Card></section>
+        </aside>
+
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           <SidePanel open={editing} onClose={() => setEditing(false)} title="Modifier la candidature">
             {editing && (
               <ApplicationForm
@@ -249,63 +306,6 @@ export function ApplicationDetailPage() {
               </ol>
             )}
           </div></Card></section>
-        </div>
-
-        <aside aria-label="Résumé et actions" className="grid gap-6">
-          <section aria-labelledby="titre-resume"><Card><div className="grid gap-3">
-            <div id="titre-resume"><Heading level={2}>Résumé</Heading></div>
-            <dl className="grid gap-3 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Origine · canal</dt>
-                <dd>
-                  {label(application.origin)} · {application.channel}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Mode de recrutement</dt>
-                <dd>{label(application.recruitmentMode)}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Date d’envoi</dt>
-                <dd className="tabular-nums">{application.sentOn ? formatDate(application.sentOn) : 'Non renseignée'}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Offre</dt>
-                <dd>{application.jobOffer ? <Link to="/offres" className="underline-offset-4 hover:underline">{application.jobOffer.title}</Link> : 'Candidature spontanée'}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Contacts</dt>
-                <dd>
-                  {application.contacts.length > 0 ? (
-                    <ul className="flex flex-wrap gap-1.5" aria-label="Contacts impliqués">
-                      {application.contacts.map((c) => (
-                        <li key={c.id}>
-                          <Badge variant="purple" label={c.displayName} />
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    'Aucun'
-                  )}
-                </dd>
-              </div>
-            </dl>
-            {application.notes && (
-              <div className="grid gap-1 border-t border-border pt-3">
-                <h3 className="text-sm text-muted-foreground">Notes</h3>
-                <p className="whitespace-pre-wrap text-sm">{application.notes}</p>
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(true)} label="Modifier" />
-              {application.archived ? (
-                <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')} label="Restaurer" />
-              ) : (
-                <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/archive`, { method: 'POST' }), 'Candidature archivée.')} label="Archiver" />
-              )}
-            </div>
-          </div></Card></section>
-
           <section aria-labelledby="titre-suppression"><Card><div className="grid gap-3">
             <div id="titre-suppression"><Heading level={2}>Supprimer définitivement</Heading></div>
             <Text tone="secondary">La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</Text>
@@ -318,7 +318,8 @@ export function ApplicationDetailPage() {
               <Button type="button" variant="destructive" size="sm" onClick={() => setConfirmDelete(true)} label="Supprimer cette candidature…" />
             )}
           </div></Card></section>
-        </aside>
+        </div>
+
       </div>
     </article>
   );

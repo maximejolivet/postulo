@@ -108,8 +108,8 @@ export function MessageTemplatesSection() {
         <div><Button variant="secondary" size="sm" onClick={() => startEditing('new')} label="Nouveau modèle" /></div>
       ) : (
         <form onSubmit={save} className="grid gap-3" aria-label={editing === 'new' ? 'Nouveau modèle' : 'Modifier le modèle'}>
-          <TextInput label="Nom du modèle" value={name} onChange={setName} required maxLength={100} error={errors.name} />
-          <TextArea label="Texte" value={body} onChange={setBody} required rows={6} maxLength={5000} error={errors.body} />
+          <TextInput label="Nom du modèle" value={name} onChange={setName} required maxLength={100} description="100 caractères maximum." error={errors.name} />
+          <TextArea label="Texte" value={body} onChange={setBody} required rows={6} maxLength={5000} description="5 000 caractères maximum." error={errors.body} />
           <div className="flex gap-2">
             <Button type="submit" size="sm" label="Enregistrer" />
             <Button variant="secondary" size="sm" onClick={() => setEditing(null)} label="Annuler" />
@@ -170,7 +170,10 @@ export function MessageTemplatePanel({ applicationTitle, companyName }: { applic
                 </p>
               )}
               <p className="whitespace-pre-wrap rounded-lg border border-gray-200 p-3 text-sm dark:border-gray-800">{filled.text}</p>
-              <div><Button variant="secondary" size="sm" onClick={() => void copy()} label="Copier le texte" /></div>
+              <div>
+                <Button variant="secondary" size="sm" onClick={() => void copy()} isDisabled={filled.missing.length > 0} label="Copier le texte" />
+                {filled.missing.length > 0 && <Text tone="secondary">Complétez les variables avant de copier le texte.</Text>}
+              </div>
             </>
           )}
           {!filled && <Text tone="secondary">Choisissez un modèle pour voir le message.</Text>}

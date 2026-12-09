@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { PropertyList } from '@/components/admin/side-panel';
@@ -29,13 +29,22 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [relations, setRelations] = useState<Company['relations'] | null>(null);
+  const [relationsStatus, setRelationsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   // La liste ne renvoie pas les compteurs : on les charge depuis la fiche détaillée.
-  useEffect(() => {
+  const loadRelations = useCallback(() => {
+    setRelationsStatus('loading');
     apiRequest<Company>(`/api/companies/${company.id}`)
-      .then((full) => setRelations(full.relations ?? null))
-      .catch(() => setRelations(null));
+      .then((full) => {
+        setRelations(full.relations ?? null);
+        setRelationsStatus('ready');
+      })
+      .catch(() => setRelationsStatus('error'));
   }, [company.id]);
+
+  useEffect(() => {
+    loadRelations();
+  }, [loadRelations]);
 
   const previewSrc = hasLogo ? `/api/companies/${company.id}/logo?v=${encodeURIComponent(version)}` : null;
 
@@ -148,8 +157,15 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
 
       <section aria-labelledby="relations-entreprise" className="grid gap-3">
         <div id="relations-entreprise"><Heading level={3}>Relations</Heading></div>
-        {relations == null ? (
-          <Text tone="secondary">Chargement…</Text>
+        {relationsStatus === 'error' ? (
+          <div role="alert" className="flex flex-wrap items-center gap-3 text-sm font-medium text-red-600 dark:text-red-400">
+            <span>Impossible de charger les relations de cette entreprise.</span>
+            <Button variant="secondary" size="sm" onClick={loadRelations} label="Réessayer" />
+          </div>
+        ) : relationsStatus === 'loading' ? (
+          <Text tone="secondary" aria-busy="true">Chargement…</Text>
+        ) : relations == null ? (
+          <Text tone="secondary">Aucune relation à afficher.</Text>
         ) : (
           <div className="grid gap-4 text-sm">
             <p className="text-gray-700 dark:text-gray-300">

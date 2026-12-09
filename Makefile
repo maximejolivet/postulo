@@ -39,6 +39,7 @@ urls: ## Affiche les URLs des services de développement
 	@echo "  Application      http://127.0.0.1:8000"
 	@echo "  phpMyAdmin       http://127.0.0.1:$(PMA_PORT) (utilisateur : DB_USER)"
 	@echo "  MariaDB          127.0.0.1:3306 (non HTTP)"
+	@echo "  Mailpit (e-mails) http://127.0.0.1:8025 (SMTP : 127.0.0.1:1025, aucun envoi externe)"
 	@echo "  Elasticsearch    réseau Docker interne uniquement (non publié)"
 	@echo ""
 	@if [ -n "$(ADMIN_EMAIL)" ]; then echo "  Compte admin     $(ADMIN_EMAIL)"; else echo "  Compte admin     (non défini : make urls ADMIN_EMAIL=... ou variable dans le Makefile)"; fi
@@ -106,11 +107,11 @@ prod-urls: ## Affiche l'URL publique configurée (APP_DOMAIN)
 
 # --- Développement local (application hors conteneur) --------------------------
 
-services-up: colima-up ## Démarre uniquement MariaDB, phpMyAdmin et Elasticsearch
-	$(COMPOSE) up -d database phpmyadmin search
+services-up: colima-up ## Démarre uniquement MariaDB, phpMyAdmin, Elasticsearch et Mailpit (SMTP local)
+	$(COMPOSE) up -d database phpmyadmin search mailpit
 
-services-down: colima-up ## Arrête MariaDB, phpMyAdmin et Elasticsearch
-	$(COMPOSE) stop database phpmyadmin search
+services-down: colima-up ## Arrête MariaDB, phpMyAdmin, Elasticsearch et Mailpit
+	$(COMPOSE) stop database phpmyadmin search mailpit
 
 install: ## Installe les dépendances PHP et JavaScript
 	composer install

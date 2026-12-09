@@ -30,6 +30,13 @@ services:
     ports:
       - "127.0.0.1:${PHPMYADMIN_PORT:-8082}:80"
 
+  # SMTP de développement : capture les e-mails, n'envoie rien à l'extérieur. Interface : http://127.0.0.1:8025
+  mailpit:
+    image: axllent/mailpit:v1.30.7
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   app:
     build: .
     depends_on:

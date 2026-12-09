@@ -7,7 +7,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 ## 1. Comptes et isolation
 
 - **BR-01 Isolation par utilisateur.** Toute entité métier porte un `owner_id`. Toute lecture, écriture, recherche, export et téléchargement est filtré par l'utilisateur courant. Une ressource appartenant à un autre utilisateur renvoie `404` (et non `403`) pour ne pas révéler son existence.
-- **BR-02 Pas d'inscription publique.** Les comptes sont créés par une commande d'administration (`[À VALIDER]` D-01). Aucun formulaire d'inscription n'est exposé.
+- **BR-02 Pas d'inscription publique.** Les comptes sont créés par une commande d'administration (`[À VALIDER]` D-01). Aucun formulaire d'inscription n'est exposé. Le back office (`ROLE_ADMIN`) crée et supprime des comptes sans lire leurs contenus et ne définit pas le mot de passe d'un autre compte : la réinitialisation passe par la commande `app:user:password` (accès au serveur requis). Une réinitialisation par lien envoyé à l'utilisateur reste à concevoir (hors MVP).
 - **BR-03 Préférences.** Chaque utilisateur possède un fuseau horaire (par défaut `Europe/Paris`) et un thème (clair, sombre, système).
 
 ## 2. Entreprises, contacts et offres

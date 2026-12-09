@@ -24,7 +24,7 @@ use App\Shared\Persistence\QueryResults;
 
 /**
  * Back office (réservé à ROLE_ADMIN). Métadonnées des comptes seulement : aucun contenu
- * de candidature, note, document ou proposition n'est exposé (BR-01).
+ * de candidature, note, document ou proposition n'est exposé (BR-02 : périmètre du back office).
  */
 final class AdminController extends AbstractController
 {
@@ -75,20 +75,6 @@ final class AdminController extends AbstractController
         $this->seeder->seedDefaults($user);
 
         return $this->json(['id' => $user->getId(), 'email' => $user->getEmail()], JsonResponse::HTTP_CREATED);
-    }
-
-    #[Route('/api/admin/accounts/{id}/password', name: 'api_admin_accounts_password', methods: ['PUT'], requirements: ['id' => '\d+'])]
-    public function resetPassword(string $id, Request $request): Response
-    {
-        $user = $this->target($id);
-        $data = $this->input->validate($this->input->body($request), new Assert\Collection(
-            fields: ['password' => new Assert\Required([new Assert\NotBlank(message: 'Le mot de passe est obligatoire.'), new Assert\Length(min: self::MIN_PASSWORD, minMessage: 'Au moins '.self::MIN_PASSWORD.' caractères.')])],
-            allowExtraFields: false,
-        ));
-        $user->setPassword($this->passwordHasher->hashPassword($user, Scalar::string($data['password'])));
-        $this->entityManager->flush();
-
-        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/api/admin/accounts/{id}', name: 'api_admin_accounts_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]

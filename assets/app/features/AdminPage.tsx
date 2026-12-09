@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, KeyRound, Plus, Search, Trash2 } from 'lucide-react';
+import { Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { ApiError, apiRequest } from '../api';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/overlays';
@@ -30,8 +30,6 @@ export function AdminPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState({ email: '', displayName: '', password: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [resetId, setResetId] = useState<string | null>(null);
-  const [resetPassword, setResetPassword] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -73,17 +71,6 @@ export function AdminPage() {
     }
   }
 
-  async function reset(id: string) {
-    try {
-      await apiRequest(`/api/admin/accounts/${id}/password`, { method: 'PUT', body: { password: resetPassword } });
-      setResetId(null);
-      setResetPassword('');
-      setAnnouncement('Mot de passe réinitialisé. Transmettez-le à l’utilisateur par un autre canal.');
-    } catch (caught) {
-      setMessage(caught instanceof ApiError ? caught.message : 'Réinitialisation impossible.');
-    }
-  }
-
   async function remove(id: string) {
     try {
       await apiRequest(`/api/admin/accounts/${id}`, { method: 'DELETE', body: { confirm: true } });
@@ -95,21 +82,10 @@ export function AdminPage() {
     }
   }
 
-  /** Actions d'un compte (réinitialisation du mot de passe, suppression) : partagées par les vues tableau et cartes. */
+  /** Actions d'un compte (suppression) : partagées par les vues tableau et cartes. */
   function accountActions(account: AdminAccount) {
     return (
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {resetId === account.id ? (
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="w-56">
-              <TextInput label="Nouveau mot de passe" type="password" autoComplete="new-password" value={resetPassword} onChange={(value) => setResetPassword(value)} />
-            </div>
-            <Button size="sm" label="Enregistrer" variant="primary" isDisabled={resetPassword.length < MIN_PASSWORD} onClick={() => reset(account.id)} />
-            <Button size="sm" label="Annuler" variant="secondary" onClick={() => setResetId(null)} />
-          </div>
-        ) : (
-          <Button variant="ghost" size="sm" isIconOnly label={`Réinitialiser le mot de passe de ${account.email}`} icon={<KeyRound aria-hidden="true" />} onClick={() => setResetId(account.id)} />
-        )}
         {deleteId === account.id ? (
           <div className="flex flex-wrap items-center gap-2">
             <Text>Supprimer définitivement ce compte et ses fichiers ?</Text>

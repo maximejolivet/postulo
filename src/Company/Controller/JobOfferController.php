@@ -186,7 +186,7 @@ final class JobOfferController extends AbstractController
         return [
             'id' => $offer->getId(),
             'title' => $offer->getTitle(),
-            'company' => ['id' => $offer->getCompany()->getId(), 'name' => $offer->getCompany()->getName()],
+            'company' => ['id' => $offer->getCompany()->getId(), 'name' => $offer->getCompany()->getName(), 'hasLogo' => $offer->getCompany()->hasLogo(), 'updatedAt' => $offer->getCompany()->getUpdatedAt()->format(\DATE_ATOM)],
             'sourceUrl' => $offer->getSourceUrl(),
             'description' => $offer->getDescription(),
             'location' => $offer->getLocation(),

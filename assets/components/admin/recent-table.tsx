@@ -95,7 +95,7 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
                     <span className="tabular-nums">{formatDate(row.updatedAt)}</span>
                   </TableCell>
                   <TableCell>
-                    {row.needsFollowUp ? <Badge variant="warning" label="À relancer" /> : <span className="text-gray-500 dark:text-gray-400">—</span>}
+                    {row.needsFollowUp ? <Badge variant="warning" label="À relancer" /> : <Badge variant="neutral" label="Non" />}
                   </TableCell>
                 </TableRow>
               ))}

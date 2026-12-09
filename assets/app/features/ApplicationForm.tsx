@@ -48,7 +48,7 @@ function initialState(application?: ApplicationDetail): FormState {
     origin: application?.origin ?? 'offre',
     channel: application?.channel ?? 'email',
     recruitmentMode: application?.recruitmentMode ?? 'inconnu',
-    priority: application?.priority ?? 'normale',
+    priority: application?.priority ?? 'haute',
     sentOn: application?.sentOn ?? '',
     notes: application?.notes ?? '',
     contactIds: application?.contacts.map((contact) => contact.id) ?? [],

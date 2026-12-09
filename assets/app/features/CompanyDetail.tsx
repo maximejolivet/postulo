@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from '@/components/admin/company-logo';
+import { EMPTY_VALUE } from '@/components/admin/empty-value';
 import { PropertyList } from '@/components/admin/side-panel';
 import { Button } from '@/components/ui/button';
 import { FileInput } from '@/components/ui/fields';
@@ -137,9 +138,9 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
         <PropertyList
           items={[
             { label: 'Type', value: company.type },
-            { label: 'Secteur', value: company.sector ?? '—' },
-            { label: 'Ville', value: company.city ?? '—' },
-            { label: 'Pays', value: company.country ?? '—' },
+            { label: 'Secteur', value: company.sector ?? EMPTY_VALUE },
+            { label: 'Ville', value: company.city ?? EMPTY_VALUE },
+            { label: 'Pays', value: company.country ?? EMPTY_VALUE },
             {
               label: 'Site web',
               value: company.website ? (
@@ -148,7 +149,7 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
                   <span className="sr-only"> (nouvelle fenêtre)</span>
                 </a>
               ) : (
-                '—'
+                EMPTY_VALUE
               ),
             },
           ]}

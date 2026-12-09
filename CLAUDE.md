@@ -63,6 +63,7 @@ Construire un CRM personnel, en français, auto-hébergeable, inspiré de Twenty
 ## Pipeline initial configurable
 - Entreprise identifiée
 - À contacter
+- Dossier de compétences
 - Candidature envoyée
 - En attente de réponse
 - Premier échange RH

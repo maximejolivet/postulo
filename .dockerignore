@@ -7,3 +7,7 @@ var
 public/build
 coverage
 .phpunit.cache
+backups
+.env.*
+docs
+.github

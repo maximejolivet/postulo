@@ -93,6 +93,7 @@ Chaque badge combine icône, libellé et couleur.
 | Test | à réaliser, soumis, terminé, abandonné ; résultat : en attente, réussi, échoué, non communiqué | libellé prioritaire |
 | Entretien | planifié, réalisé, annulé | icône de calendrier |
 | Indicateur « À relancer » | à relancer | icône de notification + libellé |
+| Valeur absente (tableaux, fiches) | Non renseigné ; « Non » pour « À relancer » | badge neutre, pas de tiret seul |
 
 ## 5. Composants
 

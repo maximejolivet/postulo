@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Heading } from '@/components/ui/typography';
 import { Text } from '@/components/ui/typography';
 import { Card } from '@/components/ui/surfaces';
+import { EMPTY_VALUE } from '@/components/admin/empty-value';
 import { Download, Eye, Trash2 } from 'lucide-react';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { label as typeLabel } from '../referential';
@@ -202,8 +203,8 @@ export function DocumentsPage() {
               { label: 'Taille', value: formatSize(selectedDoc.sizeBytes) },
               { label: 'Format', value: selectedDoc.mimeType },
               { label: 'Ajouté le', value: formatDate(selectedDoc.uploadedAt) },
-              { label: 'Candidature', value: selectedDoc.application ? <a href={`/candidatures/${selectedDoc.application.id}`} className="underline-offset-4 hover:underline">{selectedDoc.application.title}</a> : '—' },
-              { label: 'Offre', value: selectedDoc.jobOffer?.title ?? '—' },
+              { label: 'Candidature', value: selectedDoc.application ? <a href={`/candidatures/${selectedDoc.application.id}`} className="underline-offset-4 hover:underline">{selectedDoc.application.title}</a> : EMPTY_VALUE },
+              { label: 'Offre', value: selectedDoc.jobOffer?.title ?? EMPTY_VALUE },
             ]}
           />
         )}

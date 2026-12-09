@@ -27,6 +27,8 @@ final class AgendaController extends AbstractController
         private readonly TaskRepository $tasks,
         private readonly InterviewRepository $interviews,
         private readonly TechnicalTestRepository $tests,
+        private readonly \App\Company\Repository\ContactRepository $contacts,
+        private readonly \App\Company\Repository\JobOfferRepository $offers,
     ) {
     }
 
@@ -55,6 +57,13 @@ final class AgendaController extends AbstractController
         }
         foreach ($this->interviews->findStartingBetween($user, $startInstant, $endInstant) as $interview) {
             $items[] = $this->interviewItem($interview, $user);
+        }
+        // Reprises de contact et dates limites d'offres : échéances sans candidature liée.
+        foreach ($this->contacts->findRecontactBetween($user, $from, $to) as $contact) {
+            $items[] = ['kind' => 'contact', 'id' => $contact->getId(), 'title' => 'Recontacter '.$contact->getDisplayName(), 'date' => $contact->getRecontactOn()?->format('Y-m-d'), 'overdue' => false, 'application' => null];
+        }
+        foreach ($this->offers->findDeadlineBetween($user, $from, $to) as $offer) {
+            $items[] = ['kind' => 'offer', 'id' => $offer->getId(), 'title' => 'Date limite : '.$offer->getTitle(), 'date' => $offer->getDeadlineOn()?->format('Y-m-d'), 'overdue' => false, 'application' => null];
         }
         usort($items, static fn (array $a, array $b): int => [$a['date'], $a['kind']] <=> [$b['date'], $b['kind']]);
 

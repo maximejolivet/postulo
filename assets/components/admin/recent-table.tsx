@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Card } from '@astryxdesign/core/Card';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
+import { stageTag } from '@/app/referential';
+import { formatDate } from '@/lib/dates';
+import { Badge, Card } from '@/components/ui/surfaces';
+import { Heading, Text } from '@/components/ui/typography';
+import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@/components/ui/table';
 import type { ApplicationSummary } from '@/app/types';
 
 type SortKey = 'title' | 'company' | 'stage' | 'updatedAt';
@@ -48,14 +48,14 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
   }
 
   return (
-    <Card padding={0}>
-      <div className="p-5 pb-3">
+    <Card className="gap-4 p-0 sm:p-0">
+      <div className="grid gap-1 px-5 pt-5">
         <Heading level={2}>Candidatures récentes</Heading>
-        <Text type="supporting" display="block">Les dernières modifications, triables par colonne.</Text>
+        <Text tone="secondary">Les dernières modifications, triables par colonne.</Text>
       </div>
-      <div>
+      <div className="pb-2">
         {rows.length === 0 ? (
-          <p className="p-5 pt-0 text-sm text-muted-foreground">Aucune candidature pour le moment.</p>
+          <p className="px-5 pb-5 text-sm text-gray-500 dark:text-gray-400">Aucune candidature pour le moment.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -65,7 +65,7 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
                   const Icon = !active ? ArrowUpDown : sort.direction === 'ascending' ? ArrowUp : ArrowDown;
                   return (
                     <TableHeaderCell key={column.key} scope="col" aria-sort={active ? sort.direction : 'none'}>
-                      <button type="button" onClick={() => toggle(column.key)} className="inline-flex items-center gap-1 rounded-sm font-semibold hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                      <button type="button" onClick={() => toggle(column.key)} className="inline-flex items-center gap-1 rounded-md font-semibold hover:text-gray-800 dark:hover:text-white">
                         {column.label}
                         <Icon className="size-3.5" aria-hidden="true" />
                       </button>
@@ -79,14 +79,24 @@ export function RecentTable({ rows }: { rows: ApplicationSummary[] }) {
               {sorted.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell>
-                    <Link to={`/candidatures/${row.id}`} className="font-semibold underline-offset-4 hover:underline">
+                    <Link to={`/candidatures/${row.id}`} className="font-semibold text-gray-800 underline-offset-4 hover:underline dark:text-white/90">
                       {row.title}
                     </Link>
                   </TableCell>
-                  <TableCell>{row.company.name}</TableCell>
-                  <TableCell>{row.stage.label}</TableCell>
-                  <TableCell><span className="tabular-nums">{row.updatedAt.slice(0, 10)}</span></TableCell>
-                  <TableCell>{row.needsFollowUp ? <Badge variant="warning" label="À relancer" /> : <span className="text-muted-foreground">—</span>}</TableCell>
+                  <TableCell>
+                    <Link to={`/entreprises?id=${row.company.id}`} className="underline-offset-4 hover:underline">
+                      {row.company.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={stageTag(row.stage.category)} label={row.stage.label} />
+                  </TableCell>
+                  <TableCell>
+                    <span className="tabular-nums">{formatDate(row.updatedAt)}</span>
+                  </TableCell>
+                  <TableCell>
+                    {row.needsFollowUp ? <Badge variant="warning" label="À relancer" /> : <span className="text-gray-500 dark:text-gray-400">—</span>}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -2,14 +2,15 @@ import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiError, apiRequest } from '../api';
 import { CHANNELS, ORIGINS, PRIORITIES, RECRUITMENT_MODES, label } from '../referential';
-import type { ApplicationDetail, Contact, JobOffer, NamedRef, Page, Stage } from '../types';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { Selector } from '@astryxdesign/core/Selector';
-import { DateInput } from '@astryxdesign/core/DateInput';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import type { ApplicationDetail, Contact, DocumentItem, JobOffer, NamedRef, Page, Stage } from '../types';
+import { CheckboxInput } from '@/components/ui/fields';
+import { TextArea } from '@/components/ui/fields';
+import { Selector } from '@/components/ui/fields';
+import { DateInput } from '@/components/ui/fields';
+import { TextInput } from '@/components/ui/fields';
+import { MultiSelector } from '@/components/ui/fields';
 import type { ComponentProps } from 'react';
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@/components/ui/button';
 
 interface ApplicationFormProps {
   mode: 'create' | 'edit';
@@ -31,7 +32,11 @@ interface FormState {
   sentOn: string;
   notes: string;
   contactIds: string[];
+  cvDocumentId: string;
 }
+
+/** Origines qui peuvent exister sans offre (BR-09) : candidature spontanée, approche d'un recruteur. */
+const NO_OFFER_ORIGINS = ['spontanée', 'approche recruteur'];
 
 function initialState(application?: ApplicationDetail): FormState {
   return {
@@ -47,15 +52,19 @@ function initialState(application?: ApplicationDetail): FormState {
     sentOn: application?.sentOn ?? '',
     notes: application?.notes ?? '',
     contactIds: application?.contacts.map((contact) => contact.id) ?? [],
+    cvDocumentId: application?.cvDocument?.id ?? '',
   };
 }
 
 /** Création et modification d'une candidature (UC-05). Le doublon potentiel est signalé, sans blocage (BR-11). */
 export function ApplicationForm({ mode, application, onSaved, onCancel }: ApplicationFormProps) {
   const [form, setForm] = useState<FormState>(() => initialState(application));
+  // Case « Sans offre » : pré-cochée pour une candidature existante sans offre.
+  const [withoutOffer, setWithoutOffer] = useState(() => application !== undefined && application.jobOffer === null);
   const [companies, setCompanies] = useState<NamedRef[]>([]);
   const [offers, setOffers] = useState<JobOffer[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [cvs, setCvs] = useState<DocumentItem[]>([]);
   const [stages, setStages] = useState<Stage[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -68,16 +77,31 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
       apiRequest<Page<JobOffer>>('/api/offers?perPage=100'),
       apiRequest<Page<Contact>>('/api/contacts?perPage=100'),
       apiRequest<Stage[]>('/api/pipeline-stages'),
-    ]).then(([c, o, ct, s]) => {
+      apiRequest<DocumentItem[]>('/api/documents'),
+    ]).then(([c, o, ct, s, docs]) => {
       setCompanies(c.items);
       setOffers(o.items);
       setContacts(ct.items);
       setStages(s.filter((stage) => stage.active));
+      setCvs(docs.filter((doc) => doc.type === 'CV'));
     });
   }, []);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  /** Cocher « Sans offre » retire l'offre et règle l'origine sur « spontanée » si elle n'en est pas déjà une. */
+  function toggleWithoutOffer(checked: boolean) {
+    setWithoutOffer(checked);
+    if (checked) {
+      update('jobOfferId', '');
+      if (!NO_OFFER_ORIGINS.includes(form.origin)) {
+        update('origin', 'spontanée');
+      }
+    } else if (NO_OFFER_ORIGINS.includes(form.origin)) {
+      update('origin', 'offre');
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -88,6 +112,9 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
     }
     if (mode === 'create' && !form.stageId) {
       local.stageId = 'Choisissez l’étape initiale.';
+    }
+    if (!withoutOffer && !form.jobOfferId) {
+      local.jobOfferId = 'Choisissez l’offre liée, ou cochez « Sans offre » pour une candidature spontanée.';
     }
     if (!form.title.trim() && !form.jobOfferId) {
       local.title = 'Saisissez un intitulé, ou choisissez une offre.';
@@ -110,6 +137,7 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
       sentOn: optional(form.sentOn),
       notes: optional(form.notes),
       contactIds: form.contactIds,
+      cvDocumentId: optional(form.cvDocumentId),
     };
 
     setSaving(true);
@@ -134,8 +162,7 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
   }
 
   return (
-    <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={handleSubmit} noValidate aria-labelledby="form-application-titre">
-      <h2 id="form-application-titre">{mode === 'create' ? 'Nouvelle candidature' : 'Modifier la candidature'}</h2>
+    <form className="grid gap-3" onSubmit={handleSubmit} noValidate aria-label={mode === 'create' ? 'Nouvelle candidature' : 'Modifier la candidature'}>
       {formError && (
         <p role="alert" className="text-sm font-medium text-destructive">
           {formError}
@@ -156,33 +183,34 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
         label="Intitulé (obligatoire sans offre liée)"
         value={form.title}
         onChange={(next) => update('title', next)}
-        status={errors.title ? { type: 'error', message: errors.title } : undefined}
+        error={errors.title}
       />
 
       {mode === 'create' && (
         <Selector
           label="Entreprise recruteuse (obligatoire)"
-          status={errors.companyId ? { type: 'error', message: errors.companyId } : undefined}
+          error={errors.companyId}
           options={companies.map((company) => ({ value: company.id, label: company.name }))}
-          hasClear
           placeholder="Choisir…"
           value={form.companyId || null}
           onChange={(v) => update('companyId', (v ?? ''))}
         />
       )}
-      <Selector
-        label="Offre liée (facultatif : vide pour une candidature spontanée)"
-        options={offers.map((offer) => ({ value: offer.id, label: `${offer.title} — ${offer.company.name}` }))}
-        hasClear
-        placeholder="Aucune (candidature spontanée)"
-        value={form.jobOfferId || null}
-        onChange={(v) => update('jobOfferId', (v ?? ''))}
-      />
+      <CheckboxInput label="Sans offre : candidature spontanée ou chasseur de tête" value={withoutOffer} onChange={toggleWithoutOffer} />
+      {!withoutOffer && (
+        <Selector
+          label="Offre liée (obligatoire)"
+          error={errors.jobOfferId}
+          options={offers.map((offer) => ({ value: offer.id, label: `${offer.title} — ${offer.company.name}` }))}
+          placeholder="Choisir une offre"
+          value={form.jobOfferId || null}
+          onChange={(v) => update('jobOfferId', (v ?? ''))}
+        />
+      )}
       <Selector
         label="Entreprise cliente finale (ESN, cabinet ; facultatif)"
         description="Doit être différente de l’entreprise recruteuse."
         options={companies.map((company) => ({ value: company.id, label: company.name }))}
-        hasClear
         placeholder="Aucune"
         value={form.endClientCompanyId || null}
         onChange={(v) => update('endClientCompanyId', (v ?? ''))}
@@ -191,9 +219,8 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
       {mode === 'create' && (
         <Selector
           label="Étape initiale (obligatoire)"
-          status={errors.stageId ? { type: 'error', message: errors.stageId } : undefined}
+          error={errors.stageId}
           options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
-          hasClear
           placeholder="Choisir…"
           value={form.stageId || null}
           onChange={(v) => update('stageId', (v ?? ''))}
@@ -228,21 +255,23 @@ export function ApplicationForm({ mode, application, onSaved, onCancel }: Applic
         description="Laissez vide si la candidature n’est pas encore envoyée."
         value={(form.sentOn || undefined) as ComponentProps<typeof DateInput>['value']}
         onChange={(next) => update('sentOn', next ?? '')}
-        status={errors.sentOn ? { type: 'error', message: errors.sentOn } : undefined}
+        error={errors.sentOn}
       />
 
-      <fieldset>
-        <legend>Contacts impliqués</legend>
-        {contacts.length === 0 && <p className="text-xs text-muted-foreground">Aucun contact. Vous pouvez en créer dans la rubrique Contacts.</p>}
-        {contacts.map((contact) => (
-          <CheckboxInput
-            key={contact.id}
-            label={contact.displayName}
-            value={form.contactIds.includes(contact.id)}
-            onChange={(checked) => update('contactIds', checked ? [...form.contactIds, contact.id] : form.contactIds.filter((id) => id !== contact.id))}
-          />
-        ))}
-      </fieldset>
+      <MultiSelector
+        label="Contacts impliqués"
+        emptyText="Aucun contact. Créez-en dans la rubrique Contacts."
+        options={contacts.map((contact) => ({ value: contact.id, label: contact.displayName }))}
+        value={form.contactIds}
+        onChange={(next) => update('contactIds', next)}
+      />
+
+      <Selector
+        label="CV envoyé (facultatif)"
+        options={[{ value: '', label: 'Aucun CV lié' }, ...cvs.map((doc) => ({ value: doc.id, label: doc.label }))]}
+        value={form.cvDocumentId}
+        onChange={(value) => update('cvDocumentId', value ?? '')}
+      />
 
       <TextArea label="Notes" rows={4} value={form.notes} onChange={(next) => update('notes', next)} />
 

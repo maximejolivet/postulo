@@ -104,7 +104,7 @@ Index : `(owner_id, company_id)`, `(owner_id, lower(last_name))`.
 | source_url | varchar(2048) | NULL |
 | description | text | NULL (donnée, jamais instruction, BR-60) |
 | location | varchar(200) | NULL |
-| contract_type | varchar(30) | NULL (`CDI`, `CDD`, `freelance`, `alternance`, `stage`, `autre`) |
+| contract_type | varchar(30) | NULL (`CDI`, `CDD`, `freelance`, `portage`, `alternance`, `stage`, `autre`) |
 | announced_salary_min | numeric(12,2) | NULL, CHECK ≥ 0 |
 | announced_salary_max | numeric(12,2) | NULL, CHECK ≥ `min` si les deux sont renseignés |
 | currency | char(3) | NOT NULL, défaut `EUR` |

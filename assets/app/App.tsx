@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { apiRequest, resetCsrfToken } from './api';
-import { applyTheme } from '@/lib/theme';
+import { applyTheme, type ThemeChoice } from '@/lib/theme';
 import { AppShell } from '@/components/admin/app-shell';
 import { ApplicationDetailPage } from './features/ApplicationDetailPage';
 import { ApplicationsPage } from './features/ApplicationsPage';
@@ -24,11 +24,23 @@ export function App() {
       .catch(() => setSession({ status: 'anonymous' }));
   }, []);
 
-  useEffect(() => {
-    if (session.status === 'authenticated') {
-      applyTheme(session.user.theme);
-    }
-  }, [session]);
+  const themeMode = session.status === 'authenticated' ? (session.user.theme as ThemeChoice) : 'system';
+  useEffect(() => applyTheme(themeMode), [themeMode]);
+
+  /** Applique tout de suite le thème, puis l'enregistre ; en cas d'échec, revient à l'ancien choix. */
+  const changeTheme = useCallback(
+    async (theme: ThemeChoice) => {
+      if (session.status !== 'authenticated') return;
+      const previous = session.user;
+      setSession({ status: 'authenticated', user: { ...previous, theme } });
+      try {
+        await apiRequest('/api/account/preferences', { method: 'PATCH', body: { theme } });
+      } catch {
+        setSession({ status: 'authenticated', user: previous });
+      }
+    },
+    [session],
+  );
 
   const handleLogin = useCallback((user: CurrentUser) => setSession({ status: 'authenticated', user }), []);
 
@@ -56,7 +68,7 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<AppShell onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} isAdmin={session.user.isAdmin} />}>
+      <Route element={<AppShell onLogout={() => void apiRequest('/api/logout', { method: 'POST' }).catch(() => undefined).finally(handleLogout)} userName={session.user.displayName} theme={session.user.theme as ThemeChoice} onThemeChange={(theme) => void changeTheme(theme)} isAdmin={session.user.isAdmin} />}>
         <Route path="/" element={<DashboardPage displayName={session.user.displayName} />} />
         <Route path="/candidatures" element={<ApplicationsPage />} />
         <Route path="/candidatures/:id" element={<ApplicationDetailPage />} />

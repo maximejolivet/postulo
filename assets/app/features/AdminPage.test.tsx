@@ -27,7 +27,7 @@ function mockApi(overrides: Partial<Record<string, unknown>> = {}) {
 
 describe('AdminPage (back office)', () => {
   beforeAll(() => {
-    // jsdom n'implémente pas <dialog> : le Drawer d'Astryx s'en sert pour ouvrir le panneau.
+    // jsdom n'implémente pas <dialog> : le Drawer s'en sert pour ouvrir le panneau.
     HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
       this.open = true;
     };
@@ -101,7 +101,7 @@ describe('AdminPage (back office)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser le mot de passe de ada@example.test' }));
     const save = screen.getByRole('button', { name: 'Enregistrer' });
     const field = screen.getByLabelText('Nouveau mot de passe');
-    // Astryx désactive via aria-disabled (le bouton reste focusable).
+    // Le bouton désactivé reste focusable (aria-disabled), comme dans le reste de l'interface.
     expect(save).toHaveAttribute('aria-disabled', 'true');
 
     fireEvent.change(field, { target: { value: 'court' } });

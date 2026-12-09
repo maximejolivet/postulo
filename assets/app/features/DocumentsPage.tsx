@@ -1,40 +1,29 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import type { ApplicationSummary, JobOffer, Page } from '../types';
-import { Selector } from '@astryxdesign/core/Selector';
-import { FileInput } from '@astryxdesign/core/FileInput';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Button } from '@astryxdesign/core/Button';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
-import { Card } from '@astryxdesign/core/Card';
+import type { ApplicationSummary, DocumentItem, JobOffer, Page } from '../types';
+import { Selector } from '@/components/ui/fields';
+import { FileInput } from '@/components/ui/fields';
+import { TextInput } from '@/components/ui/fields';
+import { Button } from '@/components/ui/button';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
+import { Card } from '@/components/ui/surfaces';
 import { Download, Eye, Trash2 } from 'lucide-react';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
 import { label as typeLabel } from '../referential';
 import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 
+import { formatDate } from '@/lib/dates';
 const DOCUMENT_TYPES = ['CV', 'lettre de motivation', 'offre', 'test', 'autre'] as const;
 const ACCEPTED = '.pdf,.docx,.png,.jpg,.jpeg';
 
-interface DocumentItem {
-  id: string;
-  type: string;
-  label: string;
-  originalName: string;
-  sizeBytes: number;
-  mimeType: string;
-  uploadedAt: string;
-  application: { id: string; title: string } | null;
-  jobOffer: { id: string; title: string } | null;
-}
-
-function formatSize(bytes: number): string {
+export function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
 }
 
 /** Bibliothèque de documents (UC-16) : téléversement contrôlé, téléchargement réservé au propriétaire. */
 export function DocumentsPage() {
-  const [view, setView] = usePersistedView<'cards' | 'list'>('postulo.view.documents', 'cards', ['cards', 'list']);
+  const [view, setView] = usePersistedView<'cards' | 'list'>('postulo.view.documents', 'list', ['cards', 'list']);
   const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [applications, setApplications] = useState<ApplicationSummary[]>([]);
@@ -117,15 +106,15 @@ export function DocumentsPage() {
         </p>
       )}
 
-      <Card padding={5}><form className="grid gap-3" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
+      <Card><form className="grid gap-3" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
         <div id="titre-televersement"><Heading level={2}>Téléverser un document</Heading></div>
-        <Text type="supporting" display="block">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</Text>
+        <Text tone="secondary">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</Text>
         <FileInput
           label="Fichier (obligatoire)"
           accept={ACCEPTED}
           value={file}
           onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
-          status={errors.file ? { type: 'error', message: errors.file } : undefined}
+          error={errors.file}
         />
         <Selector
           label="Type"
@@ -137,7 +126,6 @@ export function DocumentsPage() {
         <Selector
           label="Candidature (facultative)"
           options={applications.map((application) => ({ value: application.id, label: `${application.title} — ${application.company.name}` }))}
-          hasClear
           placeholder="Aucune (bibliothèque)"
           value={applicationId || null}
           onChange={(v) => setApplicationId((v ?? ''))}
@@ -145,7 +133,6 @@ export function DocumentsPage() {
         <Selector
           label="Offre d’emploi (facultative)"
           options={offers.map((offer) => ({ value: offer.id, label: `${offer.title} — ${offer.company.name}` }))}
-          hasClear
           placeholder="Aucune"
           value={jobOfferId || null}
           onChange={(v) => setJobOfferId((v ?? ''))}
@@ -167,7 +154,7 @@ export function DocumentsPage() {
         />
       )}
       {documents.length === 0 ? (
-        <Text type="supporting" display="block">Aucun document pour le moment.</Text>
+        <Text tone="secondary">Aucun document pour le moment.</Text>
       ) : (
         <ul className={view === 'cards' ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3' : 'divide-y divide-border border-y border-border'} aria-label="Documents">
           {documents.map((doc) => (
@@ -214,7 +201,7 @@ export function DocumentsPage() {
               { label: 'Fichier', value: selectedDoc.originalName },
               { label: 'Taille', value: formatSize(selectedDoc.sizeBytes) },
               { label: 'Format', value: selectedDoc.mimeType },
-              { label: 'Ajouté le', value: selectedDoc.uploadedAt.slice(0, 10) },
+              { label: 'Ajouté le', value: formatDate(selectedDoc.uploadedAt) },
               { label: 'Candidature', value: selectedDoc.application ? <a href={`/candidatures/${selectedDoc.application.id}`} className="underline-offset-4 hover:underline">{selectedDoc.application.title}</a> : '—' },
               { label: 'Offre', value: selectedDoc.jobOffer?.title ?? '—' },
             ]}

@@ -9,13 +9,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@astryxdesign/core": "0.7.20",
-    "@astryxdesign/theme-neutral": "0.7.20",
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/utilities": "3.2.2",
-    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
-    "@fontsource-variable/fraunces": "5.3.0",
-    "@stylexjs/stylex": "0.19.2",
+    "@fontsource-variable/outfit": "5.3.1",
     "@tiptap/extension-link": "3.35.1",
     "@tiptap/pm": "3.35.1",
     "@tiptap/react": "3.35.1",
@@ -29,7 +25,6 @@
     "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
-    "@astryxdesign/cli": "0.7.20",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

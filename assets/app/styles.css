@@ -1,63 +1,114 @@
-/* Ordre des couches Astryx : doit précéder tout import de Tailwind (doc astryx styling-libraries/tailwind). */
-@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
-@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/outfit";
 @import "tailwindcss";
-@import "@astryxdesign/core/reset.css";
-@import "@astryxdesign/core/astryx.css";
-/* Charte du back office : source assets/themes/charte/charteTheme.ts, à reconstruire après chaque modification
-   (npx astryx theme build assets/themes/charte/charteTheme.ts). Remplace le thème neutre. */
-@import "../themes/charte/charte.css";
 
-/* Le mode sombre suit le réglage utilisateur (data-theme) ou le système (BR-03). */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Mode sombre : classe .dark posée sur <html> par assets/lib/theme.ts (convention du gabarit TailAdmin). */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Alias des rôles historiques vers les tokens Astryx de la charte : une seule source de couleurs.
-   Les composants viennent d'Astryx ; les anciens noms shadcn ont été retirés. */
-:root {
-  --background: var(--color-background-body);
-  --foreground: var(--color-text-primary);
-  --card: var(--color-background-card);
-  --card-foreground: var(--color-text-primary);
-  --popover: var(--color-background-popover);
-  --popover-foreground: var(--color-text-primary);
-  --primary: var(--color-accent);
-  --primary-foreground: var(--color-on-accent);
-  --secondary: var(--color-background-muted);
-  --secondary-foreground: var(--color-text-primary);
-  --muted: var(--color-background-muted);
-  --muted-foreground: var(--color-text-secondary);
-  --accent: var(--color-background-muted);
-  --accent-foreground: var(--color-text-primary);
-  --destructive: var(--color-error);
-  --destructive-foreground: var(--color-on-error);
-  --border: var(--color-border);
-  --input: var(--color-border-control);
-  --ring: var(--color-accent);
-  --signal: var(--color-text-warning);
-  --success: var(--color-success);
-  --warning: var(--color-warning);
-  --neutral: var(--color-text-secondary);
-  --teal: var(--color-accent);
-  --ochre: var(--color-text-warning);
-  --olive: var(--color-success);
-  --plum: var(--color-text-secondary);
-  --sky: var(--color-info);
-  --radius: var(--radius-element);
+/* Palette et typographie reprises du gabarit TailAdmin React (MIT, voir NOTICE.md). */
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Marque : sarcelle profond (remplace le bleu par défaut du gabarit). Brand-950 sert d'encre à la barre latérale. */
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d2f3ee;
+  --color-brand-200: #a6e6dd;
+  --color-brand-300: #6fd3c6;
+  --color-brand-400: #35b5a6;
+  --color-brand-500: #0f9488;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #115e59;
+  --color-brand-800: #134e4a;
+  --color-brand-900: #14403d;
+  --color-brand-950: #0b2a28;
+
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  --shadow-theme-md: 0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-theme-lg: 0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-focus-ring: 0px 0px 0px 4px rgba(15, 118, 110, 0.14);
+
+  --text-title-sm: 18px;
+  --text-title-sm--line-height: 28px;
+  --text-title-md: 20px;
+  --text-title-md--line-height: 30px;
+  --text-theme-xl: 20px;
+  --text-theme-xl--line-height: 30px;
 }
 
-@theme reference inline {
+/* Alias de rôles : les composants gardent des noms sémantiques (text-muted-foreground, bg-card…). */
+:root {
+  --background: #f9fafb;
+  --foreground: #1d2939;
+  --card: #ffffff;
+  --muted: #f2f4f7;
+  --muted-foreground: #667085;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #344054;
+  --accent: #effaf8;
+  --accent-foreground: #115e59;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --border: #e4e7ec;
+  --input: #667085;
+  --ring: #0f766e;
+  --signal: #b54708;
+  --success: #067647;
+  --warning: #b54708;
+  --disabled: #98a2b3;
+  /* Teintes sémantiques : étapes, statuts. Toujours doublées d'un libellé. L'indigo « en cours » reste distinct du sarcelle de marque. */
+  --tone-accent: #0f766e;
+  --tone-progress: #4338ca;
+  --tone-won: #067647;
+  --tone-lost: #b42318;
+  --tone-paused: #b54708;
+  --tint-accent: color-mix(in oklab, var(--tone-accent) 12%, var(--card));
+  --tint-progress: color-mix(in oklab, var(--tone-progress) 12%, var(--card));
+  --tint-won: color-mix(in oklab, var(--tone-won) 12%, var(--card));
+  --tint-lost: color-mix(in oklab, var(--tone-lost) 12%, var(--card));
+  --tint-paused: color-mix(in oklab, var(--tone-paused) 12%, var(--card));
+}
+
+.dark {
+  --background: #101828;
+  --foreground: #f2f4f7;
+  --card: #1d2939;
+  --muted: #344054;
+  --muted-foreground: #98a2b3;
+  --primary: #14b8a6;
+  --primary-foreground: #042f2e;
+  --secondary: #344054;
+  --secondary-foreground: #f2f4f7;
+  --accent: #123b38;
+  --accent-foreground: #99f6e4;
+  --destructive: #f04438;
+  --destructive-foreground: #ffffff;
+  --border: #344054;
+  --input: #98a2b3;
+  --ring: #5eead4;
+  --signal: #fdb022;
+  --success: #75e0a7;
+  --warning: #fdb022;
+  --disabled: #667085;
+  --tone-accent: #5eead4;
+  --tone-progress: #a5b4fc;
+  --tone-won: #75e0a7;
+  --tone-lost: #fda29b;
+  --tone-paused: #fdb022;
+}
+
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -68,65 +119,83 @@
   --color-signal: var(--signal);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-neutral: var(--neutral);
-  --color-teal: var(--teal);
-  --color-ochre: var(--ochre);
-  --color-olive: var(--olive);
-  --color-plum: var(--plum);
-  --color-sky: var(--sky);
-
-  /* Graphiques (Recharts) : cinq séries lisibles en clair et en sombre. */
-  --color-chart-1: var(--color-accent);
-  --color-chart-2: var(--color-warning);
-  --color-chart-3: var(--color-success);
-  --color-chart-4: var(--color-error);
-  --color-chart-5: var(--color-text-secondary);
-
-  /* États : survol et désactivé, repris des tokens Astryx (contrastes vérifiés dans la charte). */
-  --color-hover: var(--color-overlay-hover);
-  --color-disabled: var(--color-text-disabled);
-
-  /* Ombres : une seule échelle, celle de la charte. */
-  --shadow-sm: var(--shadow-low);
-  --shadow-md: var(--shadow-med);
-  --shadow-lg: var(--shadow-high);
-
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-
-  /* Atkinson Hyperlegible : police unique pour l'interface et les titres. */
-  --font-sans: var(--font-family-body);
-  --font-heading: var(--font-family-heading);
+  --color-disabled: var(--disabled);
+  --color-tone-accent: var(--tone-accent);
+  --color-tone-progress: var(--tone-progress);
+  --color-tone-won: var(--tone-won);
+  --color-tone-lost: var(--tone-lost);
+  --color-tone-paused: var(--tone-paused);
+  --color-tint-accent: var(--tint-accent);
+  --color-tint-progress: var(--tint-progress);
+  --color-tint-won: var(--tint-won);
+  --color-tint-lost: var(--tint-lost);
+  --color-tint-paused: var(--tint-paused);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-size: var(--text-body-size);
-    line-height: var(--text-body-leading);
-    letter-spacing: 0.005em;
+    @apply bg-background font-sans font-normal text-foreground antialiased;
+    font-size: 14px;
+    line-height: 1.5;
   }
-  h1 { font-size: var(--text-heading-1-size); line-height: var(--text-heading-1-leading); }
-  h2 { font-size: var(--text-heading-2-size); line-height: var(--text-heading-2-leading); }
-  h3 { font-size: var(--text-heading-3-size); line-height: var(--text-heading-3-leading); }
-  h1, h2, h3 {
-    @apply font-heading font-semibold tracking-tight;
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  h1 {
+    @apply font-semibold text-foreground;
+    font-size: 24px;
+    line-height: 32px;
+  }
+  h2 {
+    @apply font-semibold text-foreground;
+    font-size: 20px;
+    line-height: 30px;
+  }
+  h3 {
+    @apply font-semibold text-foreground;
+    font-size: 16px;
+    line-height: 24px;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
-  .sr-only-live { @apply sr-only; }
+  .sr-only-live {
+    @apply sr-only;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: opacity(0.6);
+  }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator,
+  .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.6);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Largeur de contenu : conteneur étendu pour les grilles de cartes. */
 @theme {
   --container-12xl: 120rem;
 }

@@ -1,17 +1,20 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompanyLogo } from '@/components/admin/company-logo';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
+import { Badge } from '@/components/ui/surfaces';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
 import { ApiError, apiRequest } from '../api';
 import type { Contact } from '../types';
 
+import { formatDate } from '@/lib/dates';
+import { stageTag } from '../referential';
 interface LinkedApplication {
   id: string;
   title: string;
   company: string;
   stage: string;
+  stageCategory: string;
   sentOn: string | null;
   closed: boolean;
 }
@@ -57,7 +60,7 @@ export function ContactDetail({ contact }: { contact: Contact }) {
       <header className="grid gap-3">
         <CompanyLogo name={contact.company.name} size="lg" />
         <Heading level={2}>{contact.displayName}</Heading>
-        <Text type="supporting" display="block">{contact.jobTitle ?? 'Fonction non renseignée'}</Text>
+        <Text tone="secondary">{contact.jobTitle ?? 'Fonction non renseignée'}</Text>
       </header>
 
       <section aria-labelledby="proprietes-contact" className="grid gap-3">
@@ -79,8 +82,8 @@ export function ContactDetail({ contact }: { contact: Contact }) {
             {error}
           </p>
         )}
-        {!error && linked === null && <Text type="supporting" display="block" aria-busy="true">Chargement…</Text>}
-        {linked && linked.length === 0 && <Text type="supporting" display="block">Aucune candidature liée. Ajoutez ce contact depuis une candidature.</Text>}
+        {!error && linked === null && <Text tone="secondary" aria-busy="true">Chargement…</Text>}
+        {linked && linked.length === 0 && <Text tone="secondary">Aucune candidature liée. Ajoutez ce contact depuis une candidature.</Text>}
         {linked && linked.length > 0 && (
           <ul className="divide-y divide-border border-y border-border text-sm">
             {linked.map((application) => (
@@ -90,9 +93,9 @@ export function ContactDetail({ contact }: { contact: Contact }) {
                 </Link>
                 <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
                   <span>{application.company}</span>
-                  <Badge variant="neutral" label={application.stage} />
+                  <Badge variant={stageTag(application.stageCategory)} label={application.stage} />
                   {application.closed && <Badge variant="neutral" label="Clôturée" />}
-                  {application.sentOn && <span className="tabular-nums">Envoyée le {application.sentOn}</span>}
+                  {application.sentOn && <span className="tabular-nums">Envoyée le {formatDate(application.sentOn)}</span>}
                 </div>
               </li>
             ))}

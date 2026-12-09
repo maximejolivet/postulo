@@ -83,7 +83,20 @@ final class CompanyController extends AbstractController
     #[Route('/api/companies/{id}', name: 'api_companies_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(string $id): JsonResponse
     {
-        return $this->json($this->serialize($this->owned($id)));
+        $company = $this->owned($id);
+
+        // Relations visibles sur la fiche : les éléments liés, pour les afficher en liens.
+        $contacts = $this->entityManager->getRepository(Contact::class)->findBy(['company' => $company], ['id' => 'ASC']);
+        return $this->json($this->serialize($company) + ['relations' => [
+            'applications' => array_map(static fn ($a): array => [
+                'id' => $a->getId(),
+                'title' => $a->getTitle(),
+                // Rôle de l'entreprise dans la candidature : recruteuse, ou cliente finale (ESN, cabinet).
+                'role' => $a->getCompany()->getId() === $company->getId() ? 'recruteuse' : 'client final',
+            ], $this->applications->findForCompany($company)),
+            'contacts' => array_map(static fn (Contact $c): array => ['id' => $c->getId(), 'displayName' => $c->getDisplayName()], $contacts),
+            'offers' => array_map(static fn ($o): array => ['id' => $o->getId(), 'title' => $o->getTitle()], $this->offers->findBy(['company' => $company], ['id' => 'ASC'])),
+        ]]);
     }
 
     #[Route('/api/companies/{id}', name: 'api_companies_update', methods: ['PATCH'], requirements: ['id' => '\d+'])]

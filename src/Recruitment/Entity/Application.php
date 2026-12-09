@@ -90,6 +90,11 @@ class Application
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $archivedAt = null;
 
+    /** CV envoyé pour cette candidature (facultatif, supprimé avec le document : SET NULL). */
+    #[ORM\ManyToOne(targetEntity: \App\Document\Entity\Document::class)]
+    #[ORM\JoinColumn(name: 'cv_document_id', nullable: true, onDelete: 'SET NULL')]
+    private ?\App\Document\Entity\Document $cvDocument = null;
+
     /**
      * @var Collection<int, Contact>
      */
@@ -149,6 +154,20 @@ class Application
     public function getContacts(): Collection { return $this->contacts; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getCvDocument(): ?\App\Document\Entity\Document { return $this->cvDocument; }
+
+    public function setCvDocument(?\App\Document\Entity\Document $document, \DateTimeImmutable $now): void
+    {
+        $this->cvDocument = $document;
+        $this->updatedAt = $now;
+    }
+
+    /** Changement de priorité seul (actions groupées), sans toucher aux autres champs. */
+    public function changePriority(Priority $priority, \DateTimeImmutable $now): void
+    {
+        $this->priority = $priority;
+        $this->updatedAt = $now;
+    }
 
     public function isClosed(): bool { return null !== $this->closedAt; }
     public function isArchived(): bool { return null !== $this->archivedAt; }

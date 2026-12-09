@@ -20,6 +20,35 @@ class JobOfferRepository extends ServiceEntityRepository
         parent::__construct($registry, JobOffer::class);
     }
 
+    /**
+     * Offres dont la date limite tombe dans la période (alimente l'agenda).
+     * @return list<JobOffer>
+     */
+    public function findDeadlineBetween(User $owner, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        return QueryResults::entities($this->createQueryBuilder('o')
+            ->where('o.owner = :owner')->andWhere('o.deadlineOn BETWEEN :from AND :to')
+            ->setParameter('owner', $owner)->setParameter('from', $from)->setParameter('to', $to)
+            ->orderBy('o.deadlineOn', 'ASC')->addOrderBy('o.id', 'ASC')
+            ->getQuery()->getResult(), JobOffer::class);
+    }
+
+    /**
+     * Offres au même intitulé chez la même entreprise, hors `$excluding` : doublon potentiel, sans blocage (BR-11).
+     * @return list<JobOffer>
+     */
+    public function findSimilar(User $owner, Company $company, string $title, ?JobOffer $excluding = null): array
+    {
+        $query = $this->createQueryBuilder('o')
+            ->where('o.owner = :owner')->andWhere('o.company = :company')->andWhere('LOWER(o.title) = :title')
+            ->setParameter('owner', $owner)->setParameter('company', $company)->setParameter('title', mb_strtolower(trim($title)));
+        if (null !== $excluding) {
+            $query->andWhere('o.id <> :excluded')->setParameter('excluded', $excluding->getId());
+        }
+
+        return QueryResults::entities($query->getQuery()->getResult(), JobOffer::class);
+    }
+
     public function findOwned(User $owner, string $id): ?JobOffer
     {
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);

@@ -1,10 +1,15 @@
+import { Link } from 'react-router-dom';
 import { ResourceManager } from '../components/ResourceManager';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { sanitizeRichText } from '@/lib/rich-text';
+import { formatDate } from '@/lib/dates';
+import { Badge } from '@/components/ui/surfaces';
 import { ContactDetail } from './ContactDetail';
+import { OfferDocuments } from './OfferDocuments';
 import { CompanyDetail, logoUrl } from './CompanyDetail';
+import { CompanyDuplicates } from './CompanyDuplicates';
 import { Building2, Handshake, Users } from 'lucide-react';
-import { COMPANY_TYPES, CONTRACT_TYPES, label } from '../referential';
+import { COMPANY_TYPES, CONTRACT_TYPES, companyTypeTag, contractTag, label } from '../referential';
 import type { Company, Contact, JobOffer } from '../types';
 
 export function CompaniesPage() {
@@ -14,21 +19,24 @@ export function CompaniesPage() {
       icon={Building2}
       lead="Les organisations qui recrutent, ou pour lesquelles vous travaillez."
       endpoint="/api/companies"
+      beforeList={(reload) => <CompanyDuplicates onMerged={reload} />}
+      defaultSort={{ key: 'Nom', direction: 'ascending' }}
       itemLabel="Entreprise"
       emptyText="Aucune entreprise. Créez la première avec le bouton « Nouveau »."
       columns={[
         {
           label: 'Nom',
           render: (c) => c.name,
+          sortValue: (c) => c.name,
           cell: (c) => (
             <span className="flex items-center gap-3">
               <CompanyLogo name={c.name} src={c.hasLogo ? logoUrl(c) : null} />
-              {c.name}
+              <Link to={`/entreprises?id=${c.id}`} className="underline-offset-4 hover:underline">{c.name}</Link>
             </span>
           ),
         },
-        { label: 'Type', render: (c) => c.type },
-        { label: 'Ville', render: (c) => c.city ?? '—' },
+        { label: 'Type', render: (c) => c.type, sortValue: (c) => c.type, cell: (c) => <Badge variant={companyTypeTag(c.type)} label={label(c.type)} /> },
+        { label: 'Ville', render: (c) => c.city ?? '—', sortValue: (c) => c.city },
       ]}
       card={{
         title: (c) => c.name,
@@ -68,6 +76,8 @@ export function ContactsPage() {
       icon={Users}
       lead="Les personnes rencontrées : recruteurs, managers, relais."
       endpoint="/api/contacts"
+      pageSize={25}
+      defaultSort={{ key: 'Nom', direction: 'ascending' }}
       itemLabel="Contact"
       emptyText="Aucun contact pour le moment."
       card={{
@@ -88,10 +98,15 @@ export function ContactsPage() {
         sheet: (c) => <ContactDetail contact={c} />,
       }}
       columns={[
-        { label: 'Nom', render: (c) => c.displayName },
-        { label: 'Entreprise', render: (c) => c.company?.name ?? '—' },
-        { label: 'Fonction', render: (c) => c.jobTitle ?? '—' },
-        { label: 'Email', render: (c) => c.email ?? '—' },
+        { label: 'Nom', render: (c) => c.displayName, sortValue: (c) => c.displayName },
+        {
+          label: 'Entreprise',
+          render: (c) => c.company?.name ?? '—',
+          sortValue: (c) => c.company?.name ?? null,
+          cell: (c) => (c.company ? <Link to={`/entreprises?id=${c.company.id}`} className="underline-offset-4 hover:underline">{c.company.name}</Link> : <span className="text-muted-foreground">—</span>),
+        },
+        { label: 'Fonction', render: (c) => c.jobTitle ?? '—', sortValue: (c) => c.jobTitle },
+        { label: 'Email', render: (c) => c.email ?? '—', sortValue: (c) => c.email },
       ]}
       fields={[
         { name: 'lastName', label: 'Nom', required: true },
@@ -101,6 +116,7 @@ export function ContactsPage() {
         { name: 'email', label: 'Email', type: 'email' },
         { name: 'phone', label: 'Téléphone' },
         { name: 'linkedinUrl', label: 'Profil LinkedIn', type: 'url' },
+        { name: 'recontactOn', label: 'Reprendre contact le', type: 'date', hint: 'Apparaît dans l’agenda à cette date.' },
         { name: 'notes', label: 'Notes', type: 'textarea' },
       ]}
     />
@@ -114,13 +130,38 @@ export function OffersPage() {
       icon={Handshake}
       lead="Les annonces que vous suivez, avec leur salaire annoncé."
       endpoint="/api/offers"
+      pageSize={100}
+      defaultSort={{ key: 'Publiée le', direction: 'descending' }}
       itemLabel="Offre"
       emptyText="Aucune offre enregistrée."
+      filters={[
+        {
+          key: 'contract',
+          label: 'Contrat',
+          options: () => CONTRACT_TYPES.map((contract) => ({ value: contract, label: label(contract) })),
+          match: (o, value) => o.contractType === value,
+        },
+        {
+          key: 'company',
+          label: 'Entreprise',
+          options: (offers) =>
+            [...new Map(offers.map((o) => [o.company.id, o.company.name])).entries()]
+              .sort((a, b) => a[1].localeCompare(b[1], 'fr'))
+              .map(([id, name]) => ({ value: id, label: name })),
+          match: (o, value) => o.company.id === value,
+        },
+      ]}
       columns={[
-        { label: 'Intitulé', render: (o) => o.title },
-        { label: 'Entreprise', render: (o) => o.company.name },
-        { label: 'Contrat', render: (o) => label(o.contractType) },
-        { label: 'Lieu', render: (o) => o.location ?? '—' },
+        { label: 'Intitulé', render: (o) => o.title, sortValue: (o) => o.title },
+        {
+          label: 'Entreprise',
+          render: (o) => o.company.name,
+          sortValue: (o) => o.company.name,
+          cell: (o) => <Link to={`/entreprises?id=${o.company.id}`} className="underline-offset-4 hover:underline">{o.company.name}</Link>,
+        },
+        { label: 'Contrat', render: (o) => label(o.contractType), sortValue: (o) => o.contractType, cell: (o) => (o.contractType ? <Badge variant={contractTag(o.contractType)} label={label(o.contractType)} /> : <span className="text-muted-foreground">—</span>) },
+        { label: 'Lieu', render: (o) => o.location ?? '—', sortValue: (o) => o.location },
+        { label: 'Publiée le', render: (o) => formatDate(o.publishedOn), sortValue: (o) => o.publishedOn },
         {
           label: 'Annonce',
           render: (o) => (o.sourceUrl ? 'Lien' : '—'),
@@ -139,6 +180,7 @@ export function OffersPage() {
         meta: (o) => [o.company.name, o.location].filter(Boolean).join(' · '),
         body: (o) => (o.announcedSalaryMin || o.announcedSalaryMax ? <p className="tabular-nums">{[o.announcedSalaryMin, o.announcedSalaryMax].filter(Boolean).join(' – ')} {o.currency} brut annuel</p> : null),
         details: (o) => (
+          <>
           <dl className="grid gap-3">
             <div><dt className="text-muted-foreground">Entreprise</dt><dd>{o.company.name}</dd></div>
             <div><dt className="text-muted-foreground">Contrat</dt><dd>{o.contractType ? label(o.contractType) : '—'}</dd></div>
@@ -147,6 +189,8 @@ export function OffersPage() {
             <div><dt className="text-muted-foreground">Annonce</dt><dd>{o.sourceUrl ? <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline-offset-4 hover:underline">Ouvrir l’annonce<span className="sr-only"> (nouvelle fenêtre)</span></a> : '—'}</dd></div>
             {o.description && <div><dt className="text-muted-foreground">Description</dt><dd className="[&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3" dangerouslySetInnerHTML={{ __html: sanitizeRichText(o.description) }} /></div>}
           </dl>
+          <OfferDocuments offer={o} />
+          </>
         ),
       }}
       fields={[
@@ -158,6 +202,7 @@ export function OffersPage() {
         { name: 'announcedSalaryMin', label: 'Salaire annoncé, minimum (€ brut annuel)', hint: 'Deux décimales maximum, ex. 45000.00' },
         { name: 'announcedSalaryMax', label: 'Salaire annoncé, maximum (€ brut annuel)' },
         { name: 'publishedOn', label: 'Date de publication', type: 'date' },
+        { name: 'deadlineOn', label: 'Date limite de candidature', type: 'date' },
         { name: 'description', label: 'Description de l’annonce', type: 'richtext', hint: 'Collez le texte depuis le site : la mise en forme est conservée, les scripts sont retirés.' },
       ]}
     />

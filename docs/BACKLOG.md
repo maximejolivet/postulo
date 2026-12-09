@@ -32,7 +32,7 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-106 | P0 | En tant qu'utilisateur, je crée une offre rattachée à une entreprise. | BR-06, UC-04 |
 | US-107 | P0 | En tant qu'utilisateur, je suis averti d'une URL d'offre déjà enregistrée. | UC-04 |
 | US-108 | P0 | En tant qu'utilisateur, je crée une candidature sur une offre existante, avec pré-remplissage. | BR-09, BR-10, UC-05 |
-| US-109 | P0 | En tant qu'utilisateur, je crée une candidature spontanée sans offre. | BR-09, UC-05 |
+| US-109 | P0 | En tant qu'utilisateur, je crée une candidature rattachée à une offre (refus si l'offre manque, sauf origine spontanée ou approche recruteur cochée « Sans offre »). | BR-09, UC-05 |
 | US-110 | P0 | En tant qu'utilisateur, je renseigne l'entreprise cliente finale d'une candidature ESN. | BR-13, UC-05 |
 | US-111 | P0 | En tant qu'utilisateur, je suis averti d'un doublon potentiel sans être bloqué. | BR-11, UC-05 |
 | US-112 | P0 | En tant qu'utilisateur, je renseigne l'origine, le canal et le mode de recrutement. | BR-12 |

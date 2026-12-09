@@ -1,9 +1,8 @@
 import { type FormEvent, useId, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Button } from '@astryxdesign/core/Button';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
+import { Button } from '@/components/ui/button';
+import { TextInput } from '@/components/ui/fields';
+import { Heading, Text } from '@/components/ui/typography';
 import type { CurrentUser } from '../types';
 
 interface LoginPageProps {
@@ -35,35 +34,35 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   return (
     <main id="contenu" className="mx-auto grid min-h-screen w-full max-w-sm content-center gap-8 px-4 py-12">
       <div className="grid gap-2">
-        <Text type="large" weight="semibold" as="p">Postulo</Text>
+        <Text as="p" size="md" weight="semibold" tone="secondary">Postulo</Text>
         <Heading level={1}>Connexion</Heading>
       </div>
       <form onSubmit={handleSubmit} noValidate className="grid gap-4">
         {error !== null && (
-          <p id={errorId} role="alert" className="rounded-md border border-destructive/50 bg-destructive/5 px-3 py-2 text-sm font-medium text-destructive">
+          <p id={errorId} role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
             {error}
           </p>
         )}
         <TextInput
           label="Adresse email"
-          htmlName="email"
+          name="email"
           type="email"
           autoComplete="username"
           value={email}
           onChange={setEmail}
-          status={error !== null ? { type: 'error' } : undefined}
+          invalid={error !== null}
         />
         <TextInput
           label="Mot de passe"
-          htmlName="password"
+          name="password"
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={setPassword}
-          status={error !== null ? { type: 'error' } : undefined}
+          invalid={error !== null}
         />
         <div className="mt-2">
-          <Button type="submit" variant="primary" size="lg" isDisabled={pending} label={pending ? 'Connexion en cours…' : 'Se connecter'} width="100%" />
+          <Button type="submit" size="lg" fullWidth isDisabled={pending} label={pending ? 'Connexion en cours…' : 'Se connecter'} />
         </div>
       </form>
     </main>

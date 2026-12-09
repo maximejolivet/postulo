@@ -1,36 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiRequest } from '@/app/api';
-import { Card } from '@astryxdesign/core/Card';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
-import { ToggleButton } from '@astryxdesign/core/ToggleButton';
+import { Card } from '@/components/ui/surfaces';
+import { Heading, Text } from '@/components/ui/typography';
+import { formatDate, formatDateShort } from '@/lib/dates';
+import { periodBounds, type PeriodDays } from '@/lib/period';
 
 interface SeriesPoint {
   date: string;
   sent: number;
 }
 
-const RANGES = [
-  { days: 7, label: '7 jours' },
-  { days: 30, label: '30 jours' },
-  { days: 90, label: '3 mois' },
-] as const;
-
-function dayKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-/** Courbe des envois par jour, avec choix de période (structure reprise du gabarit MIT, données réelles). */
-export function SentChart() {
-  const [days, setDays] = useState<(typeof RANGES)[number]['days']>(30);
+/** Courbe des envois par jour, sur la période choisie par le tableau de bord (structure reprise du gabarit MIT, données réelles). */
+export function SentChart({ days }: { days: PeriodDays }) {
   const [points, setPoints] = useState<SeriesPoint[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const now = new Date();
-    const from = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1)));
-    const to = dayKey(now);
+    const { from, to } = periodBounds(days);
     apiRequest<{ items: SeriesPoint[] }>(`/api/dashboard/series?from=${from}&to=${to}`)
       .then((data) => {
         setPoints(data.items);
@@ -43,41 +30,32 @@ export function SentChart() {
 
   return (
     <Card>
-      <div className="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-1 p-5 pb-3">
-        <div className="row-start-1 col-start-1">
-          <Heading level={2}>Envois par jour</Heading>
-        </div>
-        <div className="col-span-2">
-          <Text type="supporting" display="block">{total} envoi(s) sur la période choisie</Text>
-        </div>
-        <div role="group" aria-label="Période" className="col-start-2 row-start-1 inline-flex rounded-md border border-input bg-card p-0.5">
-          {RANGES.map((range) => (
-            <ToggleButton key={range.days} size="sm" label={range.label} isPressed={days === range.days} onPressedChange={() => setDays(range.days)} />
-          ))}
-        </div>
+      <div className="grid gap-1">
+        <Heading level={2}>Envois par jour</Heading>
+        <Text tone="secondary">{total} envoi(s) sur la période choisie</Text>
       </div>
-      <div className="h-64 p-5 pt-0">
-        {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-        {!error && points === null && <p aria-busy="true" className="text-sm text-muted-foreground">Chargement…</p>}
+      <div className="h-64">
+        {error && <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
+        {!error && points === null && <p aria-busy="true" className="text-sm text-gray-500 dark:text-gray-400">Chargement…</p>}
         {points && (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id="sent-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-chart-1)" stopOpacity={0.3} />
-                  <stop offset="100%" stopColor="var(--color-chart-1)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--tone-accent)" stopOpacity={0.35} />
+                  <stop offset="100%" stopColor="var(--tone-accent)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} tickFormatter={(value: string) => value.slice(5)} stroke="var(--muted-foreground)" fontSize={12} />
+              <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} tickFormatter={(value: string) => formatDateShort(value)} stroke="var(--muted-foreground)" fontSize={12} />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} stroke="var(--muted-foreground)" fontSize={12} />
               <Tooltip
                 cursor={{ stroke: 'var(--border)' }}
                 contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--foreground)', fontSize: 13 }}
-                labelFormatter={(value) => `Le ${String(value)}`}
+                labelFormatter={(value) => `Le ${formatDate(String(value))}`}
                 formatter={(value) => [`${String(value)} envoi(s)`, 'Envois']}
               />
-              <Area type="monotone" dataKey="sent" stroke="var(--color-chart-1)" strokeWidth={2} fill="url(#sent-fill)" />
+              <Area type="monotone" dataKey="sent" stroke="var(--tone-accent)" strokeWidth={2.5} fill="url(#sent-fill)" />
             </AreaChart>
           </ResponsiveContainer>
         )}

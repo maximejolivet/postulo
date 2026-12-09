@@ -1,21 +1,23 @@
-import { type FormEvent, type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { RichTextEditor } from '@/components/admin/rich-text-editor';
 import { ApiError, apiRequest } from '../api';
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { DateInput } from '@astryxdesign/core/DateInput';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/surfaces';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
+import { TextInput } from '@/components/ui/fields';
+import { DateInput } from '@/components/ui/fields';
 import type { ComponentProps } from 'react';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@astryxdesign/core/Table';
-import { TextArea } from '@astryxdesign/core/TextArea';
+import { Selector } from '@/components/ui/fields';
+import { useSearchParams } from 'react-router-dom';
+import { nextSort, SortableHeaderCell, sortRows, type SortState, type SortValue, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@/components/ui/table';
+import { PaginationNav, usePagination } from '@/components/ui/pagination';
+import { TextArea } from '@/components/ui/fields';
 import { PageHeader } from '@/components/admin/page-header';
 import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
-import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
-import { SIDE_PANEL_LAYOUT } from '@/components/admin/side-panel';
+import { Drawer } from '@/components/ui/overlays';
+import { SidePanel } from '@/components/admin/side-panel';
 import type { LucideIcon } from 'lucide-react';
 import { label } from '../referential';
 
@@ -36,6 +38,8 @@ export interface FieldDef<T> {
 export interface ColumnDef<T> {
   label: string;
   render: (item: T) => string;
+  /** Valeur de tri ; sans elle, la colonne n'est pas triable. */
+  sortValue?: (item: T) => SortValue;
   /** Rendu riche de la cellule (lien, badge) ; à défaut, render. */
   cell?: (item: T) => ReactNode;
 }
@@ -53,8 +57,23 @@ export interface CardDef<T> {
   sheet?: (item: T, refresh: () => void) => ReactNode;
 }
 
-interface ResourceManagerProps<T extends { id: string }> {
+export interface ResourceFilter<T> {
+  key: string;
+  label: string;
+  /** Choix proposés ; reçoit les éléments chargés (ex. liste des entreprises présentes). */
+  options: (items: T[]) => { value: string; label: string }[];
+  match: (item: T, value: string) => boolean;
+}
+
+interface ResourceManagerProps<T extends {
+  id: string }> {
+  /** Lignes par page (défaut 50). */
+  pageSize?: number;
+  /** Tri initial du tableau (colonne par libellé). */
+  defaultSort?: SortState;
   title: string;
+  /** Filtres à liste déroulante, appliqués côté client à la liste chargée. */
+  filters?: ResourceFilter<T>[];
   endpoint: string;
   itemLabel: string;
   fields: FieldDef<T>[];
@@ -64,6 +83,8 @@ interface ResourceManagerProps<T extends { id: string }> {
   card?: CardDef<T>;
   icon?: LucideIcon;
   lead?: string;
+  /** Contenu inséré au-dessus de la liste ; reçoit de quoi recharger la liste après une action. */
+  beforeList?: (reload: () => void) => ReactNode;
 }
 
 interface RelationOption {
@@ -80,11 +101,18 @@ type FormErrors = Record<string, string>;
  * Liste, création, modification et suppression confirmée d'une ressource simple (UC-02 à UC-04).
  * Erreurs de validation de l'API rattachées à chaque champ.
  */
-export function ResourceManager<T extends { id: string }>({ title, endpoint, itemLabel, fields, columns, emptyText, card, icon, lead }: ResourceManagerProps<T>) {
-  const [view, setView] = usePersistedView<'cards' | 'table'>(`postulo.view.${endpoint}`, 'cards', ['cards', 'table']);
+export function ResourceManager<T extends { id: string }>({ title, endpoint, itemLabel, fields, columns, emptyText, card, icon, lead, filters = [], defaultSort, pageSize = 50, beforeList }: ResourceManagerProps<T>) {
+  const [view, setView] = usePersistedView<'cards' | 'table'>(`postulo.view.${endpoint}`, 'table', ['cards', 'table']);
   const [detailItem, setDetailItem] = useState<T | null>(null);
+  // Lien profond : ?id=… ouvre la fiche ; la fermer retire le paramètre.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const closeDetail = useCallback(() => {
+    setDetailItem(null);
+    setSearchParams({}, { replace: true });
+  }, [setSearchParams]);
+  const requestedId = searchParams.get('id');
   const showCards = Boolean(card) && view === 'cards';
-  const [items, setItems] = useState<T[]>([]);
+  const [loadedItems, setItems] = useState<T[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -96,13 +124,48 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [relationOptions, setRelationOptions] = useState<Record<string, RelationOption[]>>({});
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  // Liste affichée : éléments chargés, moins ceux qui ne respectent pas un filtre renseigné.
+  const items = loadedItems.filter((item) => filters.every((filter) => !filterValues[filter.key] || filter.match(item, filterValues[filter.key])));
+  // Tri du tableau (cartes non concernées) : clic sur un en-tête de colonne qui a une valeur de tri.
+  const [sort, setSort] = useState<SortState | null>(defaultSort ?? null);
+  const shownItems = sortRows(items, sort, (item, key) => columns.find((column) => column.label === key)?.sortValue?.(item) ?? null);
+  const { page: currentPage, pageCount, pageItems: pagedItems, setPage } = usePagination(shownItems, pageSize, [search, filterValues, sort]);
+  const countLabel = `${shownItems.length === items.length ? items.length : `${shownItems.length} sur ${items.length}`} ${itemLabel.toLowerCase()}${(shownItems.length > 1 || items.length > 1) ? 's' : ''}`;
+  // Ouverture unique par identifiant demandé : fiche si la ressource en a une, sinon formulaire de modification (ex. offres).
+  const openedRequest = useRef<string | null>(null);
+  useEffect(() => {
+    if (!requestedId || status !== 'ready' || openedRequest.current === requestedId) {
+      return;
+    }
+    const item = loadedItems.find((candidate) => candidate.id === requestedId);
+    if (!item) {
+      return;
+    }
+    openedRequest.current = requestedId;
+    if (card?.sheet) {
+      setDetailItem(item);
+    } else {
+      startEdit(item);
+    }
+  }, [requestedId, loadedItems, status, card]);
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
       const query = search.trim() ? `&q=${encodeURIComponent(search.trim())}` : '';
-      const page = await apiRequest<{ items: T[] }>(`${endpoint}?perPage=100${query}`);
-      setItems(page.items);
+      // Le serveur plafonne chaque page à 100 : on charge toutes les pages pour que tri, filtres et pagination portent sur l'ensemble.
+      const all: T[] = [];
+      let nextPage = 1;
+      let total = Number.POSITIVE_INFINITY;
+      while (all.length < total) {
+        const response = await apiRequest<{ items: T[]; total: number }>(`${endpoint}?perPage=100&page=${nextPage}${query}`);
+        all.push(...response.items);
+        total = response.total;
+        nextPage += 1;
+        if (response.items.length === 0) break;
+      }
+      setItems(all);
       setStatus('ready');
       setLoadError(null);
     } catch (caught) {
@@ -165,8 +228,10 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
     try {
       const body = buildPayload();
       if (editing === 'new') {
-        await apiRequest(endpoint, { method: 'POST', body });
-        setAnnouncement(`${itemLabel} créé.`);
+        const saved = await apiRequest<{ possibleDuplicateIds?: string[] }>(endpoint, { method: 'POST', body });
+        const duplicates = saved.possibleDuplicateIds?.length ?? 0;
+        // Doublon probable : signalé sans bloquer l'enregistrement (BR-11).
+        setAnnouncement(duplicates > 0 ? `${itemLabel} créé. Attention : ${duplicates} doublon${duplicates > 1 ? 's' : ''} probable${duplicates > 1 ? 's' : ''} déjà enregistré${duplicates > 1 ? 's' : ''}.` : `${itemLabel} créé.`);
       } else if (editing) {
         await apiRequest(`${endpoint}/${editing.id}`, { method: 'PATCH', body });
         setAnnouncement(`${itemLabel} modifié.`);
@@ -220,6 +285,16 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
       <div className="flex flex-wrap items-end justify-between gap-4">
         <PageHeader id="titre-ressource" title={title} icon={icon} lead={lead} />
         <div className="flex flex-wrap items-end gap-3">
+          {filters.map((filter) => (
+            <div key={filter.key} className="w-44">
+              <Selector
+                label={filter.label}
+                options={[{ value: '', label: 'Tous' }, ...filter.options(loadedItems)]}
+                value={filterValues[filter.key] ?? ''}
+                onChange={(value) => setFilterValues({ ...filterValues, [filter.key]: value ?? '' })}
+              />
+            </div>
+          ))}
           {card && (
             <ViewSwitch
               label="Affichage"
@@ -238,6 +313,8 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
         </div>
       </div>
 
+      {beforeList?.(() => void load())}
+
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -247,13 +324,14 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
         </p>
       )}
 
-      {editing !== null && (
-        <Card>
-          <div id="titre-formulaire">
-            <Heading level={2}>{editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}</Heading>
-          </div>
+      <SidePanel
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}
+      >
+        {editing !== null && (
           <div>
-            <form className="grid max-w-xl gap-4" onSubmit={handleSubmit} noValidate aria-labelledby="titre-formulaire">
+            <form className="grid gap-4" onSubmit={handleSubmit} noValidate aria-label={editing === 'new' ? `Nouveau ${itemLabel.toLowerCase()}` : `Modifier : ${itemLabel.toLowerCase()}`}>
               {formError && (
                 <p role="alert" className="text-sm font-medium text-destructive">
                   {formError}
@@ -262,7 +340,6 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
               {fields.map((field) => {
                 const fieldLabel = field.required ? `${field.label} (obligatoire)` : field.label;
                 const error = errors[field.name];
-                const status = error ? { type: 'error' as const, message: error } : undefined;
                 const value = values[field.name] ?? '';
                 const update = (next: string) => setValues((current) => ({ ...current, [field.name]: next }));
                 if (field.relation) {
@@ -271,9 +348,8 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                       key={field.name}
                       label={fieldLabel}
                       description={field.hint}
-                      status={error ? { type: 'error', message: error } : undefined}
+                      error={error}
                       options={(relationOptions[field.name] ?? []).map((option) => ({ value: option.id, label: option.name ?? option.displayName ?? option.title ?? option.id }))}
-                      hasClear
                       placeholder={field.relation.placeholder}
                       value={value || null}
                       onChange={(next) => update(next ?? '')}
@@ -286,9 +362,8 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                       key={field.name}
                       label={fieldLabel}
                       description={field.hint}
-                      status={error ? { type: 'error', message: error } : undefined}
+                      error={error}
                       options={field.choices.map((choice) => ({ value: choice, label: label(choice) }))}
-                      hasClear
                       placeholder="—"
                       value={value || null}
                       onChange={(next) => update(next ?? '')}
@@ -299,7 +374,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                   return <RichTextEditor key={field.name} label={fieldLabel} hint={field.hint} error={error} value={value} onChange={update} />;
                 }
                 if (field.type === 'textarea') {
-                  return <TextArea key={field.name} label={fieldLabel} description={field.hint} status={status} rows={3} value={value} onChange={update} />;
+                  return <TextArea key={field.name} label={fieldLabel} description={field.hint} error={error} rows={3} value={value} onChange={update} />;
                 }
                 if (field.type === 'date') {
                   return (
@@ -317,7 +392,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                     key={field.name}
                     label={fieldLabel}
                     description={field.hint}
-                    status={status}
+                    error={error}
                     type={field.type === 'email' || field.type === 'url' ? field.type : 'text'}
                     value={value}
                     onChange={update}
@@ -330,23 +405,24 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
               </div>
             </form>
           </div>
-        </Card>
-      )}
+        )}
+      </SidePanel>
 
-      {status === 'loading' && <Text type="supporting" display="block" aria-busy="true">Chargement…</Text>}
-      {status === 'ready' && items.length === 0 && <Text type="supporting" display="block">{emptyText}</Text>}
+      {status === 'ready' && items.length > 0 && <p className="text-sm text-muted-foreground">{countLabel}</p>}
+      {status === 'loading' && <Text tone="secondary" aria-busy="true">Chargement…</Text>}
+      {status === 'ready' && items.length === 0 && <Text tone="secondary">{emptyText}</Text>}
       {status === 'ready' && items.length > 0 && showCards && card && (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={title}>
-          {items.map((item) => (
+          {pagedItems.map((item) => (
             <li key={item.id}>
               <article className="h-full">
-                <Card padding={5} height="100%">
+                <Card className="h-full">
                   <div className="grid h-full content-start gap-3">
                     {card.media && card.media(item)}
                     <Heading level={2}>{card.title(item)}</Heading>
-                    <Text type="supporting" display="block" as="div">{card.meta(item)}</Text>
+                    <Text tone="secondary" as="div">{card.meta(item)}</Text>
                     {card.body && <div className="text-sm">{card.body(item)}</div>}
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-3 dark:border-gray-800">
                       <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setDetailItem(item)} aria-haspopup="dialog" label={`Voir ${card.title(item)}`} />
                       {renderActions(item)}
                     </div>
@@ -361,34 +437,40 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
         <Table>
           <TableHeader>
             <TableRow>
-              {columns.map((column) => (
-                <TableHeaderCell key={column.label} scope="col">
-                  {column.label}
-                </TableHeaderCell>
-              ))}
+              {columns.map((column) =>
+                column.sortValue ? (
+                  <SortableHeaderCell key={column.label} label={column.label} sortKey={column.label} sort={sort} onSort={(key) => setSort(nextSort(sort, key))} />
+                ) : (
+                  <TableHeaderCell key={column.label} scope="col">
+                    {column.label}
+                  </TableHeaderCell>
+                ),
+              )}
               <TableHeaderCell scope="col">
                 <span className="sr-only">Actions</span>
               </TableHeaderCell>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.map((item) => (
+            {pagedItems.map((item) => (
               <TableRow key={item.id}>
                 {columns.map((column) => (
                   <TableCell key={column.label}>{column.cell ? column.cell(item) : column.render(item)}</TableCell>
                 ))}
-                <TableCell><div className="flex justify-end whitespace-nowrap">{renderActions(item)}</div></TableCell>
+                <TableCell>
+                  <div className="flex justify-end whitespace-nowrap">{renderActions(item)}</div>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       )}
+      {status === 'ready' && <PaginationNav page={currentPage} pageCount={pageCount} onPageChange={setPage} />}
       {card && (
-        <Dialog
+        <Drawer
           isOpen={detailItem !== null}
-          onOpenChange={(open) => !open && setDetailItem(null)}
-          aria-label={detailItem ? card.title(detailItem) : undefined}
-          {...SIDE_PANEL_LAYOUT}
+          onOpenChange={(open) => !open && closeDetail()}
+          label={detailItem ? card.title(detailItem) : ''}
         >
           {detailItem && (
             <>
@@ -397,11 +479,14 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
               ) : (
                 <>
                   {card.media && card.media(detailItem)}
-                  <DialogHeader title={card.title(detailItem)} subtitle={card.meta(detailItem)} onOpenChange={(open) => !open && setDetailItem(null)} />
-                  <div className="grid gap-4 text-sm">{(card.details ?? card.body)?.(detailItem)}</div>
+                  <div className="grid gap-1 border-b border-gray-200 pb-4 dark:border-gray-800">
+                    <Heading level={2}>{card.title(detailItem)}</Heading>
+                    <Text tone="secondary" as="div">{card.meta(detailItem)}</Text>
+                  </div>
+                  <div className="grid gap-4 py-4 text-sm">{(card.details ?? card.body)?.(detailItem)}</div>
                 </>
               )}
-              <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">
+              <div className="mt-auto flex flex-wrap gap-2 border-t border-gray-200 pt-4 dark:border-gray-800">
                 <Button
                   variant="secondary"
                   isIconOnly
@@ -409,15 +494,15 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
                   label="Modifier"
                   onClick={() => {
                     const item = detailItem;
-                    setDetailItem(null);
+                    closeDetail();
                     startEdit(item);
                   }}
                 />
-                <Button variant="secondary" onClick={() => setDetailItem(null)} label="Fermer" />
+                <Button variant="secondary" onClick={() => closeDetail()} label="Fermer" />
               </div>
             </>
           )}
-        </Dialog>
+        </Drawer>
       )}
     </section>
   );

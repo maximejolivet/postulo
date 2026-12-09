@@ -1,21 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { categoryLabel, closesApplication, label } from './referential';
+import { applicationStatusLabel } from './referential';
 
-describe('référentiels', () => {
-  it('seules les étapes gagnées et perdues clôturent une candidature (BR-19)', () => {
-    expect(closesApplication('gagnée')).toBe(true);
-    expect(closesApplication('perdue')).toBe(true);
-    expect(closesApplication('ouverte')).toBe(false);
-    expect(closesApplication('suspendue')).toBe(false);
-  });
+const base = { archived: false, closed: false, closingReason: null, stage: { category: 'ouverte' } };
 
-  it('libellés de catégorie en texte, sans recours à la couleur seule', () => {
-    expect(categoryLabel('suspendue')).toBe('En pause');
-    expect(categoryLabel('perdue')).toBe('Perdue');
-  });
-
-  it('met en majuscule la première lettre sans modifier la valeur stockée', () => {
-    expect(label('haute')).toBe('Haute');
-    expect(label(null)).toBe('—');
+describe('applicationStatusLabel', () => {
+  it('donne le même libellé partout : archivée, clôturée avec son motif, sinon la catégorie', () => {
+    expect(applicationStatusLabel({ ...base, archived: true })).toBe('Archivée');
+    expect(applicationStatusLabel({ ...base, closed: true, closingReason: 'refus' })).toBe('Clôturée : Refus');
+    expect(applicationStatusLabel(base)).toBe('Ouverte');
   });
 });

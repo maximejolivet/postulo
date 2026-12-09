@@ -32,6 +32,37 @@ final class DashboardAndExportTest extends ApiTestCase
         self::assertNull(Json::arr($empty['sent'])['interviewRate']);
     }
 
+    public function testChannelBreakdownAndActionsAreDenominatedAndScopedToUser(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $responded = $this->createApplication('Répondue', 'Candidature envoyée', $this->day(-1));
+        $silent = $this->createApplication('Silencieuse', 'Candidature envoyée', $this->day(-2));
+        $this->api('POST', '/api/applications/'.Scalar::string($responded['id']).'/move', ['stageId' => $this->stageIds()['Entretien technique'], 'position' => 0]);
+        // Entretien passé sans compte rendu.
+        $this->api('POST', '/api/applications/'.Scalar::string($responded['id']).'/interviews', ['type' => 'RH', 'startsAt' => $this->day(-3).'T09:00:00Z']);
+        // Candidature dormante : non modifiée depuis 30 jours, sans tâche ouverte.
+        $this->entityManager->getConnection()->executeStatement('UPDATE application SET updated_at = ? WHERE id = ?', [$this->day(-30).' 08:00:00', Scalar::string($silent['id'])]);
+
+        $metrics = $this->api('GET', '/api/dashboard?from='.$this->day(-30).'&to='.$this->day(0))['data'];
+
+        $email = Json::arr(Json::arr($metrics['byChannel'])[0]);
+        self::assertSame('email', $email['key']);
+        self::assertSame(2, $email['sent'], 'dénominateur par canal');
+        self::assertSame(1, $email['responded']);
+        self::assertSame(0.5, $email['responseRate']);
+
+        $actions = Json::arr($metrics['actions']);
+        self::assertSame(1, Json::arr($actions['interviewsWithoutReport'])['count']);
+        self::assertSame(1, Json::arr($actions['dormant'])['count']);
+        self::assertSame('Silencieuse', Json::arr(Json::arr($actions['dormant'])['items'][0])['title']);
+
+        $this->loginAs($this->createUser('bob@example.test'));
+        $other = $this->api('GET', '/api/dashboard?from='.$this->day(-30).'&to='.$this->day(0))['data'];
+        self::assertSame([], Json::arr($other['byChannel']), 'aucune donnée d’un autre utilisateur (BR-01)');
+        self::assertSame(0, Json::arr(Json::arr($other['actions'])['interviewsWithoutReport'])['count']);
+        self::assertSame(0, Json::arr(Json::arr($other['actions'])['dormant'])['count']);
+    }
+
     public function testDashboardRejectsInvertedPeriod(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));

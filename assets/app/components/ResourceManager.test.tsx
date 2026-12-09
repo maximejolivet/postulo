@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetCsrfToken } from '../api';
 import { ResourceManager } from './ResourceManager';
@@ -15,6 +16,7 @@ function json(status: number, body: unknown): Response {
 
 function renderManager() {
   return render(
+    <MemoryRouter>
     <ResourceManager<Item>
       title="Entreprises"
       endpoint="/api/companies"
@@ -22,7 +24,8 @@ function renderManager() {
       emptyText="Vide"
       columns={[{ label: 'Nom', render: (item) => item.name }]}
       fields={[{ name: 'name', label: 'Nom', required: true }]}
-    />,
+    />
+    </MemoryRouter>,
   );
 }
 
@@ -40,7 +43,7 @@ describe('ResourceManager', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nouveau' }));
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    // Astryx affiche le message et l'annonce dans sa zone live : deux nœuds avec le même texte.
+    // Le message d'erreur et l'annonce partagent le même texte : deux nœuds attendus.
     expect((await screen.findAllByText('Le champ « Nom » est obligatoire.')).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Nom (obligatoire)')).toHaveAttribute('aria-invalid', 'true');
     expect(fetchSpy.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);

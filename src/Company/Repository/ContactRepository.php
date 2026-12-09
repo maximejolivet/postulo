@@ -20,6 +20,19 @@ class ContactRepository extends ServiceEntityRepository
         parent::__construct($registry, Contact::class);
     }
 
+    /**
+     * Contacts à recontacter dont la date tombe dans la période (alimente l'agenda).
+     * @return list<Contact>
+     */
+    public function findRecontactBetween(User $owner, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        return QueryResults::entities($this->createQueryBuilder('c')
+            ->where('c.owner = :owner')->andWhere('c.recontactOn BETWEEN :from AND :to')
+            ->setParameter('owner', $owner)->setParameter('from', $from)->setParameter('to', $to)
+            ->orderBy('c.recontactOn', 'ASC')->addOrderBy('c.id', 'ASC')
+            ->getQuery()->getResult(), Contact::class);
+    }
+
     public function findOwned(User $owner, string $id): ?Contact
     {
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);

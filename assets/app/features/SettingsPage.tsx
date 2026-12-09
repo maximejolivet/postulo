@@ -1,11 +1,11 @@
 import { type FormEvent, useState } from 'react';
 import { ApiError, apiRequest, resetCsrfToken } from '../api';
-import { Selector } from '@astryxdesign/core/Selector';
+import { Selector } from '@/components/ui/fields';
 import type { CurrentUser } from '../types';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { Button } from '@astryxdesign/core/Button';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Card } from '@astryxdesign/core/Card';
+import { TextInput } from '@/components/ui/fields';
+import { Button } from '@/components/ui/button';
+import { Heading } from '@/components/ui/typography';
+import { Card } from '@/components/ui/surfaces';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
 
@@ -53,7 +53,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
     <section className="grid gap-6" aria-labelledby="titre-parametres">
       <div id="titre-parametres"><Heading level={1}>Paramètres</Heading></div>
 
-      <section aria-labelledby="titre-apparence"><Card padding={5}><div className="grid gap-3">
+      <section aria-labelledby="titre-apparence"><Card><div className="grid gap-3">
         <div id="titre-apparence"><Heading level={2}>Apparence et fuseau horaire</Heading></div>
         {prefError && (
           <p role="alert" className="text-sm font-medium text-destructive">
@@ -75,13 +75,13 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
         />
       </div></Card></section>
 
-      <section aria-labelledby="titre-export"><Card padding={5}><div className="grid gap-3">
+      <section aria-labelledby="titre-export"><Card><div className="grid gap-3">
         <div id="titre-export"><Heading level={2}>Exporter mes données</Heading></div>
         <p>Un fichier JSON contient vos entreprises, contacts, offres, candidatures, historiques, activités, tâches, entretiens, tests et propositions. Les fichiers des documents se téléchargent depuis la rubrique Documents.</p>
         <Button variant="primary" href="/api/account/export" label="Télécharger l’export (JSON)" />
       </div></Card></section>
 
-      <section aria-labelledby="titre-suppression-compte"><Card padding={5}><div className="grid gap-3">
+      <section aria-labelledby="titre-suppression-compte"><Card><div className="grid gap-3">
         <div id="titre-suppression-compte"><Heading level={2}>Supprimer mon compte</Heading></div>
         <p>
           Cette action supprime <strong>définitivement</strong> votre compte, toutes vos données et tous vos fichiers. Elle est irréversible. Pensez à exporter vos données avant.
@@ -97,7 +97,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
             value={confirm}
             autoComplete="off"
             onChange={setConfirm}
-            status={errors.confirm ? { type: 'error', message: errors.confirm } : undefined}
+            error={errors.confirm}
           />
           <TextInput
             label="Votre mot de passe"
@@ -105,7 +105,7 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
             autoComplete="current-password"
             value={password}
             onChange={setPassword}
-            status={errors.password ? { type: 'error', message: errors.password } : undefined}
+            error={errors.password}
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="destructive" isDisabled={confirm !== CONFIRMATION || password === ''} label="Supprimer définitivement mon compte" />

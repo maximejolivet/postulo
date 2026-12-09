@@ -42,7 +42,7 @@ final class CompanyApiTest extends ApiTestCase
         $this->loginAs($this->createUser('ada@example.test'));
         $company = $this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data'];
         $this->api('POST', '/api/applications', [
-            'title' => 'Développeur', 'companyId' => Scalar::string($company['id']), 'stageId' => $this->stageIds()['À contacter'],
+            'title' => 'Développeur', 'companyId' => Scalar::string($company['id']), 'jobOfferId' => $this->createOffer(Scalar::string($company['id'])), 'stageId' => $this->stageIds()['À contacter'],
             'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'direct',
         ]);
 

@@ -57,6 +57,19 @@ class InterviewRepository extends ServiceEntityRepository
     }
 
     /**
+     * Entretiens passés, non annulés, sans compte rendu : à compléter (BR-69). Le plus récent d'abord.
+     * @return list<Interview>
+     */
+    public function findWithoutReport(User $owner, \DateTimeImmutable $now): array
+    {
+        return QueryResults::entities($this->createQueryBuilder('i')
+            ->where('i.owner = :owner')->andWhere('i.startsAt < :now')->andWhere('i.status <> :cancelled')->andWhere('i.report IS NULL')
+            ->setParameter('owner', $owner)->setParameter('now', $now)->setParameter('cancelled', InterviewStatus::Annule)
+            ->orderBy('i.startsAt', 'DESC')->addOrderBy('i.id', 'ASC')
+            ->getQuery()->getResult(), Interview::class);
+    }
+
+    /**
      * Candidatures ayant au moins un entretien parmi celles données (BR-56).
      * @param list<string> $applicationIds
      * @return list<string>

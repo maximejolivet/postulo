@@ -42,7 +42,7 @@ Frontend : application React (TypeScript, Vite) compilée en fichiers statiques,
 | ORM et migrations | Doctrine ORM, Doctrine Migrations | Demandé par CLAUDE.md | **à figer en Phase 1** |
 | Base | MariaDB 11.4 (LTS) | Hébergement mutualisé MariaDB/MySQL uniquement ; contraintes d'intégrité, `DECIMAL`, `DATETIME` en UTC. Voir DEC-011 | **figé** (DEC-011) |
 | Frontend | React, TypeScript (mode strict), Vite | Demandé par CLAUDE.md | **à figer en Phase 1** |
-| UI | Tailwind CSS 4, @astryxdesign/core | Composants accessibles fournis par Astryx ; thème « charte » (tokens) | figé (refonte Astryx, branche `feat/astryx-design`) |
+| UI | Tailwind CSS 4, gabarit TailAdmin React (MIT) | Composants repris du gabarit dans `assets/components/ui/` (boutons, champs, cartes, tableaux, panneaux, menus) et adaptés ; palette et typographie Outfit du gabarit | en place (Astryx retiré) |
 | Glisser-déposer | dnd-kit | Demandé ; support clavier natif | **à figer en Phase 1** |
 | Recherche plein texte | Elasticsearch (index dérivé de MariaDB, analyseur français) | Demandé ; DEC-010 | **à figer en Phase 1** |
 | Graphiques | Recharts | Uniquement si le tableau de bord en a besoin (YAGNI) | Phase 3 |
@@ -215,7 +215,7 @@ Les décisions sont suivies dans ce tableau (identifiants `DEC-NNN`). Le détail
 
 | Risque | Impact | Mitigation |
 |---|---|---|
-| Incompatibilité de versions (PHP, Symfony, Doctrine, Node, React, Tailwind, Astryx) | Bloquant en Phase 1 | Vérifier la matrice de compatibilité avant d'installer ; figer dans `docs/VERSIONS.md` |
+| Incompatibilité de versions (PHP, Symfony, Doctrine, Node, React, Tailwind) | Bloquant en Phase 1 | Vérifier la matrice de compatibilité avant d'installer ; figer dans `docs/VERSIONS.md` |
 | Fuite de données entre utilisateurs | Élevé | Tests d'accès inter-utilisateurs dès la Phase 2 ; `owner_id` systématique |
 | Perte de documents ou de base | Élevé | Sauvegardes testées (section 12) |
 | Accessibilité du Kanban au clavier | Moyen | Alternative clavier et vue tableau dès la Phase 2 (BACKLOG) |

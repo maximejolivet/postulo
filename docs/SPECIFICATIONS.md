@@ -71,12 +71,12 @@ Acteur : utilisateur.
 
 Cas nominaux :
 - **Sur offre** : sélectionner l'offre ; l'entreprise et l'intitulé sont pré-remplis ; l'origine est « offre ».
-- **Spontanée** : sans offre, entreprise et intitulé saisis ; origine « spontanée » (BR-09).
+- **Spontanée** : entreprise rattachée, sans offre (case « Sans offre »), origine « spontanée » (BR-09).
 - **ESN ou cabinet** : entreprise recruteuse et client final facultatif, distinct (BR-13).
 
 Critères :
 - Une candidature peut être créée sans date d'envoi (BR-08).
-- Une candidature spontanée est enregistrée sans offre associée.
+- Une candidature est toujours rattachée à une offre (BR-09).
 - Si une candidature non archivée existe déjà pour la même entreprise et le même intitulé, un avertissement s'affiche ; l'utilisateur peut tout de même enregistrer (BR-11).
 - La candidature apparaît à l'étape initiale choisie, dans une seule transaction avec son entrée d'historique.
 
@@ -202,7 +202,7 @@ Critères :
 
 Scénarios obligatoires à couvrir par les tests (CLAUDE.md, « Tests et critères de qualité ») :
 
-1. Candidature spontanée sans offre (UC-05).
+1. Candidature sans offre refusée, candidature avec offre créée (UC-05, BR-09).
 2. Candidature ESN avec client final facultatif (UC-05, BR-13).
 3. Changement d'étape avec historique (UC-06, BR-16).
 4. Relance en retard (UC-08, BR-29, BR-30).

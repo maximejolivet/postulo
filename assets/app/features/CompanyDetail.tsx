@@ -1,10 +1,11 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CompanyLogo } from '@/components/admin/company-logo';
 import { PropertyList } from '@/components/admin/side-panel';
-import { Button } from '@astryxdesign/core/Button';
-import { FileInput } from '@astryxdesign/core/FileInput';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
+import { Button } from '@/components/ui/button';
+import { FileInput } from '@/components/ui/fields';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
 import { apiRequest } from '../api';
 import type { Company } from '../types';
 
@@ -26,6 +27,14 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [relations, setRelations] = useState<Company['relations'] | null>(null);
+
+  // La liste ne renvoie pas les compteurs : on les charge depuis la fiche détaillée.
+  useEffect(() => {
+    apiRequest<Company>(`/api/companies/${company.id}`)
+      .then((full) => setRelations(full.relations ?? null))
+      .catch(() => setRelations(null));
+  }, [company.id]);
 
   const previewSrc = hasLogo ? `/api/companies/${company.id}/logo?v=${encodeURIComponent(version)}` : null;
 
@@ -78,12 +87,15 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
       <header className="grid gap-3">
         <CompanyLogo name={company.name} size="lg" src={previewSrc} className="size-20" />
         <Heading level={2}>{company.name}</Heading>
-        <Text type="supporting" display="block">{[company.type, company.sector].filter(Boolean).join(' · ')}</Text>
+        <Text tone="secondary">{[company.type, company.sector].filter(Boolean).join(' · ')}</Text>
       </header>
 
-      <section aria-labelledby="logo-entreprise" className="grid gap-3">
-        <div id="logo-entreprise"><Heading level={3}>Logo</Heading></div>
-        <form onSubmit={upload} className="grid gap-3" noValidate>
+      <details className="group rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold text-gray-800 dark:text-white/90">
+          Logo
+          <span className="text-sm font-normal text-muted-foreground group-open:hidden">Ajouter ou modifier</span>
+        </summary>
+        <form onSubmit={upload} className="mt-4 grid gap-3" noValidate>
           {error && (
             <p role="alert" className="text-sm font-medium text-destructive">
               {error}
@@ -108,7 +120,7 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
             )}
           </div>
         </form>
-      </section>
+      </details>
 
       <section aria-labelledby="proprietes-entreprise" className="grid gap-3">
         <div id="proprietes-entreprise"><Heading level={3}>Propriétés</Heading></div>
@@ -133,11 +145,66 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
         />
       </section>
 
+      <section aria-labelledby="relations-entreprise" className="grid gap-3">
+        <div id="relations-entreprise"><Heading level={3}>Relations</Heading></div>
+        {relations == null ? (
+          <Text tone="secondary">Chargement…</Text>
+        ) : (
+          <div className="grid gap-4 text-sm">
+            <RelationGroup
+              title="Candidatures"
+              empty="Aucune candidature."
+              links={relations.applications.map((a) => ({ to: `/candidatures/${a.id}`, label: a.title, suffix: a.role }))}
+            />
+            <RelationGroup
+              title="Contacts"
+              empty="Aucun contact."
+              links={relations.contacts.map((c) => ({ to: `/contacts?id=${c.id}`, label: c.displayName }))}
+            />
+            <RelationGroup
+              title="Offres"
+              empty="Aucune offre."
+              links={relations.offers.map((o) => ({ to: `/offres?id=${o.id}`, label: o.title }))}
+            />
+          </div>
+        )}
+      </section>
+
       {company.notes && (
         <section aria-labelledby="notes-entreprise" className="grid gap-3">
           <div id="notes-entreprise"><Heading level={3}>Notes</Heading></div>
           <p className="whitespace-pre-wrap text-sm">{company.notes}</p>
         </section>
+      )}
+    </div>
+  );
+}
+
+/** Libellé de tag : première lettre en majuscule, le reste inchangé. */
+function capitalizeFirst(text: string): string {
+  return text.charAt(0).toLocaleUpperCase('fr') + text.slice(1);
+}
+
+/** Groupe de liens affichés comme des tags cliquables (candidatures, contacts, offres). */
+function RelationGroup({ title, links, empty }: { title: string; links: { to: string; label: string; suffix?: string }[]; empty: string }) {
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-muted-foreground">
+        {title} ({links.length})
+      </span>
+      {links.length === 0 ? (
+        <Text tone="secondary">{empty}</Text>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {links.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to} className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-medium text-foreground underline-offset-4 hover:underline">
+                {capitalizeFirst(link.label)}
+                {link.suffix && <span className="ml-1.5 text-muted-foreground">· {link.suffix}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

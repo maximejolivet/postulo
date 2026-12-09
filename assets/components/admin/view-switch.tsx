@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ToggleButton } from '@astryxdesign/core/ToggleButton';
+import { SegmentedControl } from '@/components/ui/button';
 
 export interface ViewOption<T extends string> {
   value: T;
@@ -37,13 +37,7 @@ interface ViewSwitchProps<T extends string> {
   onChange: (next: T) => void;
 }
 
-/** Bascule Cartes / Tableau (ou autres vues) : boutons à état annoncé (aria-pressed). */
+/** Bascule Cartes / Tableau (ou autres vues) : groupe de boutons à état annoncé (aria-pressed). */
 export function ViewSwitch<T extends string>({ label, value, options, onChange }: ViewSwitchProps<T>) {
-  return (
-    <div role="group" aria-label={label} className="inline-flex rounded-sm border border-input bg-background p-0.5">
-      {options.map((option) => (
-        <ToggleButton key={option.value} size="sm" label={option.label} isPressed={value === option.value} onPressedChange={() => onChange(option.value)} />
-      ))}
-    </div>
-  );
+  return <SegmentedControl label={label} value={value} options={options} onChange={onChange} size="sm" />;
 }

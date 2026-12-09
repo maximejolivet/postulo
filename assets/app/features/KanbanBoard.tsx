@@ -1,18 +1,19 @@
 import { DndContext, type DragEndEvent, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core';
 import { GripVertical, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Card } from '@astryxdesign/core/Card';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
-import { Button } from '@astryxdesign/core/Button';
-import { Selector } from '@astryxdesign/core/Selector';
+import { Badge } from '@/components/ui/surfaces';
+import { Card } from '@/components/ui/surfaces';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
+import { Button } from '@/components/ui/button';
+import { Selector } from '@/components/ui/fields';
 import { cn } from '@/lib/utils';
-import { categoryLabel, categoryTone, label } from '../referential';
+import { categoryLabel, categoryTone, label, originTag } from '../referential';
 
 /** Classes complètes : Tailwind ne compile pas les classes construites dynamiquement. */
-const TONE_BORDER = { teal: 'border-t-teal', ochre: 'border-t-ochre', olive: 'border-t-olive', plum: 'border-t-plum' } as const;
-const TONE_TEXT = { teal: 'text-teal', ochre: 'text-ochre', olive: 'text-olive', plum: 'text-plum' } as const;
+const TONE_BORDER = { progress: 'border-t-tone-progress', paused: 'border-t-tone-paused', won: 'border-t-tone-won', lost: 'border-t-tone-lost' } as const;
+const TONE_TINT = { progress: 'bg-tint-progress', paused: 'bg-tint-paused', won: 'bg-tint-won', lost: 'bg-tint-lost' } as const;
+const TONE_TEXT = { progress: 'text-tone-progress', paused: 'text-tone-paused', won: 'text-tone-won', lost: 'text-tone-lost' } as const;
 import type { ApplicationSummary, BoardColumn, Stage } from '../types';
 
 export interface MoveRequest {
@@ -89,7 +90,7 @@ function KanbanColumn({ column, stages, onSelectStage }: KanbanColumnProps) {
       ref={setNodeRef}
       role="listitem"
       aria-labelledby={`col-${column.id}`}
-      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-sm border border-border border-t-[3px] bg-muted/30 p-3 transition-colors', isOver && 'ring-2 ring-ring', closed && 'opacity-90', TONE_BORDER[tone])}
+      className={cn('flex w-64 shrink-0 snap-start flex-col gap-3 rounded-sm border border-border border-t-[3px] p-3 transition-colors', TONE_TINT[tone], isOver && 'ring-2 ring-ring', closed && 'opacity-90', TONE_BORDER[tone])}
     >
       <header className="border-b border-border pb-2">
         <h2 id={`col-${column.id}`} className="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -117,6 +118,13 @@ interface KanbanCardProps {
   onSelectStage: (application: ApplicationSummary, stageId: string) => void;
 }
 
+/** Ancienneté de la dernière modification, en jours calendaires : une carte oubliée se repère d'un coup d'œil. */
+function daysSinceLabel(updatedAt: string): string {
+  const days = Math.floor((Date.now() - Date.parse(updatedAt)) / 86_400_000);
+  if (days <= 0) return 'Mise à jour aujourd’hui';
+  return `Mise à jour il y a ${days} j`;
+}
+
 function KanbanCard({ application, index, stageId, stages, onSelectStage }: KanbanCardProps) {
   const { setNodeRef: setHandleRef, attributes, listeners, transform, isDragging } = useDraggable({ id: `app-${application.id}`, data: { application } });
   const { setNodeRef: setDropRef, isOver } = useDroppable({ id: `card-${application.id}`, data: { stageId, index } });
@@ -125,7 +133,7 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
   return (
     <li ref={setDropRef} className={cn('rounded-sm', isOver && 'ring-2 ring-ring')}>
       <article style={style} className={cn('rounded-sm', isDragging && 'opacity-70')}>
-        <Card padding={3}>
+        <Card>
           <div className="grid gap-2">
           <div className="flex items-start justify-between gap-2">
             <Heading level={3}>
@@ -137,16 +145,19 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
               <Button ref={setHandleRef} type="button" variant="ghost" isIconOnly icon={<GripVertical />} {...attributes} {...listeners} label={`Déplacer « ${application.title} » (glisser)`} />
             </span>
           </div>
-          <Text type="supporting" display="block">{application.company.name}</Text>
+          <Text tone="secondary">{application.company.name}</Text>
           <div className="flex flex-wrap gap-1.5">
-            <Badge variant="neutral" label={label(application.origin)} />
-            {application.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
+            <Badge variant={originTag(application.origin)} label={label(application.origin)} />
+            {application.priority === 'haute' && <Badge variant="red" label="Priorité haute" />}
             {application.needsFollowUp && (
               <Badge variant="warning" icon={<RotateCw aria-hidden="true" className="size-3" />} label="À relancer" />
             )}
             {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
             {application.archived && <Badge variant="neutral" label="Archivée" />}
           </div>
+          <p className="text-xs text-muted-foreground">
+            <time dateTime={application.updatedAt}>{daysSinceLabel(application.updatedAt)}</time>
+          </p>
           <div className="grid gap-1 text-xs text-muted-foreground">
             <span>Étape</span>
             <Selector
@@ -154,7 +165,7 @@ function KanbanCard({ application, index, stageId, stages, onSelectStage }: Kanb
               options={stages.map((stage) => ({ value: stage.id, label: stage.label }))}
               value={application.stage.id || undefined}
               onChange={(v) => onSelectStage(application, v ?? '')}
-              isLabelHidden
+              hideLabel
             />
           </div>
           </div>

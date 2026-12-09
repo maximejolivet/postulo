@@ -126,12 +126,19 @@ final class JobOfferController extends AbstractController
      */
     private function duplicateIds(User $user, JobOffer $offer): array
     {
-        if (null === $offer->getSourceUrl()) {
-            return [];
+        $ids = [];
+        if (null !== $offer->getSourceUrl()) {
+            $other = $this->offers->findBySourceUrl($user, $offer->getSourceUrl());
+            if (null !== $other && $other->getId() !== $offer->getId()) {
+                $ids[] = (string) $other->getId();
+            }
         }
-        $other = $this->offers->findBySourceUrl($user, $offer->getSourceUrl());
+        // Même intitulé chez la même entreprise : doublon potentiel (BR-11).
+        foreach ($this->offers->findSimilar($user, $offer->getCompany(), $offer->getTitle(), $offer) as $similar) {
+            $ids[] = (string) $similar->getId();
+        }
 
-        return null !== $other && $other->getId() !== $offer->getId() ? [(string) $other->getId()] : [];
+        return array_values(array_unique($ids));
     }
 
     /**
@@ -158,6 +165,9 @@ final class JobOfferController extends AbstractController
             null === $salaryMax ? null : Scalar::string($salaryMax),
             null === $publishedOn ? null : new \DateTimeImmutable(Scalar::string($publishedOn)),
         );
+        if (array_key_exists('deadlineOn', $data)) {
+            $offer->setDeadlineOn(null === $data['deadlineOn'] ? null : new \DateTimeImmutable(Scalar::string($data['deadlineOn'])), new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        }
     }
 
     /** Montant décimal converti en centimes entiers, pour comparer sans flottant (BR-36). */
@@ -185,6 +195,7 @@ final class JobOfferController extends AbstractController
             'announcedSalaryMax' => $offer->getAnnouncedSalaryMax(),
             'currency' => $offer->getCurrency(),
             'publishedOn' => $offer->getPublishedOn()?->format('Y-m-d'),
+            'deadlineOn' => $offer->getDeadlineOn()?->format('Y-m-d'),
         ];
     }
 
@@ -204,6 +215,7 @@ final class JobOfferController extends AbstractController
                 'announcedSalaryMin' => new Assert\Optional($money),
                 'announcedSalaryMax' => new Assert\Optional($money),
                 'publishedOn' => new Assert\Optional([new Assert\Date(message: 'Date invalide (AAAA-MM-JJ).')]),
+                'deadlineOn' => new Assert\Optional([new Assert\Date(message: 'Date invalide (AAAA-MM-JJ).')]),
             ],
             allowExtraFields: false,
         );

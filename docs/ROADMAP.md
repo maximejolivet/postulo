@@ -44,7 +44,7 @@ Sortie : validation écrite de l'utilisateur sur les décisions D-xx et sur l'or
 Contenu :
 - Dépôt structuré (`src/`, `assets/`, `migrations/`, `tests/`, `docs/`, `public/`).
 - Docker Compose : application, PostgreSQL et Elasticsearch (single-node, port non publié). Commandes documentées dans `README.md`.
-- Symfony, Doctrine, migrations versionnées. React, TypeScript strict, Vite, Tailwind 4, @astryxdesign/core.
+- Symfony, Doctrine, migrations versionnées. React, TypeScript strict, Vite, Tailwind 4, gabarit TailAdmin React (composants repris localement).
 - Authentification : formulaire, session sécurisée, CSRF, limitation des tentatives. Commande de création de compte (D-01).
 - Données initiales du pipeline (migration de données fictives ou seed sans donnée personnelle).
 - Versions figées consignées dans `docs/VERSIONS.md`.

@@ -1,21 +1,23 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ApiError, apiRequest } from '../api';
-import { ACTIVITY_TYPES, CLOSING_REASONS, closesApplication, label } from '../referential';
+import { ACTIVITY_TYPES, applicationStatusLabel, CLOSING_REASONS, closesApplication, label, stageTag, statusTag } from '../referential';
 
 /** Position « fin de colonne » : le serveur borne la position au nombre de cartes (BR-16). */
+import { formatDate, formatDateTime } from '@/lib/dates';
 const END_OF_COLUMN = Number.MAX_SAFE_INTEGER;
 import type { Activity, ApplicationDetail, HistoryEntry, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
 import { ApplicationFollowUps } from './ApplicationFollowUps';
 import { CompensationSection } from './CompensationSection';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { Selector } from '@astryxdesign/core/Selector';
-import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
-import { Card } from '@astryxdesign/core/Card';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
+import { TextArea } from '@/components/ui/fields';
+import { Selector } from '@/components/ui/fields';
+import { Badge } from '@/components/ui/surfaces';
+import { Button } from '@/components/ui/button';
+import { SidePanel } from '@/components/admin/side-panel';
+import { Card } from '@/components/ui/surfaces';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
 
 /** Fiche candidature : résumé, étape, chronologie, activités, archivage et suppression (UC-05 à UC-11). */
 export function ApplicationDetailPage() {
@@ -51,7 +53,7 @@ export function ApplicationDetailPage() {
         setStatus('notfound');
         return;
       }
-      setStatus('error');
+      setStatus((current) => (current === 'ready' ? 'ready' : 'error'));
       setMessage(caught instanceof ApiError ? caught.message : 'Chargement impossible.');
     }
   }, [id]);
@@ -106,13 +108,14 @@ export function ApplicationDetailPage() {
   }
   if (status === 'error' || !application) {
     return (
-      <p role="alert" className="text-sm font-medium text-destructive">
-        {message ?? 'Chargement impossible.'}
-      </p>
+      <div role="alert" className="flex flex-wrap items-center gap-3 text-sm font-medium text-destructive">
+        <span>{message ?? 'Chargement impossible.'}</span>
+        <Button variant="secondary" size="sm" onClick={() => void load()} label="Réessayer" />
+      </div>
     );
   }
 
-  const statusLabel = application.closed ? `Clôturée : ${label(application.closingReason ?? '')}` : application.archived ? 'Archivée' : 'Active';
+  const statusLabel = applicationStatusLabel(application);
 
   return (
     <article aria-labelledby="titre-fiche" className="grid gap-6">
@@ -121,14 +124,14 @@ export function ApplicationDetailPage() {
           ← Candidatures
         </Link>
         <div id="titre-fiche"><Heading level={1}>{application.title}</Heading></div>
-        <Text type="supporting" display="block">
+        <Text tone="secondary">
           {application.company.name}
           {application.endClientCompany && <span className="block text-sm">Pour le client final {application.endClientCompany.name}</span>}
         </Text>
         <div className="flex flex-wrap gap-2" aria-label="Statut">
-          <Badge variant="neutral" label={`Étape : ${application.stage.label}`} />
-          <Badge variant={application.closed ? 'neutral' : 'info'} label={statusLabel} />
-          {application.priority === 'haute' && <Badge variant="neutral" label="Priorité haute" />}
+          <Badge variant={stageTag(application.stage.category)} label={`Étape : ${application.stage.label}`} />
+          <Badge variant={statusTag(application.closed, application.archived)} label={statusLabel} />
+          {application.priority === 'haute' && <Badge variant="red" label="Priorité haute" />}
           {application.needsFollowUp && <Badge variant="warning" label="À relancer" />}
           {application.sentDateMissing && <Badge variant="warning" label="Date d’envoi manquante" />}
         </div>
@@ -138,27 +141,30 @@ export function ApplicationDetailPage() {
         {announcement}
       </p>
       {message && (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {message}
-        </p>
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm font-medium text-destructive">
+          <span>{message}</span>
+          <Button variant="secondary" size="sm" onClick={() => void load()} label="Réessayer" />
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="grid min-w-0 gap-6">
-          {editing && (
-            <ApplicationForm
-              mode="edit"
-              application={application}
-              onCancel={() => setEditing(false)}
-              onSaved={() => {
-                setEditing(false);
-                setAnnouncement('Candidature modifiée.');
-                void load();
-              }}
-            />
-          )}
+          <SidePanel open={editing} onClose={() => setEditing(false)} title="Modifier la candidature">
+            {editing && (
+              <ApplicationForm
+                mode="edit"
+                application={application}
+                onCancel={() => setEditing(false)}
+                onSaved={() => {
+                  setEditing(false);
+                  setAnnouncement('Candidature modifiée.');
+                  void load();
+                }}
+              />
+            )}
+          </SidePanel>
 
-          <section aria-labelledby="titre-etape"><Card padding={5}><div className="grid gap-3">
+          <section aria-labelledby="titre-etape"><Card><div className="grid gap-3">
             <div id="titre-etape"><Heading level={2}>Étape</Heading></div>
             <Selector
               label="Changer l’étape"
@@ -194,11 +200,11 @@ export function ApplicationDetailPage() {
 
           <ApplicationFollowUps applicationId={application.id} onChanged={() => void load()} />
 
-          <section aria-labelledby="titre-activites"><Card padding={5}><div className="grid gap-3">
+          <section aria-labelledby="titre-activites"><Card><div className="grid gap-3">
             <div id="titre-activites"><Heading level={2}>Activités et notes</Heading></div>
             <ActivityForm applicationId={application.id} onAdded={() => { setAnnouncement('Activité ajoutée.'); void load(); }} />
             {activities.length === 0 ? (
-              <Text type="supporting" display="block">Aucune activité enregistrée.</Text>
+              <Text tone="secondary">Aucune activité enregistrée.</Text>
             ) : (
               <ul className="grid gap-4 text-sm">
                 {activities.map((activity) => (
@@ -206,7 +212,7 @@ export function ApplicationDetailPage() {
                     <p className="flex flex-wrap items-baseline gap-2">
                       <strong>{label(activity.type)}</strong>
                       <time className="tabular-nums text-muted-foreground" dateTime={activity.occurredAt}>
-                        {new Date(activity.occurredAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}
+                        {formatDateTime(activity.occurredAt)}
                       </time>
                     </p>
                     {activity.content && <p className="whitespace-pre-wrap">{activity.content}</p>}
@@ -218,16 +224,16 @@ export function ApplicationDetailPage() {
 
           <CompensationSection applicationId={application.id} onChanged={() => void load()} />
 
-          <section aria-labelledby="titre-chrono"><Card padding={5}><div className="grid gap-3">
+          <section aria-labelledby="titre-chrono"><Card><div className="grid gap-3">
             <div id="titre-chrono"><Heading level={2}>Chronologie des étapes</Heading></div>
             {history.length === 0 ? (
-              <Text type="supporting" display="block">Aucun changement d’étape.</Text>
+              <Text tone="secondary">Aucun changement d’étape.</Text>
             ) : (
               <ol className="grid gap-2 text-sm">
                 {history.map((entry, index) => (
                   <li key={`${entry.changedAt}-${index}`} className="flex flex-wrap gap-x-2">
                     <time dateTime={entry.changedAt} className="tabular-nums text-muted-foreground">
-                      {new Date(entry.changedAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}
+                      {formatDateTime(entry.changedAt)}
                     </time>
                     <span>{entry.from ? `${entry.from.label} → ${entry.to.label}` : `Créée à l’étape « ${entry.to.label} »`}</span>
                   </li>
@@ -238,7 +244,7 @@ export function ApplicationDetailPage() {
         </div>
 
         <aside aria-label="Résumé et actions" className="grid gap-6">
-          <section aria-labelledby="titre-resume"><Card padding={5}><div className="grid gap-3">
+          <section aria-labelledby="titre-resume"><Card><div className="grid gap-3">
             <div id="titre-resume"><Heading level={2}>Résumé</Heading></div>
             <dl className="grid gap-3 text-sm">
               <div>
@@ -253,7 +259,7 @@ export function ApplicationDetailPage() {
               </div>
               <div>
                 <dt className="text-muted-foreground">Date d’envoi</dt>
-                <dd className="tabular-nums">{application.sentOn ?? 'Non renseignée'}</dd>
+                <dd className="tabular-nums">{application.sentOn ? formatDate(application.sentOn) : 'Non renseignée'}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Offre</dt>
@@ -261,7 +267,19 @@ export function ApplicationDetailPage() {
               </div>
               <div>
                 <dt className="text-muted-foreground">Contacts</dt>
-                <dd>{application.contacts.length > 0 ? application.contacts.map((c) => c.displayName).join(', ') : 'Aucun'}</dd>
+                <dd>
+                  {application.contacts.length > 0 ? (
+                    <ul className="flex flex-wrap gap-1.5" aria-label="Contacts impliqués">
+                      {application.contacts.map((c) => (
+                        <li key={c.id}>
+                          <Badge variant="purple" label={c.displayName} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    'Aucun'
+                  )}
+                </dd>
               </div>
             </dl>
             {application.notes && (
@@ -271,7 +289,7 @@ export function ApplicationDetailPage() {
               </div>
             )}
             <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing((current) => !current)} label={editing ? 'Fermer la modification' : 'Modifier'} />
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(true)} label="Modifier" />
               {application.archived ? (
                 <Button type="button" variant="secondary" size="sm" onClick={() => void run(() => apiRequest(`/api/applications/${application.id}/restore`, { method: 'POST' }), 'Candidature restaurée.')} label="Restaurer" />
               ) : (
@@ -280,16 +298,16 @@ export function ApplicationDetailPage() {
             </div>
           </div></Card></section>
 
-          <section aria-labelledby="titre-suppression"><Card padding={5}><div className="grid gap-3">
+          <section aria-labelledby="titre-suppression"><Card><div className="grid gap-3">
             <div id="titre-suppression"><Heading level={2}>Supprimer définitivement</Heading></div>
-            <Text type="supporting" display="block">La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</Text>
+            <Text tone="secondary">La suppression efface la candidature, son historique et ses activités. Cette action est irréversible. Préférez l’archivage.</Text>
             {confirmDelete ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" variant="destructive" size="sm" onClick={() => void deleteApplication()} label="Supprimer définitivement" />
                 <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmDelete(false)} label="Annuler" />
               </div>
             ) : (
-              <Button type="button" variant="destructive" size="sm" width="fit-content" onClick={() => setConfirmDelete(true)} label="Supprimer cette candidature…" />
+              <Button type="button" variant="destructive" size="sm" onClick={() => setConfirmDelete(true)} label="Supprimer cette candidature…" />
             )}
           </div></Card></section>
         </aside>

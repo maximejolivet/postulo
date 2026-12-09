@@ -128,8 +128,14 @@ abstract class ApiTestCase extends WebTestCase
         return (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->modify(sprintf('%+d days', $days))->format('Y-m-d');
     }
 
+    /** Crée une offre d'emploi pour l'entreprise ; retourne son identifiant. Une candidature doit y être rattachée. */
+    protected function createOffer(string $companyId, string $title = 'Développeur PHP'): string
+    {
+        return Scalar::string($this->api('POST', '/api/offers', ['title' => $title, 'companyId' => $companyId])['data']['id']);
+    }
+
     /**
-     * Crée une entreprise et une candidature ; retourne la candidature.
+     * Crée une entreprise, une offre et une candidature ; retourne la candidature.
      * @return array<string, mixed>
      */
     protected function createApplication(string $title, string $stageLabel = 'À contacter', ?string $sentOn = null, string $company = 'Acme'): array
@@ -138,7 +144,7 @@ abstract class ApiTestCase extends WebTestCase
         if ('' === $companyId) {
             $companyId = Scalar::string(Json::arr(Json::arr($this->api('GET', '/api/companies?q='.rawurlencode($company))['data']['items'])[0])['id']);
         }
-        $body = ['title' => $title, 'companyId' => $companyId, 'stageId' => $this->stageIds()[$stageLabel], 'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'direct'];
+        $body = ['title' => $title, 'companyId' => $companyId, 'jobOfferId' => $this->createOffer($companyId, $title), 'stageId' => $this->stageIds()[$stageLabel], 'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'direct'];
         if (null !== $sentOn) {
             $body['sentOn'] = $sentOn;
         }

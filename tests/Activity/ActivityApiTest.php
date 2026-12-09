@@ -16,8 +16,8 @@ final class ActivityApiTest extends ApiTestCase
         $this->loginAs($this->createUser('ada@example.test'));
         $companyId = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id']);
         $app = $this->api('POST', '/api/applications', [
-            'title' => 'Dev', 'companyId' => $companyId, 'stageId' => $this->stageIds()['À contacter'],
-            'origin' => 'offre', 'channel' => 'email', 'recruitmentMode' => 'sur profil',
+            'title' => 'Dev', 'companyId' => $companyId, 'jobOfferId' => $this->createOffer($companyId), 'stageId' => $this->stageIds()['À contacter'],
+            'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'sur profil',
         ])['data'];
         $path = '/api/applications/'.Scalar::string($app['id']).'/activities';
 
@@ -37,8 +37,8 @@ final class ActivityApiTest extends ApiTestCase
         $this->loginAs($this->createUser('ada@example.test'));
         $companyId = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id']);
         $app = $this->api('POST', '/api/applications', [
-            'title' => 'Dev', 'companyId' => $companyId, 'stageId' => $this->stageIds()['À contacter'],
-            'origin' => 'offre', 'channel' => 'email', 'recruitmentMode' => 'inconnu',
+            'title' => 'Dev', 'companyId' => $companyId, 'jobOfferId' => $this->createOffer($companyId), 'stageId' => $this->stageIds()['À contacter'],
+            'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'inconnu',
         ])['data'];
 
         self::assertSame(422, $this->api('POST', '/api/applications/'.Scalar::string($app['id']).'/activities', ['type' => 'entretien'])['status'], 'un entretien n’est pas une activité (BR-24)');

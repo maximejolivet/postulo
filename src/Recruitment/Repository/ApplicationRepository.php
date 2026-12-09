@@ -9,6 +9,8 @@ use App\Identity\Entity\User;
 use App\Recruitment\Entity\Application;
 use App\Recruitment\Entity\PipelineStage;
 use App\Shared\Api\Page;
+use App\Task\Entity\Task;
+use App\Task\Enum\TaskStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Shared\Persistence\QueryResults;
@@ -137,6 +139,16 @@ class ApplicationRepository extends ServiceEntityRepository
         return QueryResults::entities($qb->getQuery()->getResult(), Application::class);
     }
 
+    /** @return list<Application> candidatures où l'entreprise est recruteuse ou cliente finale */
+    public function findForCompany(Company $company): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.company = :company OR a.endClientCompany = :company')
+            ->setParameter('company', $company)
+            ->orderBy('a.id', 'ASC')
+            ->getQuery()->getResult();
+    }
+
     public function countForCompany(Company $company): int
     {
         return (int) $this->createQueryBuilder('a')
@@ -171,6 +183,21 @@ class ApplicationRepository extends ServiceEntityRepository
             ->where('a.owner = :owner')->andWhere('a.sentOn BETWEEN :from AND :to')
             ->setParameter('owner', $owner)->setParameter('from', $from)->setParameter('to', $to)
             ->orderBy('a.sentOn', 'ASC')->addOrderBy('a.id', 'ASC')
+            ->getQuery()->getResult(), Application::class);
+    }
+
+    /**
+     * Candidatures actives, non modifiées depuis `$before`, sans tâche ouverte : dormantes (BR-70).
+     * @return list<Application>
+     */
+    public function findDormant(User $owner, \DateTimeImmutable $before): array
+    {
+        return QueryResults::entities($this->createQueryBuilder('a')
+            ->where('a.owner = :owner')->andWhere('a.closedAt IS NULL')->andWhere('a.archivedAt IS NULL')
+            ->andWhere('a.updatedAt < :before')
+            ->andWhere('NOT EXISTS (SELECT t.id FROM '.Task::class.' t WHERE t.application = a AND t.status = :open)')
+            ->setParameter('owner', $owner)->setParameter('before', $before)->setParameter('open', TaskStatus::AFaire)
+            ->orderBy('a.updatedAt', 'ASC')->addOrderBy('a.id', 'ASC')
             ->getQuery()->getResult(), Application::class);
     }
 

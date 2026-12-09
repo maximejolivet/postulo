@@ -20,7 +20,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 ## 3. Candidatures
 
 - **BR-08 Création et envoi distincts.** Une candidature est créée à une date (`created_at`). Son envoi est une date séparée et facultative (`sent_on`). Une candidature non envoyée a `sent_on = NULL`.
-- **BR-09 Entreprise obligatoire, offre facultative.** Toute candidature référence une entreprise recruteuse. L'offre est optionnelle : une candidature spontanée n'a pas d'offre.
+- **BR-09 Entreprise et offre obligatoires.** Toute candidature référence une entreprise recruteuse. Une offre d'emploi est exigée, sauf pour une candidature d'origine **spontanée** ou **approche recruteur** (candidature sans annonce, « Sans offre » dans le formulaire). Dans ce cas, l'intitulé est obligatoire. Passer une candidature sans offre à une autre origine exige de rattacher une offre. Les données créées avant cette règle peuvent rester sans offre ; elles restent modifiables.
 - **BR-10 Intitulé.** Le champ `title` est obligatoire. À la création depuis une offre, il est pré-rempli avec l'intitulé de l'offre, puis modifiable. `[À VALIDER]` I-06
 - **BR-11 Doublons potentiels.** À la création, le système cherche une candidature non archivée de même entreprise et de même intitulé normalisé (ou même URL source d'offre). Il affiche un avertissement sans bloquer l'enregistrement.
 - **BR-12 Origine, canal, mode.** Trois attributs distincts :
@@ -118,6 +118,16 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 - **BR-57 Compteurs.** « Relances dues » = tâches `relance` à faire dont `due_on` ≤ aujourd'hui. « Relances en retard » = sous-ensemble dont `due_on` < aujourd'hui. Les deux sont affichés distinctement.
 - **BR-58 Entretiens à venir.** Entretiens `planifié` dont `starts_at` est dans le futur.
 - **BR-59 Propositions.** Propositions au statut `reçue`, `en négociation` ou `acceptée`.
+- **BR-68 Taux par canal et par origine.** Sur les candidatures envoyées de la période, regroupées par canal (ou par origine) : nombre ayant reçu une réponse (BR-54) ÷ nombre envoyé du groupe. Dénominateur nul → « — ».
+- **BR-69 Comptes rendus à rédiger.** Entretiens non annulés dont l'instant de début est passé et sans compte rendu. Indépendant de la période.
+- **BR-70 Candidatures dormantes.** Candidatures actives non modifiées depuis 14 jours (`updated_at`) et sans tâche ouverte. Seuil de 14 jours, indépendant de la période.
+- **BR-71 Actions groupées.** Archivage, restauration ou changement de priorité sur plusieurs candidatures du même compte, dans une seule transaction : si l’un des identifiants n’appartient pas à l’utilisateur, rien n’est modifié (404).
+- **BR-72 Filtres enregistrés.** Un filtre enregistré appartient à un compte et à un périmètre (`applications`) ; il n’est visible que par son propriétaire. Il stocke une chaîne de critères, sans données personnelles.
+- **BR-73 CV rattaché.** Une candidature peut référencer un CV (document de type `CV`) du même compte. Un autre type ou un document d’un autre compte est refusé ; la suppression du document détache le lien (`SET NULL`).
+- **BR-74 Dates de reprise et d’échéance.** Un contact peut porter une date « reprendre contact le » et une offre une « date limite de candidature » (dates sans heure). Elles alimentent l’agenda.
+- **BR-75 Doublons d’offres.** Une offre au même intitulé dans la même entreprise est signalée comme doublon probable, sans blocage (BR-11).
+- **BR-76 Fusion d’entreprises.** Deux fiches du même compte peuvent être fusionnées : candidatures (recruteuse et cliente finale), contacts, offres, activités et tâches passent à la fiche conservée, puis l’autre est supprimée, dans une transaction. La fusion est refusée si la fiche à supprimer a un logo. Elle exige une confirmation explicite. Les doublons probables sont des noms identiques une fois normalisés (casse, accents, ponctuation, SAS/SARL/etc. ignorés).
+- **BR-77 Relations d’une entreprise.** La fiche affiche le nombre de candidatures, contacts et offres rattachés.
 
 ## 13. Sécurité et données externes
 

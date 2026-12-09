@@ -2,14 +2,15 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { label } from '../referential';
 import type { Interview, TechnicalTest } from '../types';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { Selector } from '@astryxdesign/core/Selector';
-import { DateInput } from '@astryxdesign/core/DateInput';
-import { DateTimeInput } from '@astryxdesign/core/DateTimeInput';
-import { TextInput } from '@astryxdesign/core/TextInput';
+import { TextArea } from '@/components/ui/fields';
+import { Selector } from '@/components/ui/fields';
+import { DateInput } from '@/components/ui/fields';
+import { DateTimeInput } from '@/components/ui/fields';
+import { TextInput } from '@/components/ui/fields';
 import type { ComponentProps } from 'react';
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@/components/ui/button';
 
+import { formatDateTime } from '@/lib/dates';
 const INTERVIEW_TYPES = ['RH', 'technique', 'final', 'autre'] as const;
 const INTERVIEW_STATUSES = ['planifié', 'réalisé', 'annulé'] as const;
 const TEST_STATUSES = ['à réaliser', 'soumis', 'terminé', 'abandonné'] as const;
@@ -26,18 +27,34 @@ export function ApplicationFollowUps({ applicationId, onChanged }: { application
 }
 
 /** Compte rendu d'un entretien : enregistré à la sortie du champ, comme avant la migration. */
+const REPORT_TEMPLATE = 'Points abordés :\n- \n\nRessenti :\n\nSuites à donner :\n- ';
+
 function InterviewReport({ initial, onSave }: { initial: string; onSave: (report: string) => void }) {
   const [draft, setDraft] = useState(initial);
   return (
-    <TextArea
-      label="Compte rendu"
-      rows={2}
-      value={draft}
-      onChange={setDraft}
-      onBlur={() => {
-        if (draft !== initial) onSave(draft);
-      }}
-    />
+    <div className="grid gap-2">
+      <TextArea
+        label="Compte rendu"
+        rows={2}
+        value={draft}
+        onChange={setDraft}
+        onBlur={() => {
+          if (draft !== initial) onSave(draft);
+        }}
+      />
+      {draft.trim() === '' && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          label="Insérer une trame de compte rendu"
+          onClick={() => {
+            setDraft(REPORT_TEMPLATE);
+            onSave(REPORT_TEMPLATE);
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -106,7 +123,7 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
           {interviews.map((interview) => (
             <li key={interview.id}>
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <strong>Entretien {interview.type}</strong><time className="tabular-nums text-muted-foreground" dateTime={interview.startsAt}>{new Date(interview.startsAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
+                <strong>Entretien {interview.type}</strong><time className="tabular-nums text-muted-foreground" dateTime={interview.startsAt}>{formatDateTime(interview.startsAt)}</time>
                 {interview.location && <span className="text-muted-foreground">{interview.location}</span>}
               </p>
               <Selector
@@ -132,7 +149,7 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
           value={(startsAt || undefined) as ComponentProps<typeof DateTimeInput>['value']}
           onChange={(next) => setStartsAt(next ?? '')}
         />
-        <TextInput label="Lieu ou URL" value={location} onChange={setLocation} />
+        <TextInput label="Note" value={location} onChange={setLocation} />
         <Button type="submit" variant="primary" label="Planifier" />
       </form>
     </section>

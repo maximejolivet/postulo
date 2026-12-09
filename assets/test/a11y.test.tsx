@@ -41,14 +41,14 @@ describe('accessibilité (axe-core, WCAG 2.2 AA)', () => {
   it('gestion de ressource (formulaire ouvert côté liste)', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ items: [], total: 0, page: 1, perPage: 100 }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     const { container, findByText } = render(
-      <ResourceManager<{ id: string; name: string }>
+      <MemoryRouter><ResourceManager<{ id: string; name: string }>
         title="Entreprises"
         endpoint="/api/companies"
         itemLabel="Entreprise"
         emptyText="Vide"
         columns={[{ label: 'Nom', render: (item) => item.name }]}
         fields={[{ name: 'name', label: 'Nom', required: true }]}
-      />,
+      /></MemoryRouter>,
     );
     await findByText('Vide');
     expect(await violationsOf(container)).toEqual([]);

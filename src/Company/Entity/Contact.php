@@ -54,6 +54,10 @@ class Contact
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
 
+    /** Date à laquelle reprendre contact (facultative, alimente l'agenda). */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $recontactOn = null;
+
     public function __construct(User $owner, Company $company, string $lastName)
     {
         $this->owner = $owner;
@@ -74,6 +78,13 @@ class Contact
     public function getNotes(): ?string { return $this->notes; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getRecontactOn(): ?\DateTimeImmutable { return $this->recontactOn; }
+
+    public function setRecontactOn(?\DateTimeImmutable $date, \DateTimeImmutable $now): void
+    {
+        $this->recontactOn = $date;
+        $this->updatedAt = $now;
+    }
 
     public function getDisplayName(): string
     {

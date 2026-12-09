@@ -1,12 +1,13 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
 import { label } from '../referential';
-import { TextArea } from '@astryxdesign/core/TextArea';
-import { Selector } from '@astryxdesign/core/Selector';
-import { DateInput } from '@astryxdesign/core/DateInput';
-import { TextInput } from '@astryxdesign/core/TextInput';
+import { TextArea } from '@/components/ui/fields';
+import { Selector } from '@/components/ui/fields';
+import { DateInput } from '@/components/ui/fields';
+import { TextInput } from '@/components/ui/fields';
 import type { ComponentProps } from 'react';
-import { Button } from '@astryxdesign/core/Button';
+import { Button } from '@/components/ui/button';
+import { SidePanel } from '@/components/admin/side-panel';
 
 interface Offer {
   id: string;
@@ -34,6 +35,7 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ fixedSalaryAnnual: '', variableAmount: '', variableDescription: '', employeeCategory: 'inconnu', remoteDaysPerWeek: '', paidLeaveDays: '', rttDays: '', benefits: '', receivedOn: '', status: 'brouillon' });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(() => {
     apiRequest<Offer[]>(`/api/applications/${applicationId}/compensation-offers`)
@@ -59,6 +61,7 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
     try {
       await apiRequest(`/api/applications/${applicationId}/compensation-offers`, { method: 'POST', body });
       setErrors({});
+      setAdding(false);
       setError(null);
       setForm((current) => ({ ...current, fixedSalaryAnnual: '', variableAmount: '', variableDescription: '', benefits: '', receivedOn: '' }));
       load();
@@ -81,7 +84,10 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
 
   return (
     <section aria-labelledby="titre-propositions" className="grid gap-3 rounded-lg border border-border bg-card p-5">
-      <h2 id="titre-propositions">Propositions salariales</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="titre-propositions">Propositions salariales</h2>
+        <Button variant="primary" size="sm" onClick={() => setAdding(true)} label="Nouvelle proposition" />
+      </div>
       <p className="text-xs text-muted-foreground">Chaque proposition est conservée. Une proposition enregistrée ne se modifie plus : seul son statut évolue.</p>
       {error && (
         <p role="alert" className="text-sm font-medium text-destructive">
@@ -116,22 +122,22 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
         </ul>
       )}
 
-      <form onSubmit={add} noValidate aria-labelledby="titre-nouvelle-proposition">
-        <h3 id="titre-nouvelle-proposition">Nouvelle proposition</h3>
+      <SidePanel open={adding} onClose={() => setAdding(false)} title="Nouvelle proposition">
+      <form onSubmit={add} noValidate aria-label="Nouvelle proposition">
         <TextInput
           label="Salaire fixe brut annuel (€)"
           description="Deux décimales maximum. Obligatoire hors brouillon."
           inputMode="decimal"
           value={form.fixedSalaryAnnual}
           onChange={(next) => set('fixedSalaryAnnual', next)}
-          status={errors.fixedSalaryAnnual ? { type: 'error', message: errors.fixedSalaryAnnual } : undefined}
+          error={errors.fixedSalaryAnnual}
         />
         <TextInput
           label="Part variable (€)"
           inputMode="decimal"
           value={form.variableAmount}
           onChange={(next) => set('variableAmount', next)}
-          status={errors.variableAmount ? { type: 'error', message: errors.variableAmount } : undefined}
+          error={errors.variableAmount}
         />
         <TextInput label="Description de la part variable" value={form.variableDescription} onChange={(next) => set('variableDescription', next)} />
         <Selector
@@ -145,7 +151,7 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
           inputMode="numeric"
           value={form.remoteDaysPerWeek}
           onChange={(next) => set('remoteDaysPerWeek', next)}
-          status={errors.remoteDaysPerWeek ? { type: 'error', message: errors.remoteDaysPerWeek } : undefined}
+          error={errors.remoteDaysPerWeek}
         />
         <TextInput label="Jours de RTT" inputMode="numeric" value={form.rttDays} onChange={(next) => set('rttDays', next)} />
         <TextInput label="Jours de congés payés" inputMode="numeric" value={form.paidLeaveDays} onChange={(next) => set('paidLeaveDays', next)} />
@@ -165,6 +171,7 @@ export function CompensationSection({ applicationId, onChanged }: { applicationI
           <Button type="submit" variant="primary" label="Enregistrer la proposition" />
         </div>
       </form>
+      </SidePanel>
     </section>
   );
 }

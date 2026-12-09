@@ -46,6 +46,8 @@ use App\Shared\Api\Scalar;
 final class ApplicationController extends AbstractController
 {
     private const SEARCH_LIMIT = 1000;
+    /** Nombre maximal de candidatures dans une action groupée. */
+    private const BULK_LIMIT = 200;
     /** Position de l'étape « Candidature envoyée » dans le pipeline initial (CLAUDE.md). */
     private const STAGE_POSITION_SENT = 2;
 
@@ -131,6 +133,8 @@ final class ApplicationController extends AbstractController
         $company = $this->ownedCompany(Scalar::string($data['companyId']));
         $stage = $this->ownedStage(Scalar::string($data['stageId']));
         $offer = isset($data['jobOfferId']) ? $this->ownedOffer(Scalar::string($data['jobOfferId'])) : null;
+        $origin = Origin::from(Scalar::string($data['origin']));
+        $this->assertOfferLinked($offer, $origin);
         $title = Text::nullIfBlank($data['title'] ?? null) ?? $offer?->getTitle();
         if (null === $title) {
             throw new DomainRuleViolation('L\'intitulé est obligatoire lorsqu\'il n\'y a pas d\'offre liée.');
@@ -141,7 +145,7 @@ final class ApplicationController extends AbstractController
             $user,
             $company,
             $title,
-            Origin::from(Scalar::string($data['origin'])),
+            $origin,
             Channel::from(Scalar::string($data['channel'])),
             RecruitmentMode::from(Scalar::string($data['recruitmentMode'])),
             $stage,
@@ -184,6 +188,10 @@ final class ApplicationController extends AbstractController
         $application = $this->owned($id);
         $data = $this->input->validate($this->input->body($request), $this->updateConstraints());
         $offer = array_key_exists('jobOfferId', $data) && null !== $data['jobOfferId'] ? $this->ownedOffer(Scalar::string($data['jobOfferId'])) : null;
+        // Contrôle seulement si la modification touche l'offre ou l'origine : les anciennes données sans offre restent éditables.
+        if (array_key_exists('jobOfferId', $data) || array_key_exists('origin', $data)) {
+            $this->assertOfferLinked($offer, Origin::from(Scalar::string($data['origin'] ?? $application->getOrigin()->value)));
+        }
 
         $this->applyFields($application, $data, $offer, $this->now());
         $this->entityManager->flush();
@@ -268,6 +276,54 @@ final class ApplicationController extends AbstractController
         return $this->json($this->serializeDetail($application));
     }
 
+    /**
+     * Actions groupées : archiver, restaurer ou changer la priorité de plusieurs candidatures, en une transaction.
+     * Chaque candidature doit appartenir à l'utilisateur ; une seule absente fait échouer le lot entier.
+     */
+    #[Route('/api/applications/bulk', name: 'api_applications_bulk', methods: ['POST'])]
+    public function bulk(Request $request): JsonResponse
+    {
+        $data = $this->input->validate($this->input->body($request), new Assert\Collection(
+            fields: [
+                'ids' => new Assert\Required([new Assert\Type('array'), new Assert\Count(min: 1, max: self::BULK_LIMIT), new Assert\All([new Assert\Regex(pattern: '/^\d+$/')])]),
+                'action' => new Assert\Required([new Assert\Choice(choices: ['archive', 'restore', 'priority'], message: 'Action inconnue.')]),
+                'priority' => new Assert\Optional([new Assert\Choice(choices: array_column(Priority::cases(), 'value'), message: 'Priorité inconnue.')]),
+            ],
+            allowExtraFields: false,
+        ));
+        $action = Scalar::string($data['action']);
+        if ('priority' === $action && !isset($data['priority'])) {
+            throw new DomainRuleViolation('Choisissez une priorité.');
+        }
+        $priority = isset($data['priority']) ? Priority::from(Scalar::string($data['priority'])) : null;
+        $now = $this->now();
+
+        $ids = array_values(array_unique(array_map(static fn ($id): string => Scalar::string($id), $data['ids'])));
+        $applications = array_map(fn (string $id): Application => $this->owned($id), $ids);
+        $stages = [];
+
+        $this->entityManager->wrapInTransaction(function () use ($applications, $action, $priority, $now, &$stages): void {
+            foreach ($applications as $application) {
+                if ('archive' === $action && !$application->isArchived()) {
+                    $application->archive($now);
+                }
+                if ('restore' === $action && $application->isArchived()) {
+                    $application->restore($now);
+                }
+                if ('priority' === $action && null !== $priority) {
+                    $application->changePriority($priority, $now);
+                }
+                $stages[(string) $application->getStage()->getId()] = $application->getStage();
+            }
+            $this->entityManager->flush();
+        });
+        foreach ($stages as $stage) {
+            $this->renumber($this->applications->findBoardColumn($stage));
+        }
+
+        return $this->json(['updated' => \count($applications)]);
+    }
+
     /** Suppression définitive : exige une confirmation explicite (BR-49). */
     #[Route('/api/applications/{id}', name: 'api_applications_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(string $id, Request $request): Response
@@ -344,6 +400,26 @@ final class ApplicationController extends AbstractController
             array_values($contacts),
             $now,
         );
+
+        if (array_key_exists('cvDocumentId', $data)) {
+            $cv = null === $data['cvDocumentId'] ? null : $this->ownedCv(Scalar::string($data['cvDocumentId']));
+            $application->setCvDocument($cv, $now);
+        }
+    }
+
+    /** Le CV rattaché doit appartenir à l'utilisateur et être de type « CV ». */
+    private function ownedCv(string $id): \App\Document\Entity\Document
+    {
+        /**
+         * @var User $user
+         */
+        $user = $this->getUser();
+        $document = $this->documents->findOwned($user, $id) ?? throw new NotFoundHttpException();
+        if (\App\Document\Enum\DocumentType::Cv !== $document->getType()) {
+            throw new DomainRuleViolation('Le document rattaché doit être un CV.');
+        }
+
+        return $document;
     }
 
     /**
@@ -441,6 +517,8 @@ final class ApplicationController extends AbstractController
      */
     private function serializeSummary(Application $application, array $followUpIds = []): array
     {
+        $jobOffer = $application->getJobOffer();
+
         return [
             'needsFollowUp' => \in_array((string) $application->getId(), $followUpIds, true),
             'id' => $application->getId(),
@@ -449,6 +527,7 @@ final class ApplicationController extends AbstractController
             'endClientCompany' => $application->getEndClientCompany() ? ['id' => $application->getEndClientCompany()->getId(), 'name' => $application->getEndClientCompany()->getName()] : null,
             'stage' => ['id' => $application->getStage()->getId(), 'label' => $application->getStage()->getLabel(), 'category' => $application->getStage()->getCategory()->value],
             'origin' => $application->getOrigin()->value,
+            'jobOffer' => $jobOffer ? ['id' => $jobOffer->getId(), 'title' => $jobOffer->getTitle()] : null,
             'channel' => $application->getChannel()->value,
             'recruitmentMode' => $application->getRecruitmentMode()->value,
             'priority' => $application->getPriority()->value,
@@ -477,6 +556,7 @@ final class ApplicationController extends AbstractController
         return array_merge($this->serializeSummary($application, $followUps), [
             'nextActionOn' => $nextAction?->format('Y-m-d'),
             'notes' => $application->getNotes(),
+            'cvDocument' => $application->getCvDocument() ? ['id' => $application->getCvDocument()->getId(), 'label' => $application->getCvDocument()->getLabel()] : null,
             'jobOffer' => $jobOffer ? ['id' => $jobOffer->getId(), 'title' => $jobOffer->getTitle()] : null,
             'contacts' => array_values(array_map(
                 static fn ($contact): array => ['id' => $contact->getId(), 'displayName' => $contact->getDisplayName()],
@@ -486,6 +566,14 @@ final class ApplicationController extends AbstractController
             'archivedAt' => $application->getArchivedAt()?->format(\DATE_ATOM),
             'createdAt' => $application->getCreatedAt()->format(\DATE_ATOM),
         ]);
+    }
+
+    /** BR-09 : une offre est exigée, sauf pour une candidature spontanée ou une approche de recruteur (sans annonce). */
+    private function assertOfferLinked(?JobOffer $offer, Origin $origin): void
+    {
+        if (null === $offer && !in_array($origin, [Origin::Spontanee, Origin::ApprocheRecruteur], true)) {
+            throw new DomainRuleViolation('Une candidature doit être rattachée à une offre d\'emploi, sauf si elle est spontanée ou issue d\'une approche de recruteur.');
+        }
     }
 
     /**
@@ -529,6 +617,7 @@ final class ApplicationController extends AbstractController
             'priority' => new Assert\Optional([new Assert\Choice(choices: array_column(Priority::cases(), 'value'), message: 'Priorité inconnue.')]),
             'sentOn' => new Assert\Optional([new Assert\Date(message: 'Date invalide (AAAA-MM-JJ).')]),
             'notes' => new Assert\Optional([new Assert\Length(max: 20000)]),
+            'cvDocumentId' => new Assert\Optional([new Assert\Regex(pattern: '/^\d+$/')]),
             'contactIds' => new Assert\Optional([new Assert\Type('array'), new Assert\All([new Assert\Regex(pattern: '/^\d+$/')])]),
             'closingReason' => new Assert\Optional([new Assert\Choice(choices: array_column(ClosingReason::cases(), 'value'))]),
         ];

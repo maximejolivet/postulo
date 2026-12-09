@@ -83,6 +83,7 @@ final class ContactController extends AbstractController
             'title' => $application->getTitle(),
             'company' => $application->getCompany()->getName(),
             'stage' => $application->getStage()->getLabel(),
+            'stageCategory' => $application->getStage()->getCategory()->value,
             'sentOn' => $application->getSentOn()?->format('Y-m-d'),
             'closed' => $application->isClosed(),
         ], $applications->findForContact($user, $contact)));
@@ -160,6 +161,9 @@ final class ContactController extends AbstractController
             Text::nullIfBlank($get('linkedinUrl', $contact->getLinkedinUrl())),
             Text::nullIfBlank($get('notes', $contact->getNotes())),
         );
+        if (array_key_exists('recontactOn', $data)) {
+            $contact->setRecontactOn(null === $data['recontactOn'] ? null : new \DateTimeImmutable(Scalar::string($data['recontactOn'])), new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        }
     }
 
     /**
@@ -178,6 +182,7 @@ final class ContactController extends AbstractController
             'phone' => $contact->getPhone(),
             'linkedinUrl' => $contact->getLinkedinUrl(),
             'notes' => $contact->getNotes(),
+            'recontactOn' => $contact->getRecontactOn()?->format('Y-m-d'),
         ];
     }
 
@@ -195,6 +200,7 @@ final class ContactController extends AbstractController
                 'phone' => new Assert\Optional([new Assert\Length(max: 40)]),
                 'linkedinUrl' => new Assert\Optional([new Assert\Length(max: 2048), new Assert\Url(requireTld: true, message: 'URL invalide.')]),
                 'notes' => new Assert\Optional([new Assert\Length(max: 20000)]),
+                'recontactOn' => new Assert\Optional([new Assert\Date(message: 'Date invalide (AAAA-MM-JJ).')]),
             ],
             allowExtraFields: false,
         );

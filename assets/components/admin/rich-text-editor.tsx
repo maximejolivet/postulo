@@ -3,7 +3,6 @@ import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import { Bold, Heading2, Italic, Link as LinkIcon, List, ListOrdered } from 'lucide-react';
-import { ToggleButton } from '@astryxdesign/core/ToggleButton';
 import { cn } from '@/lib/utils';
 
 interface RichTextEditorProps {
@@ -40,7 +39,7 @@ export function RichTextEditor({ label, hint, error, value, onChange }: RichText
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-labelledby': labelId,
-        class: 'min-h-40 rounded-b-md px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring [&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-lg [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-primary [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
+        class: 'min-h-40 rounded-b-md px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-brand-500 [&_a]:underline [&_p]:my-1.5 [&_blockquote]:border-l-2 [&_blockquote]:border-gray-300 [&_blockquote]:pl-3 [&_blockquote]:text-gray-500',
       },
     },
     onUpdate: ({ editor: current }: { editor: Editor }) => onChange(normalize(current.getHTML())),
@@ -63,7 +62,7 @@ export function RichTextEditor({ label, hint, error, value, onChange }: RichText
   }, [value, editor]);
 
   if (!editor) {
-    return <div aria-busy="true" className="min-h-40 rounded-md border border-input bg-card" />;
+    return <div aria-busy="true" className="min-h-40 rounded-[10px] border border-gray-500 bg-white dark:border-gray-400 dark:bg-gray-900" />;
   }
 
   function setLink() {
@@ -88,17 +87,27 @@ export function RichTextEditor({ label, hint, error, value, onChange }: RichText
 
   return (
     <div className="grid gap-1.5">
-      <span id={labelId} className="text-sm font-medium">{label}</span>
-      {hint && <p id={hintId} className="text-xs text-muted-foreground">{hint}</p>}
-      <div className={cn('rounded-md border bg-card', error ? 'border-destructive' : 'border-input')}>
-        <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap gap-1 border-b border-border p-1">
+      <span id={labelId} className="text-sm font-medium text-gray-700 dark:text-gray-400">{label}</span>
+      {hint && <p id={hintId} className="text-xs text-gray-500 dark:text-gray-400">{hint}</p>}
+      <div className={cn('rounded-[10px] border bg-white dark:bg-gray-900', error ? 'border-red-600' : 'border-gray-500 dark:border-gray-400')}>
+        <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap gap-1 border-b border-gray-200 p-1.5 dark:border-gray-800">
           {tools.map((tool) => (
-            <ToggleButton key={tool.label} label={tool.label} icon={<tool.icon />} isPressed={tool.active} onPressedChange={() => tool.run()} />
+            <button
+              key={tool.label}
+              type="button"
+              aria-label={tool.label}
+              title={tool.label}
+              aria-pressed={tool.active}
+              onClick={() => tool.run()}
+              className={cn('inline-flex size-9 items-center justify-center rounded-md transition-colors [&_svg]:size-4', tool.active ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-white/5')}
+            >
+              <tool.icon aria-hidden="true" />
+            </button>
           ))}
         </div>
         <EditorContent editor={editor} />
       </div>
-      {error && <p id={errorId} role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+      {error && <p id={errorId} role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

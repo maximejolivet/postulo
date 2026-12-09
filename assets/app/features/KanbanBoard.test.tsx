@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ function application(id: string, title: string, stageId: string, stageLabel: str
   return {
     id,
     title,
+    jobOffer: null,
     company: { id: '10', name: 'Acme' },
     endClientCompany: null,
     stage: { id: stageId, label: stageLabel, category: 'ouverte' },
@@ -57,8 +58,7 @@ describe('KanbanBoard', () => {
     const onRequestMove = vi.fn();
     renderBoard(onRequestMove);
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Étape de Développeur' }));
-    await userEvent.click(screen.getByRole('option', { name: 'Refusé' }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Étape de Développeur' })).getByRole('radio', { name: 'Refusé' }));
 
     expect(onRequestMove).toHaveBeenCalledWith(expect.objectContaining({ targetStageId: '2', position: 0 }));
     expect(onRequestMove.mock.calls[0]?.[0].application.id).toBe('100');
@@ -68,8 +68,7 @@ describe('KanbanBoard', () => {
     const onRequestMove = vi.fn();
     renderBoard(onRequestMove);
 
-    await userEvent.click(screen.getByRole('combobox', { name: 'Étape de Développeur' }));
-    await userEvent.click(screen.getByRole('option', { name: 'À contacter' }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Étape de Développeur' })).getByRole('radio', { name: 'À contacter' }));
 
     expect(onRequestMove).not.toHaveBeenCalled();
   });

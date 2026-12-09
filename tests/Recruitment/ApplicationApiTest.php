@@ -13,6 +13,8 @@ final class ApplicationApiTest extends ApiTestCase
 {
     private string $companyId;
 
+    private string $offerId;
+
     /**
      * @param array<string, mixed> $overrides
      * @return array<string, mixed>
@@ -22,6 +24,7 @@ final class ApplicationApiTest extends ApiTestCase
         return $overrides + [
             'title' => 'Développeur PHP',
             'companyId' => $this->companyId,
+            'jobOfferId' => $this->offerId,
             'stageId' => $this->stageIds()['À contacter'],
             'origin' => 'spontanée',
             'channel' => 'LinkedIn',
@@ -33,18 +36,52 @@ final class ApplicationApiTest extends ApiTestCase
     {
         $this->loginAs($this->createUser($email));
         $this->companyId = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id']);
+        $this->offerId = $this->createOffer($this->companyId);
     }
 
-    public function testSpontaneousApplicationWithoutOfferAndWithoutSentDate(): void
+    public function testListSummaryExposesLinkedOfferForTheTable(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $withoutOffer = $this->baseFields();
+        unset($withoutOffer['jobOfferId']);
+        $this->api('POST', '/api/applications', array_merge($this->baseFields(), ['origin' => 'offre']));
+        $this->api('POST', '/api/applications', array_merge($withoutOffer, ['origin' => 'spontanée', 'title' => 'Candidature spontanée']));
+
+        $items = Json::arr(Json::arr($this->api('GET', '/api/applications')['data'])['items']);
+        $byOrigin = [];
+        foreach ($items as $item) {
+            $row = Json::arr($item);
+            $byOrigin[Scalar::string($row['origin'])] = $row['jobOffer'];
+        }
+
+        self::assertSame($this->offerId, Scalar::string(Json::arr($byOrigin['offre'])['id']), 'offre liée exposée dans la liste');
+        self::assertNull($byOrigin['spontanée'], 'candidature spontanée sans offre');
+    }
+
+    public function testApplicationWithOfferAndWithoutSentDate(): void
     {
         $this->connectWithCompany('ada@example.test');
 
         $response = $this->api('POST', '/api/applications', $this->baseFields());
 
         self::assertSame(201, $response['status']);
-        self::assertNull($response['data']['jobOffer'], 'candidature spontanée sans offre');
+        self::assertSame($this->offerId, Scalar::string(Json::arr($response['data']['jobOffer'])['id']), 'candidature rattachée à son offre');
         self::assertNull($response['data']['sentOn'], 'création et envoi distincts (BR-08)');
-        self::assertSame('spontanée', $response['data']['origin']);
+    }
+
+    public function testJobOfferIsRequiredExceptForSpontaneousAndRecruiterApproach(): void
+    {
+        $this->connectWithCompany('ada@example.test');
+        $withoutOffer = $this->baseFields();
+        unset($withoutOffer['jobOfferId']);
+
+        foreach (['offre', 'cooptation', 'autre'] as $origin) {
+            self::assertSame(422, $this->api('POST', '/api/applications', array_merge($withoutOffer, ['origin' => $origin]))['status'], "offre exigée pour l'origine « $origin »");
+        }
+        foreach (['spontanée', 'approche recruteur'] as $origin) {
+            self::assertSame(201, $this->api('POST', '/api/applications', array_merge($withoutOffer, ['origin' => $origin]))['status'], "offre non exigée pour l'origine « $origin »");
+        }
+        self::assertSame(201, $this->api('POST', '/api/applications', $this->baseFields(['origin' => 'approche recruteur']))['status'], 'approche recruteur avec offre');
     }
 
     public function testEsnApplicationWithOptionalEndClientDistinctFromRecruiter(): void

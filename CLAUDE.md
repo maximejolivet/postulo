@@ -14,7 +14,7 @@ Construire un CRM personnel, en français, auto-hébergeable, inspiré de Twenty
 
 ## Stack cible
 - Symfony (version maintenue compatible avec PHP et les dépendances du projet), Doctrine ORM et migrations.
-- React, TypeScript, Vite, Tailwind CSS et @astryxdesign/core, bibliothèque de composants unique (pas de shadcn/ui ni de Radix).
+- React, TypeScript, Vite, Tailwind CSS et le gabarit TailAdmin React (MIT), dont les composants sont repris dans `assets/components/ui/` : pas de bibliothèque de composants externe, pas de shadcn/ui ni de Radix.
 - MariaDB, Docker Compose, PHPUnit, Vitest.
 - dnd-kit pour le Kanban ; Recharts pour les graphiques si nécessaire.
 - Architecture monolithique modulaire : Symfony et React dans un seul dépôt et une seule application déployable. Pas de service frontend autonome imposé.

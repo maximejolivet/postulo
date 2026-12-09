@@ -105,6 +105,14 @@ describe('TodoPanel', () => {
     expect(onChanged).not.toHaveBeenCalled();
   });
 
+  it('renvoie vers les candidatures quand des retards ne sont pas affichés', () => {
+    const many = Array.from({ length: 7 }, (_, index) => ({ kind: 'task' as const, id: `o${index}`, title: `Relance ${index}`, date: '2026-12-02', overdue: true, application: null }));
+    renderPanel({ agenda: { ...agenda, overdue: many } });
+
+    expect(screen.getByText('En retard (7)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Et 2 autre(s) : voir les candidatures.' })).toHaveAttribute('href', '/candidatures');
+  });
+
   it('ne propose pas « Marquer faite » pour un entretien', () => {
     renderPanel();
 

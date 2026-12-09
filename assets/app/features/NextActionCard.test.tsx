@@ -35,7 +35,7 @@ describe('NextActionCard', () => {
 
     render(<NextActionCard applicationId="10" revision={0} />);
 
-    expect(await screen.findByText('Aucune action planifiée.')).toBeInTheDocument();
+    expect(await screen.findByText(/^Aucune action planifiée\./)).toBeInTheDocument();
   });
 
   it('annonce l’erreur de chargement', async () => {

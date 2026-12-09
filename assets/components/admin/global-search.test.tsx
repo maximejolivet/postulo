@@ -70,6 +70,27 @@ describe('GlobalSearch', () => {
     expect(first).toHaveFocus();
   });
 
+  it('garde les résultats affichés pendant la requête suivante', async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce(results).mockReturnValueOnce(new Promise(() => undefined));
+    renderSearch();
+    await userEvent.click(screen.getByRole('button', { name: 'Recherche globale (Ctrl ou Cmd + K)' }));
+    const input = await screen.findByLabelText('Rechercher');
+
+    await userEvent.type(input, 'init');
+    expect(await screen.findByRole('link', { name: /Initech/ })).toBeInTheDocument();
+    await userEvent.type(input, 'x');
+
+    expect(await screen.findByText('Recherche en cours…')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Initech/ })).toBeInTheDocument();
+  });
+
+  it('indique quoi saisir avant la première recherche', async () => {
+    renderSearch();
+    await userEvent.click(screen.getByRole('button', { name: 'Recherche globale (Ctrl ou Cmd + K)' }));
+
+    expect(await screen.findByText('Tapez pour chercher parmi vos candidatures, entreprises et contacts.')).toBeInTheDocument();
+  });
+
   it('annonce l’absence de résultat', async () => {
     vi.mocked(apiRequest).mockResolvedValue({ applications: [], companies: [], contacts: [] });
     renderSearch();

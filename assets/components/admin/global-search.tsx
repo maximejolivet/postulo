@@ -69,6 +69,7 @@ export function GlobalSearch() {
         })
         .catch((caught: unknown) => {
           if (!cancelled) {
+            setResults(null);
             setStatus('error');
             setMessage(caught instanceof ApiError ? caught.message : 'Recherche impossible.');
           }
@@ -104,12 +105,14 @@ export function GlobalSearch() {
         <div className="grid gap-4" onKeyDown={moveBetweenResults}>
           <TextInput label="Rechercher" description="Candidatures, entreprises et contacts. Ctrl ou Cmd + K ouvre cette recherche." value={query} onChange={setQuery} type="search" autoFocus />
           <div aria-live="polite">
+            {status === 'idle' && <Text tone="secondary">Tapez pour chercher parmi vos candidatures, entreprises et contacts.</Text>}
             {status === 'loading' && <Text tone="secondary">Recherche en cours…</Text>}
             {status === 'error' && <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{message}</p>}
             {status === 'ready' && total === 0 && <Text tone="secondary">Aucun résultat pour « {query.trim()} ».</Text>}
             {status === 'ready' && total > 0 && <Text tone="secondary">{total} résultat{total > 1 ? 's' : ''}.</Text>}
           </div>
-          {status === 'ready' && results && total > 0 && (
+          {/* Les résultats précédents restent affichés pendant la requête : pas de clignotement à chaque frappe. */}
+          {results && total > 0 && (
             <div className="grid max-h-[60dvh] gap-4 overflow-y-auto">
               {GROUPS.filter((group) => results[group.key].length > 0).map((group) => (
                 <section key={group.key} aria-label={group.label} className="grid gap-1">

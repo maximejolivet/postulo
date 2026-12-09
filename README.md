@@ -1,3 +1,17 @@
+![Node.js version](https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white)
+![PHP version](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![Symfony version](https://img.shields.io/badge/Symfony-7.4-000000?logo=symfony&logoColor=white)
+![React version](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript version](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![Vite version](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind version](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
+![MariaDB version](https://img.shields.io/badge/MariaDB-11.4-003545?logo=mariadb&logoColor=white)
+![Elasticsearch version](https://img.shields.io/badge/Elasticsearch-9.5-005571?logo=elasticsearch&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Langue](https://img.shields.io/badge/Langue-Fran%C3%A7ais-21759B?logo=googletranslate&logoColor=white)
+[![CI](https://github.com/maximejolivet/postulo/actions/workflows/ci.yml/badge.svg)](https://github.com/maximejolivet/postulo/actions/workflows/ci.yml)
+
 # Postulo : CRM personnel de recherche d'emploi
 
 Application personnelle, auto-hébergeable, en français : suivi des candidatures, des entreprises, des contacts, des relances et des entretiens.

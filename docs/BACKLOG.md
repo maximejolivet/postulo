@@ -101,6 +101,18 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-407 | Exporter une fiche ou un tableau de bord en PDF |
 | US-408 | Authentification à deux facteurs |
 
+## Propositions retenues (non planifiées)
+
+Propositions d'amélioration des pages, retenues pour être ajoutées au backlog. Elles ne sont pas encore rattachées à une phase : leur priorité et leur phase restent à valider.
+
+| ID | Priorité | Story | Règles / UC |
+|---|---|---|---|
+| US-501 | P1 | En tant qu'utilisateur, je vois en tête du tableau de bord les relances dues, et je les marque faites depuis cette liste. | BR-57, UC-12, complète US-213 |
+| US-502 | P1 | En tant qu'utilisateur, je vois en haut de la fiche candidature la prochaine action (tâche, entretien ou test le plus proche, avec son échéance). | BR-27, BR-30, UC-08 |
+| US-503 | P1 | En tant qu'utilisateur, je lance une recherche globale (Ctrl/Cmd + K) sur mes candidatures, entreprises et contacts. | BR-67, ARCHITECTURE §16 |
+| US-504 | P2 | En tant qu'utilisateur, je consulte la fiche d'une entreprise avec ses candidatures actives, ses contacts et son dernier échange. | BR-04, UC-02 |
+| US-505 | P2 | En tant qu'utilisateur, je copie des modèles de messages (relance, remerciement) avec variables comme `{entreprise}`. Aucun envoi automatique. | CLAUDE.md, règle sans envoi automatique |
+
 ## Dette et tâches techniques transverses
 
 | ID | Tâche | Phase |

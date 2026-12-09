@@ -51,7 +51,7 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-127 | P0 | En tant qu'utilisateur, je recherche une candidature par mots-clés (accents, pluriels et élisions gérés). | BR-67, UC-13, ARCHITECTURE §16 |
 | US-128 | P0 | En tant qu'utilisateur, je vois un message clair si la recherche est indisponible, le reste de l'application restant utilisable. | BR-66, UC-13 |
 | US-129 | P0 | En tant qu'exploitant, je reconstruis l'index de recherche à partir de la base par une commande. | BR-63, BR-65, ARCHITECTURE §16.5 |
-| US-125 | P1 | En tant qu'utilisateur, je modifie mes étapes (renommer, réordonner, ajouter, désactiver). | BR-20, UC-18 |
+| US-125 | P0 | En tant qu'utilisateur, je modifie mes étapes (renommer, réordonner, ajouter, désactiver). | BR-20, UC-18 |
 | US-126 | P1 | En tant qu'utilisateur, je modifie mon fuseau horaire. | BR-03, BR-41, UC-18 |
 
 ## Phase 3 : tâches, relances, entretiens, tableau de bord

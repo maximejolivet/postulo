@@ -32,7 +32,9 @@ final class AuthController extends AbstractController
     #[Route('/api/login', name: 'api_login', methods: ['POST'])]
     public function login(): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $user->markLogin();
         $this->entityManager->flush();
@@ -43,13 +45,18 @@ final class AuthController extends AbstractController
     #[Route('/api/me', name: 'api_me', methods: ['GET'])]
     public function me(): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->json($this->serializeUser($user));
     }
 
     /** Champs exposés explicitement : jamais l'entité Doctrine brute (CLAUDE.md, API). */
+    /**
+     * @return array<string, mixed>
+     */
     private function serializeUser(User $user): array
     {
         return [

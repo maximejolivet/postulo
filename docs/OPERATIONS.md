@@ -6,7 +6,7 @@ Statut : **procédures vérifiées en local** (sauvegarde puis restauration dans
 
 | Donnée | Où | Sauvegarde |
 |---|---|---|
-| Base PostgreSQL (candidatures, historiques, propositions, comptes) | volume `database_data` | `scripts/backup.sh` (dump au format custom) |
+| Base MariaDB (candidatures, historiques, propositions, comptes) | volume `database_data` | `scripts/backup.sh` (dump SQL `mariadb-dump`, transaction cohérente) |
 | Documents téléversés (PDF, DOCX, images) | volume `documents_data` (`/app/var/storage`) | `scripts/backup.sh` (archive `documents.tgz`) |
 | Index Elasticsearch | volume `search_data` | **non sauvegardé** : dérivé de la base (BR-63), reconstruit par `php bin/console app:search:reindex` |
 | Sessions | volume `sessions_data` | non sauvegardé : les utilisateurs se reconnectent |
@@ -20,7 +20,7 @@ Prérequis : la pile est démarrée avec `docker compose --env-file .env.local u
 scripts/backup.sh backups
 ```
 
-Résultat : un dossier `backups/AAAAMMJJTHHMMSSZ/` contenant `database.dump`, `documents.tgz` et `SHA256SUMS`. Le script échoue si l'archive des documents est absente.
+Résultat : un dossier `backups/AAAAMMJJTHHMMSSZ/` contenant `database.sql`, `documents.tgz` et `SHA256SUMS`. Le script échoue si l'archive des documents est absente.
 
 Recommandations :
 - copier le dossier hors de la machine, chiffré (ex. disque chiffré ou coffre de sauvegarde) ;
@@ -39,11 +39,10 @@ Le script vérifie les empreintes SHA-256 puis refuse si la base cible existe d�
 Vérification de cohérence (exemple) :
 
 ```bash
-docker compose --env-file .env.local exec -T database psql -U postulo -d postulo_restore_check -tAc \
-  "select (select count(*) from application), (select count(*) from document), (select count(*) from app_user)"
+docker compose --env-file .env.local exec -T database sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" -N -B postulo_restore_check -e "select (select count(*) from application), (select count(*) from document), (select count(*) from app_user)"'
 ```
 
-Les compteurs doivent correspondre à ceux de la base d'origine. La base de vérification se supprime ensuite avec `dropdb` (commande explicite, jamais automatique).
+Les compteurs doivent correspondre à ceux de la base d'origine. La base de vérification se supprime ensuite avec `DROP DATABASE` (commande explicite, jamais automatique). Le compte root (`DB_ROOT_PASSWORD`) sert à la restauration ; les identifiants restent dans le conteneur.
 
 Restauration des documents : extraire `documents.tgz` dans le volume, **après** avoir vérifié qu'il ne contient pas déjà les fichiers attendus :
 
@@ -55,22 +54,31 @@ Puis reconstruire l'index : `docker compose --env-file .env.local exec app php b
 
 Restauration complète sur une machine neuve : démarrer les services de données, restaurer la base dans la base de l'application (dossier vide, après sauvegarde de sécurité), restaurer les documents, relancer `app:search:reindex`.
 
-## 4. Déploiement HTTPS (procédure, non exécutée)
+## 4. Déploiement HTTPS avec Traefik (procédure, non exécutée)
 
-Le fichier `deploy/Caddyfile` place Caddy devant l'application : certificat TLS automatique, redirection HTTPS, en-tête HSTS. L'application envoie déjà sa politique de sécurité (CSP, `X-Frame-Options`, `nosniff`).
+`compose.prod.yaml` ajoute Traefik devant l'application : certificat Let's Encrypt automatique, redirection HTTP vers HTTPS, en-tête HSTS. Le domaine est lu dans `APP_DOMAIN`, le contact Let's Encrypt dans `ACME_EMAIL`. Ces deux variables vont dans `.env.local` sur le serveur, jamais dans le dépôt.
 
-Vérifier la configuration :
+Prérequis : un enregistrement DNS du domaine pointant vers le serveur, et les ports 80 et 443 ouverts (le port 80 sert au défi HTTP de Let's Encrypt).
+
+Vérifier la configuration sans démarrer :
 
 ```bash
-docker run --rm -v "$PWD/deploy":/etc/caddy:ro -e DOMAIN=votre.domaine caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.local config --quiet
+```
+
+Démarrer :
+
+```bash
+docker compose -f compose.yaml -f compose.prod.yaml --env-file .env.local up -d --build
 ```
 
 Points à respecter avant mise en production :
-- définir `APP_SECRET` et les mots de passe hors dépôt (variables d'environnement) ;
-- ne publier que les ports 80 et 443 (le port 8000 de développement n'est pas exposé en production) ;
-- passer la variable `APP_ENV=prod` (déjà fixée dans l'image) ;
-- **licence Elasticsearch** : à confirmer avant déploiement (D-21) ;
-- tester la restauration (section 3) avant la première mise en service.
+- définir `APP_SECRET` et les mots de passe hors dépôt (variables d'environnement, `.env.local`) ;
+- seuls les ports 80 et 443 sont publiés ; la base n'écoute que sur 127.0.0.1 et l'application n'a plus de port publié ;
+- phpMyAdmin et les autres outils de développement ne démarrent pas en production (profil `dev`) ;
+- `APP_ENV=prod` est déjà fixé dans l'image ;
+- le socket Docker est monté en lecture seule dans Traefik. Cet accès permet néanmoins de lire la configuration des conteneurs : à évaluer avant production (par exemple un proxy de socket en lecture seule) ;
+- `deploy/Caddyfile` n'est plus utilisé par cette procédure ; il peut être supprimé après validation.
 
 ## 5. Vérifications de sécurité réalisées
 

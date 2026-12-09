@@ -19,6 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
+use App\Shared\Persistence\QueryResults;
 
 /**
  * Back office (réservé à ROLE_ADMIN). Métadonnées des comptes seulement : aucun contenu
@@ -62,12 +64,12 @@ final class AdminController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         $data = $this->input->validate($this->input->body($request), $this->accountConstraints(true));
-        if (null !== $this->users->findOneByEmail((string) $data['email'])) {
+        if (null !== $this->users->findOneByEmail(Scalar::string($data['email']))) {
             throw new DomainRuleViolation('Un compte existe déjà pour cette adresse.');
         }
 
-        $user = new User((string) $data['email'], (string) $data['displayName']);
-        $user->setPassword($this->passwordHasher->hashPassword($user, (string) $data['password']));
+        $user = new User(Scalar::string($data['email']), Scalar::string($data['displayName']));
+        $user->setPassword($this->passwordHasher->hashPassword($user, Scalar::string($data['password'])));
         $this->entityManager->persist($user);
         $this->entityManager->flush();
         $this->seeder->seedDefaults($user);
@@ -83,7 +85,7 @@ final class AdminController extends AbstractController
             fields: ['password' => new Assert\Required([new Assert\NotBlank(message: 'Le mot de passe est obligatoire.'), new Assert\Length(min: self::MIN_PASSWORD, minMessage: 'Au moins '.self::MIN_PASSWORD.' caractères.')])],
             allowExtraFields: false,
         ));
-        $user->setPassword($this->passwordHasher->hashPassword($user, (string) $data['password']));
+        $user->setPassword($this->passwordHasher->hashPassword($user, Scalar::string($data['password'])));
         $this->entityManager->flush();
 
         return new Response(status: Response::HTTP_NO_CONTENT);
@@ -92,7 +94,9 @@ final class AdminController extends AbstractController
     #[Route('/api/admin/accounts/{id}', name: 'api_admin_accounts_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(string $id, Request $request): Response
     {
-        /** @var User $admin */
+        /**
+         * @var User $admin
+         */
         $admin = $this->getUser();
         $user = $this->target($id);
         if ($user->getId() === $admin->getId()) {
@@ -112,19 +116,23 @@ final class AdminController extends AbstractController
         return $this->users->find($id) ?? throw new NotFoundHttpException();
     }
 
-    /** @return array<string, int> identifiant du propriétaire => nombre d'éléments */
+    /**
+     * @return array<string, int> identifiant du propriétaire => nombre d'éléments
+     */
     private function countBy(string $entity): array
     {
-        $rows = $this->entityManager->createQuery("SELECT IDENTITY(e.owner) AS owner, COUNT(e.id) AS total FROM {$entity} e GROUP BY e.owner")->getArrayResult();
+        $rows = QueryResults::arrays($this->entityManager->createQuery("SELECT IDENTITY(e.owner) AS owner, COUNT(e.id) AS total FROM {$entity} e GROUP BY e.owner")->getArrayResult());
         $counts = [];
         foreach ($rows as $row) {
-            $counts[(string) $row['owner']] = (int) $row['total'];
+            $counts[Scalar::string($row['owner'])] = Scalar::int($row['total']);
         }
 
         return $counts;
     }
 
-    /** @return Assert\Collection */
+    /**
+     * @return Assert\Collection
+     */
     private function accountConstraints(bool $creating): Assert\Collection
     {
         return new Assert\Collection(

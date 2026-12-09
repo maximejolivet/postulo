@@ -11,6 +11,8 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Tests\Support\Json;
+use App\Shared\Api\Scalar;
 
 /** Scénarios d'authentification : session, CSRF, limitation des tentatives (UC-01). */
 final class AuthenticationTest extends WebTestCase
@@ -29,7 +31,7 @@ final class AuthenticationTest extends WebTestCase
         $container = static::getContainer();
         $this->entityManager = $container->get(EntityManagerInterface::class);
 
-        DatabaseReset::reset(static::$kernel, $this->entityManager);
+        DatabaseReset::reset(static::$kernel ?? static::bootKernel(), $this->entityManager);
         // Compteurs de limitation remis à zéro pour chaque test.
         $container->get('cache.app')->clear();
 
@@ -60,11 +62,11 @@ final class AuthenticationTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
-        self::assertSame(self::EMAIL, $data['email']);
-        self::assertSame('Ada Lovelace', $data['displayName']);
-        self::assertSame('Europe/Paris', $data['timezone']);
-        self::assertArrayNotHasKey('password', $data);
-        self::assertArrayNotHasKey('roles', $data);
+        self::assertSame(self::EMAIL, Json::arr($data)['email']);
+        self::assertSame('Ada Lovelace', Json::arr($data)['displayName']);
+        self::assertSame('Europe/Paris', Json::arr($data)['timezone']);
+        self::assertArrayNotHasKey('password', Json::arr($data));
+        self::assertArrayNotHasKey('roles', Json::arr($data));
     }
 
     public function testSessionIsKeptForCurrentUserRequests(): void
@@ -148,7 +150,7 @@ final class AuthenticationTest extends WebTestCase
         $this->client->request('GET', '/api/csrf-token');
         $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
 
-        return $data['token'];
+        return Scalar::string(Json::arr($data)['token']);
     }
 
     private function login(string $email, string $password, string $token): void

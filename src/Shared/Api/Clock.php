@@ -20,7 +20,10 @@ final class Clock
         return new \DateTimeImmutable('today', new \DateTimeZone($user->getTimezone()));
     }
 
-    /** Premier et dernier instant d'un jour, dans le fuseau de l'utilisateur, convertis en UTC. */
+    /**
+     * Premier et dernier instant d'un jour, dans le fuseau de l'utilisateur, convertis en UTC.
+     * @return array{\DateTimeImmutable, \DateTimeImmutable}
+     */
     public static function dayBounds(\DateTimeImmutable $day, string $timezone): array
     {
         $zone = new \DateTimeZone($timezone);

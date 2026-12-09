@@ -24,7 +24,9 @@ class CompensationOfferRepository extends ServiceEntityRepository
         return $this->findOneBy(['id' => $id, 'owner' => $owner]);
     }
 
-    /** @return list<CompensationOffer> chronologie : la plus récente d'abord */
+    /**
+     * @return list<CompensationOffer> chronologie : la plus récente d'abord
+     */
     public function findForApplication(Application $application): array
     {
         return $this->findBy(['application' => $application], ['updatedAt' => 'DESC', 'id' => 'DESC']);

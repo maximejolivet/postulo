@@ -9,7 +9,7 @@ use App\Recruitment\Entity\Application;
 use Psr\Log\LoggerInterface;
 
 /**
- * Construit le document d'indexation à partir de PostgreSQL et l'envoie à l'index (BR-63, BR-65).
+ * Construit le document d'indexation à partir de MariaDB et l'envoie à l'index (BR-63, BR-65).
  * Un échec d'indexation est journalisé sans contenu (BR-62) et n'annule jamais l'écriture métier.
  */
 final class ApplicationIndexer
@@ -39,7 +39,9 @@ final class ApplicationIndexer
         }
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function document(Application $application): array
     {
         $activityTexts = [];

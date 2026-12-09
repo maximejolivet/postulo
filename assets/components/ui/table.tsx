@@ -1,36 +1,89 @@
-import * as React from 'react';
+import type { ReactNode, ThHTMLAttributes, TdHTMLAttributes } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-x-auto rounded-lg border border-border bg-card">
-    <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
-  </div>
-));
-Table.displayName = 'Table';
+export type SortDirection = 'ascending' | 'descending';
+export interface SortState {
+  key: string;
+  direction: SortDirection;
+}
+export type SortValue = string | number | null;
 
-const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn('border-b border-border bg-muted/60', className)} {...props} />
-));
-TableHeader.displayName = 'TableHeader';
+/** Clic sur une colonne : croissant, puis décroissant, puis croissant. Pas de retour à l'ordre d'origine. */
+export function nextSort(current: SortState | null, key: string): SortState {
+  if (current?.key === key && current.direction === 'ascending') {
+    return { key, direction: 'descending' };
+  }
+  return { key, direction: 'ascending' };
+}
 
-const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(({ className, ...props }, ref) => (
-  <tbody ref={ref} className={cn('[&_tr:last-child]:border-0', className)} {...props} />
-));
-TableBody.displayName = 'TableBody';
+/** Valeurs vides toujours en fin de liste, quel que soit le sens ; texte comparé en français, nombres par valeur. */
+export function compareSortValues(a: SortValue, b: SortValue, direction: SortDirection): number {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  const result = typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'fr', { numeric: true, sensitivity: 'base' });
+  return direction === 'ascending' ? result : -result;
+}
 
-const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(({ className, ...props }, ref) => (
-  <tr ref={ref} className={cn('border-b border-border transition-colors hover:bg-muted/50', className)} {...props} />
-));
-TableRow.displayName = 'TableRow';
+/** Copie triée des lignes ; sans tri, les lignes gardent leur ordre d'origine. */
+export function sortRows<T>(rows: T[], sort: SortState | null, valueOf: (row: T, key: string) => SortValue): T[] {
+  if (!sort) return rows;
+  return [...rows].sort((a, b) => compareSortValues(valueOf(a, sort.key), valueOf(b, sort.key), sort.direction));
+}
 
-const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(({ className, ...props }, ref) => (
-  <th ref={ref} className={cn('h-10 px-3 text-left align-middle text-xs font-semibold uppercase tracking-normal text-muted-foreground', className)} {...props} />
-));
-TableHead.displayName = 'TableHead';
+/** En-tête triable : bouton au clavier, `aria-sort` pour les lecteurs d'écran, flèche visible pour le sens. */
+export function SortableHeaderCell({ label, sortKey, sort, onSort }: { label: string; sortKey: string; sort: SortState | null; onSort: (key: string) => void }) {
+  const active = sort?.key === sortKey ? sort.direction : null;
+  const ariaSort: 'ascending' | 'descending' | 'none' = active ?? 'none';
+  const Icon = active === 'ascending' ? ArrowUp : active === 'descending' ? ArrowDown : ArrowUpDown;
+  return (
+    <TableHeaderCell scope="col" aria-sort={ariaSort}>
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={cn('inline-flex items-center gap-1 rounded-sm font-medium hover:text-foreground', active && 'text-brand-600 dark:text-brand-300')}
+      >
+        {label}
+        <Icon className={cn('size-3.5', !active && 'opacity-50')} aria-hidden="true" />
+      </button>
+    </TableHeaderCell>
+  );
+}
 
-const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement>>(({ className, ...props }, ref) => (
-  <td ref={ref} className={cn('p-3 align-top', className)} {...props} />
-));
-TableCell.displayName = 'TableCell';
+/** Tableau défilant horizontalement sur petit écran ; le caption doit décrire le contenu (lecteurs d'écran). */
+export function Table({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+      <table className={cn('min-w-full text-left text-sm', className)}>{children}</table>
+    </div>
+  );
+}
 
-export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell };
+export function TableHeader({ children }: { children: ReactNode }) {
+  return <thead className="bg-gray-50 dark:bg-white/5">{children}</thead>;
+}
+
+export function TableBody({ children }: { children: ReactNode }) {
+  return <tbody className="divide-y divide-gray-200 dark:divide-gray-800">{children}</tbody>;
+}
+
+export function TableRow({ children, className }: { children: ReactNode; className?: string }) {
+  return <tr className={cn('hover:bg-gray-50 dark:hover:bg-white/5', className)}>{children}</tr>;
+}
+
+export function TableHeaderCell({ children, className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
+  return (
+    <th className={cn('px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400', className)} {...props}>
+      {children}
+    </th>
+  );
+}
+
+export function TableCell({ children, className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) {
+  return (
+    <td className={cn('px-4 py-3 align-middle text-gray-700 dark:text-gray-300', className)} {...props}>
+      {children}
+    </td>
+  );
+}

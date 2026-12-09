@@ -23,9 +23,9 @@ cp .env.example .env.local
 Remplacez les valeurs de `.env.local` :
 
 - `APP_SECRET` : chaîne aléatoire longue (`openssl rand -hex 32`) ;
-- `POSTGRES_PASSWORD` et `ELASTICSEARCH_PASSWORD` : mots de passe locaux.
+- `DB_PASSWORD`, `DB_ROOT_PASSWORD` et `ELASTICSEARCH_PASSWORD` : mots de passe locaux (`DB_ROOT_PASSWORD` sert uniquement à la restauration).
 
-Pour les tests, créez aussi `.env.test.local` avec `POSTGRES_PASSWORD` (même valeur que `.env.local`). Ce fichier est ignoré par Git.
+Pour les tests, créez aussi `.env.test.local` avec `DB_PASSWORD` (même valeur que `.env.local`). Ce fichier est ignoré par Git.
 
 ## Démarrage avec Docker (pile complète)
 
@@ -36,7 +36,8 @@ docker compose --env-file .env.local up -d --build
 ```
 
 - Application : http://127.0.0.1:8000 (les migrations s'exécutent au démarrage)
-- PostgreSQL 18 : 127.0.0.1:5432 (publié pour le développement)
+- MariaDB 11.4 : 127.0.0.1:3306 (publié pour le développement)
+- phpMyAdmin : http://127.0.0.1:8082 (connexion avec `DB_USER` et `DB_PASSWORD`)
 - Elasticsearch 9.5.7 : réseau Docker interne uniquement, non publié
 
 Créer un compte (pas d'inscription publique) :
@@ -65,7 +66,7 @@ Puis ouvrez http://127.0.0.1:8000. Le serveur de développement Vite (`npm run d
 ## Sauvegarde et restauration
 
 ```bash
-scripts/backup.sh backups                                   # dump PostgreSQL + archive des documents
+scripts/backup.sh backups                                   # dump MariaDB + archive des documents
 scripts/restore.sh backups/<dossier> postulo_restore_check  # restauration dans une base nommée
 ```
 
@@ -77,9 +78,26 @@ Détails, vérifications et déploiement HTTPS : `docs/OPERATIONS.md`.
 # Crée le pipeline initial pour les comptes qui n'en ont pas (idempotent)
 php bin/console app:pipeline:seed
 
-# Reconstruit l'index Elasticsearch des candidatures à partir de PostgreSQL
+# Reconstruit l'index Elasticsearch des candidatures à partir de MariaDB
 php bin/console app:search:reindex
 ```
+
+## Import CSV des entreprises
+
+Endpoint JSON authentifié, avec le même jeton CSRF que les autres mutations :
+
+```text
+POST /api/imports/companies     multipart : file (CSV), dryRun (1 par défaut)
+```
+
+- Simulation par défaut (`dryRun=1`) : rien n'est écrit, le bilan indique ce qui serait créé. Envoyez `dryRun=0` pour enregistrer.
+- Colonnes : `Nom` et `Type` obligatoires ; `Site web`, `Secteur`, `Ville`, `Pays`, `Notes` facultatives. Le type doit être l'une des valeurs `ESN`, `agence`, `éditeur`, `client final`, `cabinet`, `autre` (casse ignorée). Les autres colonnes sont ignorées et signalées.
+- Fichier : `.csv` ou `.txt`, 2 Mo maximum, 1 000 lignes de données maximum, UTF-8 (BOM accepté), séparateur `;` ou `,` détecté sur l'en-tête. Le fichier n'est pas conservé.
+- Une ligne invalide est signalée (numéro d'enregistrement CSV, en-tête = 1) sans bloquer les autres lignes.
+- Un nom déjà présent (casse ignorée), entreprise existante ou ligne précédente du fichier, est ignoré et signalé comme doublon. Les données sont isolées par utilisateur.
+- Réponse : `{ dryRun, total, created, duplicates: [{row, name}], errors: [{row, message}], ignoredColumns }`.
+
+Code : `src/Shared/Import/` (lecture CSV et bilan, réutilisables) et `src/Company/Service/CompanyCsvImporter.php`. L'interface de téléversement n'existe pas encore.
 
 ## Tests et vérifications
 
@@ -111,7 +129,7 @@ La CI (`.github/workflows/ci.yml`) exécute ces vérifications sur chaque push e
 
 ## Limites de la phase 4
 
-- Le déploiement HTTPS (Caddy) est configuré mais n'a pas encore été exécuté sur un serveur réel.
+- Le déploiement HTTPS (Traefik, `compose.prod.yaml`) est configuré mais n'a pas encore été exécuté sur un serveur réel.
 - Export de compte : JSON uniquement ; les fichiers des documents se téléchargent un par un (pas encore d'archive complète).
 - Pas de 2FA (YAGNI en MVP) ; la politique CSP autorise les styles en ligne (nécessaires à dnd-kit).
 - Conformité RGPD : pas de certification revendiquée. Les fonctions d'export et de suppression sont en place.
@@ -136,7 +154,7 @@ La CI (`.github/workflows/ci.yml`) exécute ces vérifications sur chaque push e
 - Pas encore de sauvegarde ni de restauration (phase 4).
 - Pas encore de déploiement HTTPS documenté (phase 4, D-14).
 - Elasticsearch est démarré et vérifié, mais l'index de recherche n'est pas encore alimenté (phase 2).
-- Les versions de la stack sont fixées dans `docs/adr/ADR-009-versions.md`.
+- Les versions de la stack sont fixées dans `docs/VERSIONS.md`.
 
 ## Structure
 
@@ -146,6 +164,6 @@ src/Shared/        sécurité transverse (CSRF), contrôleur de l'interface
 assets/            interface React (TypeScript, Vite, Tailwind)
 templates/         page HTML unique qui charge l'interface
 migrations/        migrations Doctrine versionnées
-tests/             PHPUnit (intégration sur PostgreSQL)
+tests/             PHPUnit (intégration sur MariaDB)
 docs/              spécifications, architecture, règles métier, backlog
 ```

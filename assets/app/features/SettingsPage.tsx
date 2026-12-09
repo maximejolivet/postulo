@@ -1,10 +1,12 @@
 import { type FormEvent, useState } from 'react';
 import { ApiError, apiRequest, resetCsrfToken } from '../api';
-import { Field } from '../components/Field';
-import { Select } from '@/components/ui/select';
+import { Selector } from '@/components/ui/fields';
 import type { CurrentUser } from '../types';
-import { Input } from '@/components/ui/input';
+import { TextInput } from '@/components/ui/fields';
 import { Button } from '@/components/ui/button';
+import { Heading } from '@/components/ui/typography';
+import { Card } from '@/components/ui/surfaces';
+import { PipelineStagesSettings } from './PipelineStagesSettings';
 
 const CONFIRMATION = 'SUPPRIMER MON COMPTE';
 
@@ -50,49 +52,40 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
 
   return (
     <section className="grid gap-6" aria-labelledby="titre-parametres">
-      <h1 id="titre-parametres">Paramètres</h1>
+      <div id="titre-parametres"><Heading level={1}>Paramètres</Heading></div>
 
-      <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-apparence">
-        <h2 id="titre-apparence">Apparence et fuseau horaire</h2>
+      <section aria-labelledby="titre-apparence"><Card><div className="grid gap-3">
+        <div id="titre-apparence"><Heading level={2}>Apparence et fuseau horaire</Heading></div>
         {prefError && (
           <p role="alert" className="text-sm font-medium text-destructive">
             {prefError}
           </p>
         )}
-        <Field label="Thème">
-          {({ id, describedBy }) => (
-            <Select id={id} value={user.theme} aria-describedby={describedBy} onChange={(e) => void savePreferences({ theme: e.target.value })}>
-              {THEMES.map((theme) => (
-                <option key={theme.value} value={theme.value}>
-                  {theme.label}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Fuseau horaire" hint="Sert au calcul des retards et à l'affichage des horaires d'entretien.">
-          {({ id, describedBy }) => (
-            <Select id={id} value={user.timezone} aria-describedby={describedBy} onChange={(e) => void savePreferences({ timezone: e.target.value })}>
-              {TIMEZONES.map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      </section>
+        <Selector
+          label="Thème"
+          options={THEMES.map((theme) => ({ value: theme.value, label: theme.label }))}
+          value={user.theme || undefined}
+          onChange={(v) => void savePreferences({ theme: (v ?? '') })}
+        />
+        <Selector
+          label="Fuseau horaire"
+          description="Sert au calcul des retards et à l'affichage des horaires d'entretien."
+          options={TIMEZONES.map((zone) => ({ value: zone, label: zone }))}
+          value={user.timezone || undefined}
+          onChange={(v) => void savePreferences({ timezone: (v ?? '') })}
+        />
+      </div></Card></section>
 
-      <section className="grid gap-3 rounded-lg border border-border bg-card p-5" aria-labelledby="titre-export">
-        <h2 id="titre-export">Exporter mes données</h2>
+      <PipelineStagesSettings />
+
+      <section aria-labelledby="titre-export"><Card><div className="grid gap-3">
+        <div id="titre-export"><Heading level={2}>Exporter mes données</Heading></div>
         <p>Un fichier JSON contient vos entreprises, contacts, offres, candidatures, historiques, activités, tâches, entretiens, tests et propositions. Les fichiers des documents se téléchargent depuis la rubrique Documents.</p>
-        <a className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 justify-self-start" href="/api/account/export">
-          Télécharger l’export (JSON)
-        </a>
-      </section>
+        <Button variant="primary" href="/api/account/export" label="Télécharger l’export (JSON)" />
+      </div></Card></section>
 
-      <section className="grid gap-3 rounded-lg border border-destructive/50 bg-card p-5" aria-labelledby="titre-suppression-compte">
-        <h2 id="titre-suppression-compte">Supprimer mon compte</h2>
+      <section aria-labelledby="titre-suppression-compte"><Card><div className="grid gap-3">
+        <div id="titre-suppression-compte"><Heading level={2}>Supprimer mon compte</Heading></div>
         <p>
           Cette action supprime <strong>définitivement</strong> votre compte, toutes vos données et tous vos fichiers. Elle est irréversible. Pensez à exporter vos données avant.
         </p>
@@ -102,19 +95,26 @@ export function SettingsPage({ onAccountDeleted, user, onPreferencesChanged }: {
           </p>
         )}
         <form onSubmit={handleDelete} noValidate className="grid max-w-xl gap-4">
-          <Field label={`Tapez exactement « ${CONFIRMATION} »`} error={errors.confirm}>
-            {({ id, describedBy, invalid }) => <Input id={id} value={confirm} autoComplete="off" aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setConfirm(e.target.value)} />}
-          </Field>
-          <Field label="Votre mot de passe" error={errors.password}>
-            {({ id, describedBy, invalid }) => <Input id={id} type="password" autoComplete="current-password" value={password} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setPassword(e.target.value)} />}
-          </Field>
+          <TextInput
+            label={`Tapez exactement « ${CONFIRMATION} »`}
+            value={confirm}
+            autoComplete="off"
+            onChange={setConfirm}
+            error={errors.confirm}
+          />
+          <TextInput
+            label="Votre mot de passe"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={setPassword}
+            error={errors.password}
+          />
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="destructive" disabled={confirm !== CONFIRMATION || password === ''}>
-              Supprimer définitivement mon compte
-            </Button>
+            <Button type="submit" variant="destructive" isDisabled={confirm !== CONFIRMATION || password === ''} label="Supprimer définitivement mon compte" />
           </div>
         </form>
-      </section>
+      </div></Card></section>
     </section>
   );
 }

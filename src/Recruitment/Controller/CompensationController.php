@@ -22,6 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
 
 /** Propositions salariales et rémunération (UC-15, BR-35 à BR-39). */
 final class CompensationController extends AbstractController
@@ -45,7 +46,9 @@ final class CompensationController extends AbstractController
     #[Route('/api/applications/{id}/compensation-offers', name: 'api_compensation_create', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function create(string $id, Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $application = $this->owned($id);
         $data = $this->input->validate($this->input->body($request), $this->constraints(false));
@@ -71,11 +74,13 @@ final class CompensationController extends AbstractController
         return $this->json($this->serialize($offer));
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param array<string, mixed> $data
+     */
     private function apply(CompensationOffer $offer, array $data): void
     {
         $get = static fn (string $key, mixed $current) => array_key_exists($key, $data) ? $data[$key] : $current;
-        $status = CompensationStatus::from((string) $get('status', $offer->getStatus()->value));
+        $status = CompensationStatus::from(Scalar::string($get('status', $offer->getStatus()->value)));
 
         if (CompensationStatus::Brouillon !== $offer->getStatus()) {
             $offer->changeStatus($status, Clock::nowUtc());
@@ -86,23 +91,25 @@ final class CompensationController extends AbstractController
         $offer->update(
             $status,
             Text::nullIfBlank($get('fixedSalaryAnnual', $offer->getFixedSalaryAnnual())),
-            (string) $get('currency', $offer->getCurrency()),
+            Scalar::string($get('currency', $offer->getCurrency())),
             Text::nullIfBlank($get('variableAmount', $offer->getVariableAmount())),
             Text::nullIfBlank($get('variableDescription', $offer->getVariableDescription())),
-            EmployeeCategory::from((string) $get('employeeCategory', $offer->getEmployeeCategory()->value)),
+            EmployeeCategory::from(Scalar::string($get('employeeCategory', $offer->getEmployeeCategory()->value))),
             Text::nullIfBlank($get('collectiveAgreement', $offer->getCollectiveAgreement())),
-            isset($data['remoteDaysPerWeek']) || array_key_exists('remoteDaysPerWeek', $data) ? (null === $data['remoteDaysPerWeek'] ? null : (int) $data['remoteDaysPerWeek']) : $offer->getRemoteDaysPerWeek(),
-            isset($data['paidLeaveDays']) || array_key_exists('paidLeaveDays', $data) ? (null === $data['paidLeaveDays'] ? null : (int) $data['paidLeaveDays']) : $offer->getPaidLeaveDays(),
-            isset($data['rttDays']) || array_key_exists('rttDays', $data) ? (null === $data['rttDays'] ? null : (int) $data['rttDays']) : $offer->getRttDays(),
+            isset($data['remoteDaysPerWeek']) || array_key_exists('remoteDaysPerWeek', $data) ? (null === $data['remoteDaysPerWeek'] ? null : Scalar::int($data['remoteDaysPerWeek'])) : $offer->getRemoteDaysPerWeek(),
+            isset($data['paidLeaveDays']) || array_key_exists('paidLeaveDays', $data) ? (null === $data['paidLeaveDays'] ? null : Scalar::int($data['paidLeaveDays'])) : $offer->getPaidLeaveDays(),
+            isset($data['rttDays']) || array_key_exists('rttDays', $data) ? (null === $data['rttDays'] ? null : Scalar::int($data['rttDays'])) : $offer->getRttDays(),
             Text::nullIfBlank($get('benefits', $offer->getBenefits())),
-            array_key_exists('receivedOn', $data) && null !== $data['receivedOn'] ? new \DateTimeImmutable((string) $data['receivedOn']) : (array_key_exists('receivedOn', $data) ? null : $offer->getReceivedOn()),
+            array_key_exists('receivedOn', $data) && null !== $data['receivedOn'] ? new \DateTimeImmutable(Scalar::string($data['receivedOn'])) : (array_key_exists('receivedOn', $data) ? null : $offer->getReceivedOn()),
             Clock::nowUtc(),
         );
     }
 
     private function owned(string $id): Application
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->applications->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -110,13 +117,17 @@ final class CompensationController extends AbstractController
 
     private function ownedOffer(string $id): CompensationOffer
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->offers->findOwned($user, $id) ?? throw new NotFoundHttpException();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serialize(CompensationOffer $offer): array
     {
         return [
@@ -138,13 +149,17 @@ final class CompensationController extends AbstractController
         ];
     }
 
-    /** @return Assert\Collection */
+    /**
+     * @return Assert\Collection
+     */
     private function statusOnlyConstraints(): Assert\Collection
     {
         return new Assert\Collection(fields: ['status' => new Assert\Required([new Assert\Choice(choices: array_column(CompensationStatus::cases(), 'value'))])], allowExtraFields: false);
     }
 
-    /** @return Assert\Collection */
+    /**
+     * @return Assert\Collection
+     */
     private function constraints(bool $partial): Assert\Collection
     {
         $optional = static fn (Constraint ...$c) => new Assert\Optional($c);

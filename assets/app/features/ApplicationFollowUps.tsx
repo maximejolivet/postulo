@@ -1,13 +1,16 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
 import { label } from '../referential';
 import type { Interview, TechnicalTest } from '../types';
-import { Textarea } from '@/components/ui/textarea';
-import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import { TextArea } from '@/components/ui/fields';
+import { Selector } from '@/components/ui/fields';
+import { DateInput } from '@/components/ui/fields';
+import { DateTimeInput } from '@/components/ui/fields';
+import { TextInput } from '@/components/ui/fields';
+import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 
+import { formatDateTime } from '@/lib/dates';
 const INTERVIEW_TYPES = ['RH', 'technique', 'final', 'autre'] as const;
 const INTERVIEW_STATUSES = ['planifié', 'réalisé', 'annulé'] as const;
 const TEST_STATUSES = ['à réaliser', 'soumis', 'terminé', 'abandonné'] as const;
@@ -20,6 +23,38 @@ export function ApplicationFollowUps({ applicationId, onChanged }: { application
       <InterviewsSection applicationId={applicationId} onChanged={onChanged} />
       <TestsSection applicationId={applicationId} onChanged={onChanged} />
     </>
+  );
+}
+
+/** Compte rendu d'un entretien : enregistré à la sortie du champ, comme avant la migration. */
+const REPORT_TEMPLATE = 'Points abordés :\n- \n\nRessenti :\n\nSuites à donner :\n- ';
+
+function InterviewReport({ initial, onSave }: { initial: string; onSave: (report: string) => void }) {
+  const [draft, setDraft] = useState(initial);
+  return (
+    <div className="grid gap-2">
+      <TextArea
+        label="Compte rendu"
+        rows={2}
+        value={draft}
+        onChange={setDraft}
+        onBlur={() => {
+          if (draft !== initial) onSave(draft);
+        }}
+      />
+      {draft.trim() === '' && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          label="Insérer une trame de compte rendu"
+          onClick={() => {
+            setDraft(REPORT_TEMPLATE);
+            onSave(REPORT_TEMPLATE);
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -88,56 +123,34 @@ function InterviewsSection({ applicationId, onChanged }: { applicationId: string
           {interviews.map((interview) => (
             <li key={interview.id}>
               <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <strong>Entretien {interview.type}</strong><time className="tabular-nums text-muted-foreground" dateTime={interview.startsAt}>{new Date(interview.startsAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}</time>
+                <strong>Entretien {interview.type}</strong><time className="tabular-nums text-muted-foreground" dateTime={interview.startsAt}>{formatDateTime(interview.startsAt)}</time>
                 {interview.location && <span className="text-muted-foreground">{interview.location}</span>}
               </p>
-              <Field label="Statut">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={interview.status} aria-describedby={describedBy} onChange={(e) => void update(interview, { status: e.target.value })}>
-                    {INTERVIEW_STATUSES.map((value) => (
-                      <option key={value} value={value}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-              <Field label="Compte rendu">
-                {({ id, describedBy }) => (
-                  <Textarea
-                    id={id}
-                    rows={2}
-                    defaultValue={interview.report ?? ''}
-                    aria-describedby={describedBy}
-                    onBlur={(e) => {
-                      if (e.target.value !== (interview.report ?? '')) void update(interview, { report: e.target.value });
-                    }}
-                  />
-                )}
-              </Field>
+              <Selector
+                label="Statut"
+                options={INTERVIEW_STATUSES.map((value) => ({ value, label: label(value) }))}
+                value={interview.status || undefined}
+                onChange={(v) => void update(interview, { status: (v ?? '') })}
+              />
+              <InterviewReport initial={interview.report ?? ''} onSave={(report) => void update(interview, { report })} />
             </li>
           ))}
         </ul>
       )}
       <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Planifier un entretien">
-        <Field label="Type">
-          {({ id, describedBy }) => (
-            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
-              {INTERVIEW_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Début (heure de Paris)">
-          {({ id, describedBy }) => <Input id={id} type="datetime-local" value={startsAt} aria-describedby={describedBy} onChange={(e) => setStartsAt(e.target.value)} />}
-        </Field>
-        <Field label="Lieu ou URL">
-          {({ id, describedBy }) => <Input id={id} value={location} aria-describedby={describedBy} onChange={(e) => setLocation(e.target.value)} />}
-        </Field>
-        <Button type="submit">Planifier</Button>
+        <Selector
+          label="Type"
+          options={INTERVIEW_TYPES.map((value) => ({ value, label: label(value) }))}
+          value={type || undefined}
+          onChange={(v) => setType((v ?? ''))}
+        />
+        <DateTimeInput
+          label="Début (heure de Paris)"
+          value={(startsAt || undefined) as ComponentProps<typeof DateTimeInput>['value']}
+          onChange={(next) => setStartsAt(next ?? '')}
+        />
+        <TextInput label="Note" value={location} onChange={setLocation} />
+        <Button type="submit" variant="primary" label="Planifier" />
       </form>
     </section>
   );
@@ -195,40 +208,30 @@ function TestsSection({ applicationId, onChanged }: { applicationId: string; onC
                 <span className="font-medium">{test.platform ?? 'Test'}</span><span className="text-muted-foreground">échéance {test.dueOn ?? 'non fixée'}</span>
                 {test.overdue && <span className="font-semibold text-signal">En retard</span>}
               </p>
-              <Field label="Statut">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={test.status} aria-describedby={describedBy} onChange={(e) => void update(test, { status: e.target.value })}>
-                    {TEST_STATUSES.map((value) => (
-                      <option key={value} value={value}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-              <Field label="Résultat">
-                {({ id, describedBy }) => (
-                  <Select id={id} value={test.result} aria-describedby={describedBy} onChange={(e) => void update(test, { result: e.target.value })}>
-                    {TEST_RESULTS.map((value) => (
-                      <option key={value} value={value}>
-                        {label(value)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              <Selector
+                label="Statut"
+                options={TEST_STATUSES.map((value) => ({ value, label: label(value) }))}
+                value={test.status || undefined}
+                onChange={(v) => void update(test, { status: (v ?? '') })}
+              />
+              <Selector
+                label="Résultat"
+                options={TEST_RESULTS.map((value) => ({ value, label: label(value) }))}
+                value={test.result || undefined}
+                onChange={(v) => void update(test, { result: (v ?? '') })}
+              />
             </li>
           ))}
         </ul>
       )}
       <form onSubmit={add} noValidate className="flex flex-wrap items-end gap-3" aria-label="Ajouter un test technique">
-        <Field label="Plateforme">
-          {({ id, describedBy }) => <Input id={id} value={platform} aria-describedby={describedBy} onChange={(e) => setPlatform(e.target.value)} />}
-        </Field>
-        <Field label="Échéance">
-          {({ id, describedBy }) => <Input id={id} type="date" value={dueOn} aria-describedby={describedBy} onChange={(e) => setDueOn(e.target.value)} />}
-        </Field>
-        <Button type="submit">Ajouter le test</Button>
+        <TextInput label="Plateforme" value={platform} onChange={setPlatform} />
+        <DateInput
+          label="Échéance"
+          value={(dueOn || undefined) as ComponentProps<typeof DateInput>['value']}
+          onChange={(next) => setDueOn(next ?? '')}
+        />
+        <Button type="submit" variant="primary" label="Ajouter le test" />
       </form>
     </section>
   );

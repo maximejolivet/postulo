@@ -1,0 +1,29 @@
+# Développement local : Traefik devant l'application, en HTTP sur localhost (sans Let's Encrypt).
+# Lancement : make local-up   (URL : http://postulo.localhost)
+services:
+  traefik:
+    image: traefik:v3.8.1
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      # Tableau de bord Traefik, lié à 127.0.0.1 uniquement (développement).
+      - --api.dashboard=true
+      - --api.insecure=true
+      - --log.level=INFO
+      # Supprime les en-têtes dont le nom est un alias (ex. X_Auth_User) : PHP les lirait comme X-Auth-User.
+      - --global.aliasheadersstrategy=delete
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:8088:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  app:
+    environment:
+      DEFAULT_URI: http://${LOCAL_DOMAIN:-postulo.localhost}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.app.rule=Host(`${LOCAL_DOMAIN:-postulo.localhost}`)
+      - traefik.http.routers.app.entrypoints=web
+      - traefik.http.services.app.loadbalancer.server.port=80

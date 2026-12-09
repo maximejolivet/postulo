@@ -90,7 +90,14 @@ class Application
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $archivedAt = null;
 
-    /** @var Collection<int, Contact> */
+    /** CV envoyé pour cette candidature (facultatif, supprimé avec le document : SET NULL). */
+    #[ORM\ManyToOne(targetEntity: \App\Document\Entity\Document::class)]
+    #[ORM\JoinColumn(name: 'cv_document_id', nullable: true, onDelete: 'SET NULL')]
+    private ?\App\Document\Entity\Document $cvDocument = null;
+
+    /**
+     * @var Collection<int, Contact>
+     */
     #[ORM\ManyToMany(targetEntity: Contact::class)]
     #[ORM\JoinTable(name: 'application_contact')]
     #[ORM\JoinColumn(name: 'application_id', onDelete: 'CASCADE')]
@@ -141,10 +148,26 @@ class Application
     public function getClosingReason(): ?ClosingReason { return $this->closingReason; }
     public function getClosedAt(): ?\DateTimeImmutable { return $this->closedAt; }
     public function getArchivedAt(): ?\DateTimeImmutable { return $this->archivedAt; }
-    /** @return Collection<int, Contact> */
+    /**
+     * @return Collection<int, Contact>
+     */
     public function getContacts(): Collection { return $this->contacts; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getCvDocument(): ?\App\Document\Entity\Document { return $this->cvDocument; }
+
+    public function setCvDocument(?\App\Document\Entity\Document $document, \DateTimeImmutable $now): void
+    {
+        $this->cvDocument = $document;
+        $this->updatedAt = $now;
+    }
+
+    /** Changement de priorité seul (actions groupées), sans toucher aux autres champs. */
+    public function changePriority(Priority $priority, \DateTimeImmutable $now): void
+    {
+        $this->priority = $priority;
+        $this->updatedAt = $now;
+    }
 
     public function isClosed(): bool { return null !== $this->closedAt; }
     public function isArchived(): bool { return null !== $this->archivedAt; }
@@ -154,7 +177,7 @@ class Application
 
     /**
      * Met à jour les champs éditables. Une entreprise cliente finale distincte de la recruteuse (BR-13).
-     * @param Collection<int, Contact>|list<Contact> $contacts
+     * @param list<Contact> $contacts
      */
     public function update(
         string $title,

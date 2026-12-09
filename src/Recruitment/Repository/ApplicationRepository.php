@@ -9,8 +9,12 @@ use App\Identity\Entity\User;
 use App\Recruitment\Entity\Application;
 use App\Recruitment\Entity\PipelineStage;
 use App\Shared\Api\Page;
+use App\Shared\Api\Scalar;
+use App\Task\Entity\Task;
+use App\Task\Enum\TaskStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Shared\Persistence\QueryResults;
 
 /** @extends ServiceEntityRepository<Application> */
 class ApplicationRepository extends ServiceEntityRepository
@@ -39,10 +43,14 @@ class ApplicationRepository extends ServiceEntityRepository
             $qb->andWhere('a.id <> :excluded')->setParameter('excluded', $excluding->getId());
         }
 
-        return $qb->getQuery()->getResult();
+        return QueryResults::entities($qb->getQuery()->getResult(), Application::class);
     }
 
-    /** Toutes les candidatures non archivées de l'utilisateur, pour le tableau Kanban. @return list<Application> */
+    /**
+     * Toutes les candidatures non archivées de l'utilisateur, pour le tableau Kanban.
+     * @return list<Application>
+     * @param list<string>|null $ids
+     */
     public function findBoardForOwner(User $owner, ?array $ids = null): array
     {
         $qb = $this->createQueryBuilder('a')
@@ -56,7 +64,7 @@ class ApplicationRepository extends ServiceEntityRepository
             $qb->andWhere('a.id IN (:ids)')->setParameter('ids', $ids);
         }
 
-        return $qb->getQuery()->getResult();
+        return QueryResults::entities($qb->getQuery()->getResult(), Application::class);
     }
 
     /**
@@ -68,22 +76,29 @@ class ApplicationRepository extends ServiceEntityRepository
     {
         $qb = $this->filtered($owner, $ids, $stage, $archived, $closed);
         $total = (int) (clone $qb)->select('COUNT(a.id)')->getQuery()->getSingleScalarResult();
-        $items = $qb->orderBy('a.updatedAt', 'DESC')->addOrderBy('a.id', 'DESC')
+        $items = QueryResults::entities($qb->orderBy('a.updatedAt', 'DESC')->addOrderBy('a.id', 'DESC')
             ->setFirstResult(Page::offset($page, $perPage))
             ->setMaxResults($perPage)
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Application::class);
 
         return [$items, $total];
     }
 
-    /** Toutes les candidatures correspondant aux filtres, pour l'export CSV (BR-50). @return list<Application> */
+    /**
+     * Toutes les candidatures correspondant aux filtres, pour l'export CSV (BR-50).
+     * @return list<Application>
+     * @param list<string>|null $ids
+     */
     public function findAllFiltered(User $owner, ?array $ids, ?PipelineStage $stage, ?bool $archived, ?bool $closed): array
     {
-        return $this->filtered($owner, $ids, $stage, $archived, $closed)
+        return QueryResults::entities($this->filtered($owner, $ids, $stage, $archived, $closed)
             ->orderBy('a.updatedAt', 'DESC')->addOrderBy('a.id', 'DESC')
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Application::class);
     }
 
+    /**
+     * @param list<string>|null $ids
+     */
     private function filtered(User $owner, ?array $ids, ?PipelineStage $stage, ?bool $archived, ?bool $closed): \Doctrine\ORM\QueryBuilder
     {
         $qb = $this->createQueryBuilder('a')->where('a.owner = :owner')->setParameter('owner', $owner);
@@ -122,7 +137,17 @@ class ApplicationRepository extends ServiceEntityRepository
             $qb->andWhere('a.id <> :excluded')->setParameter('excluded', $excluding->getId());
         }
 
-        return $qb->getQuery()->getResult();
+        return QueryResults::entities($qb->getQuery()->getResult(), Application::class);
+    }
+
+    /** @return list<Application> candidatures où l'entreprise est recruteuse ou cliente finale */
+    public function findForCompany(Company $company): array
+    {
+        return $this->createQueryBuilder('a')
+            ->where('a.company = :company OR a.endClientCompany = :company')
+            ->setParameter('company', $company)
+            ->orderBy('a.id', 'ASC')
+            ->getQuery()->getResult();
     }
 
     public function countForCompany(Company $company): int
@@ -141,20 +166,53 @@ class ApplicationRepository extends ServiceEntityRepository
             ->getQuery()->getSingleScalarResult();
     }
 
-    /** @return list<Application> toutes les candidatures (commande de réindexation) */
+    /**
+     * @return list<Application> toutes les candidatures (commande de réindexation)
+     */
     public function findAllForIndexing(): array
     {
         return $this->findBy([], ['id' => 'ASC']);
     }
 
-    /** Candidatures envoyées dont la date d'envoi tombe dans la période (BR-53). @return list<Application> */
+    /**
+     * Candidatures envoyées dont la date d'envoi tombe dans la période (BR-53).
+     * @return list<Application>
+     */
     public function findSentBetween(User $owner, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
-        return $this->createQueryBuilder('a')
+        return QueryResults::entities($this->createQueryBuilder('a')
             ->where('a.owner = :owner')->andWhere('a.sentOn BETWEEN :from AND :to')
             ->setParameter('owner', $owner)->setParameter('from', $from)->setParameter('to', $to)
             ->orderBy('a.sentOn', 'ASC')->addOrderBy('a.id', 'ASC')
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Application::class);
+    }
+
+    /**
+     * Candidatures actives, non modifiées depuis `$before`, sans tâche ouverte : dormantes (BR-70).
+     * @return list<Application>
+     */
+    public function findDormant(User $owner, \DateTimeImmutable $before): array
+    {
+        return QueryResults::entities($this->createQueryBuilder('a')
+            ->where('a.owner = :owner')->andWhere('a.closedAt IS NULL')->andWhere('a.archivedAt IS NULL')
+            ->andWhere('a.updatedAt < :before')
+            ->andWhere('NOT EXISTS (SELECT t.id FROM '.Task::class.' t WHERE t.application = a AND t.status = :open)')
+            ->setParameter('owner', $owner)->setParameter('before', $before)->setParameter('open', TaskStatus::AFaire)
+            ->orderBy('a.updatedAt', 'ASC')->addOrderBy('a.id', 'ASC')
+            ->getQuery()->getResult(), Application::class);
+    }
+
+    /**
+     * @return list<Application> candidatures d'un propriétaire auxquelles le contact participe.
+     */
+    public function findForContact(User $owner, \App\Company\Entity\Contact $contact): array
+    {
+        return QueryResults::entities($this->createQueryBuilder('a')
+            ->join('a.contacts', 'c')
+            ->where('a.owner = :owner')->andWhere('c = :contact')
+            ->setParameter('owner', $owner)->setParameter('contact', $contact)
+            ->orderBy('a.updatedAt', 'DESC')
+            ->getQuery()->getResult(), Application::class);
     }
 
     /** Candidatures actives : ni clôturées ni archivées (BR-52). */
@@ -167,4 +225,22 @@ class ApplicationRepository extends ServiceEntityRepository
             ->getQuery()->getSingleScalarResult();
     }
 
+    /**
+     * @return array<string, int> nombre de candidatures par identifiant d'étape, archivées comprises
+     */
+    public function countByStageForOwner(User $owner): array
+    {
+        $rows = $this->createQueryBuilder('a')
+            ->select('IDENTITY(a.stage) AS stageId, COUNT(a.id) AS total')
+            ->where('a.owner = :owner')->setParameter('owner', $owner)
+            ->groupBy('a.stage')
+            ->getQuery()->getArrayResult();
+
+        $counts = [];
+        foreach (QueryResults::arrays($rows) as $row) {
+            $counts[Scalar::string($row['stageId'])] = Scalar::int($row['total']);
+        }
+
+        return $counts;
+    }
 }

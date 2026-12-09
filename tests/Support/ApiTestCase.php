@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Identity\Entity\User;
+use App\Shared\Api\Scalar;
 use App\Recruitment\Service\PipelineStageSeeder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -31,11 +32,12 @@ abstract class ApiTestCase extends WebTestCase
         // Même noyau pour toutes les requêtes d'un test : session, limitation et index de recherche persistent.
         $this->client->disableReboot();
         $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        DatabaseReset::reset(static::$kernel, $this->entityManager);
+        DatabaseReset::reset(static::$kernel ?? static::bootKernel(), $this->entityManager);
         static::getContainer()->get('cache.app')->clear();
         // Fichiers de documents laissés par les tests précédents : répertoire de test uniquement.
         $documents = static::getContainer()->getParameter('kernel.project_dir').'/var/storage/documents';
         (new \Symfony\Component\Filesystem\Filesystem())->remove($documents);
+        (new \Symfony\Component\Filesystem\Filesystem())->remove(static::getContainer()->getParameter('kernel.project_dir').'/var/storage/logos');
     }
 
     protected function tearDown(): void
@@ -56,10 +58,21 @@ abstract class ApiTestCase extends WebTestCase
         return $user;
     }
 
+    /** Compte de test existant ; échoue si absent plutôt que de renvoyer null. */
+    protected function userByEmail(string $email): User
+    {
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+        if (null === $user) {
+            throw new \LogicException(sprintf('Compte de test introuvable : %s.', $email));
+        }
+
+        return $user;
+    }
+
     protected function loginAs(User $user, ?string $password = null): void
     {
         $this->client->request('GET', '/api/csrf-token');
-        $token = $this->decode()['token'];
+        $token = Scalar::string($this->decode()['token']);
         $this->client->request(
             'POST',
             '/api/login',
@@ -68,12 +81,12 @@ abstract class ApiTestCase extends WebTestCase
         );
         $this->csrfToken = '';
         $this->client->request('GET', '/api/csrf-token');
-        $this->csrfToken = $this->decode()['token'];
+        $this->csrfToken = Scalar::string($this->decode()['token']);
     }
 
     /**
      * @param array<string, mixed>|null $body
-     * @return array{status: int, data: mixed}
+     * @return array{status: int, data: array<array-key, mixed>}
      */
     protected function api(string $method, string $uri, ?array $body = null): array
     {
@@ -88,7 +101,7 @@ abstract class ApiTestCase extends WebTestCase
 
         return [
             'status' => $response->getStatusCode(),
-            'data' => str_starts_with($content, '{') || str_starts_with($content, '[') ? json_decode($content, true, 512, \JSON_THROW_ON_ERROR) : null,
+            'data' => str_starts_with($content, '{') || str_starts_with($content, '[') ? Json::arr(json_decode($content, true, 512, \JSON_THROW_ON_ERROR)) : [],
         ];
     }
 
@@ -97,7 +110,7 @@ abstract class ApiTestCase extends WebTestCase
     {
         $ids = [];
         foreach ($this->api('GET', '/api/pipeline-stages')['data'] as $stage) {
-            $ids[$stage['label']] = (string) $stage['id'];
+            $ids[Scalar::string(Json::arr($stage)['label'])] = Scalar::string(Json::arr($stage)['id']);
         }
 
         return $ids;
@@ -106,7 +119,7 @@ abstract class ApiTestCase extends WebTestCase
     /** @return array<string, mixed> */
     protected function decode(): array
     {
-        return json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        return Json::arr(json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
     }
 
     /** Jour courant dans le fuseau de l'utilisateur de test (Europe/Paris), décalé de $days. */
@@ -115,14 +128,23 @@ abstract class ApiTestCase extends WebTestCase
         return (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Paris')))->modify(sprintf('%+d days', $days))->format('Y-m-d');
     }
 
-    /** Crée une entreprise et une candidature ; retourne la candidature. @return array<string, mixed> */
+    /** Crée une offre d'emploi pour l'entreprise ; retourne son identifiant. Une candidature doit y être rattachée. */
+    protected function createOffer(string $companyId, string $title = 'Développeur PHP'): string
+    {
+        return Scalar::string($this->api('POST', '/api/offers', ['title' => $title, 'companyId' => $companyId])['data']['id']);
+    }
+
+    /**
+     * Crée une entreprise, une offre et une candidature ; retourne la candidature.
+     * @return array<string, mixed>
+     */
     protected function createApplication(string $title, string $stageLabel = 'À contacter', ?string $sentOn = null, string $company = 'Acme'): array
     {
-        $companyId = (string) ($this->api('POST', '/api/companies', ['name' => $company, 'type' => 'ESN'])['data']['id'] ?? '');
+        $companyId = Scalar::string($this->api('POST', '/api/companies', ['name' => $company, 'type' => 'ESN'])['data']['id'] ?? '');
         if ('' === $companyId) {
-            $companyId = (string) $this->api('GET', '/api/companies?q='.rawurlencode($company))['data']['items'][0]['id'];
+            $companyId = Scalar::string(Json::arr(Json::arr($this->api('GET', '/api/companies?q='.rawurlencode($company))['data']['items'])[0])['id']);
         }
-        $body = ['title' => $title, 'companyId' => $companyId, 'stageId' => $this->stageIds()[$stageLabel], 'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'direct'];
+        $body = ['title' => $title, 'companyId' => $companyId, 'jobOfferId' => $this->createOffer($companyId, $title), 'stageId' => $this->stageIds()[$stageLabel], 'origin' => 'spontanée', 'channel' => 'email', 'recruitmentMode' => 'direct'];
         if (null !== $sentOn) {
             $body['sentOn'] = $sentOn;
         }
@@ -133,7 +155,7 @@ abstract class ApiTestCase extends WebTestCase
     /**
      * Téléversement multipart avec jeton CSRF.
      * @param array<string, string> $fields
-     * @return array{status: int, data: mixed}
+     * @return array{status: int, data: array<array-key, mixed>}
      */
     protected function upload(string $uri, array $fields, \Symfony\Component\HttpFoundation\File\UploadedFile $file): array
     {
@@ -141,7 +163,7 @@ abstract class ApiTestCase extends WebTestCase
         $response = $this->client->getResponse();
         $content = (string) $response->getContent();
 
-        return ['status' => $response->getStatusCode(), 'data' => '' === $content || !str_starts_with($content, '{') && !str_starts_with($content, '[') ? null : json_decode($content, true, 512, \JSON_THROW_ON_ERROR)];
+        return ['status' => $response->getStatusCode(), 'data' => '' === $content || !str_starts_with($content, '{') && !str_starts_with($content, '[') ? [] : Json::arr(json_decode($content, true, 512, \JSON_THROW_ON_ERROR))];
     }
 
     /** Fichier temporaire de contenu donné, nommé comme sur le poste de l'utilisateur. */

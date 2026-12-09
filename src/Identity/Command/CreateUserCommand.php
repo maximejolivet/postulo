@@ -17,6 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\Shared\Api\Scalar;
 
 /** Création d'un compte : pas d'inscription publique (BR-02). Le mot de passe n'est jamais affiché ni journalisé. */
 #[AsCommand(name: 'app:user:create', description: 'Crée un compte utilisateur (pas d\'inscription publique).')]
@@ -44,8 +45,8 @@ final class CreateUserCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $email = (string) $input->getArgument('email');
-        $name = trim((string) $input->getArgument('name'));
+        $email = Scalar::string($input->getArgument('email'));
+        $name = trim(Scalar::string($input->getArgument('name')));
 
         $violations = $this->validator->validate($email, [new Email(mode: Email::VALIDATION_MODE_HTML5)]);
         if (\count($violations) > 0) {
@@ -64,7 +65,7 @@ final class CreateUserCommand extends Command
             return Command::FAILURE;
         }
 
-        $password = (string) $io->askHidden('Mot de passe (12 caractères minimum, saisie masquée)');
+        $password = Scalar::string($io->askHidden('Mot de passe (12 caractères minimum, saisie masquée)'));
         if (mb_strlen($password) < self::MIN_PASSWORD_LENGTH) {
             $io->error(sprintf('Le mot de passe doit contenir au moins %d caractères.', self::MIN_PASSWORD_LENGTH));
 

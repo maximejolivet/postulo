@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'job_offer')]
 class JobOffer
 {
-    public const CONTRACT_TYPES = ['CDI', 'CDD', 'freelance', 'alternance', 'stage', 'autre'];
+    public const CONTRACT_TYPES = ['CDI', 'CDD', 'freelance', 'portage', 'alternance', 'stage', 'autre'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -63,6 +63,10 @@ class JobOffer
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
 
+    /** Date limite de candidature (facultative, alimente « À traiter »). */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $deadlineOn = null;
+
     public function __construct(User $owner, Company $company, string $title)
     {
         $this->owner = $owner;
@@ -85,6 +89,13 @@ class JobOffer
     public function getPublishedOn(): ?\DateTimeImmutable { return $this->publishedOn; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getDeadlineOn(): ?\DateTimeImmutable { return $this->deadlineOn; }
+
+    public function setDeadlineOn(?\DateTimeImmutable $date, \DateTimeImmutable $now): void
+    {
+        $this->deadlineOn = $date;
+        $this->updatedAt = $now;
+    }
 
     public function update(Company $company, string $title, ?string $sourceUrl, ?string $description, ?string $location, ?string $contractType, ?string $salaryMin, ?string $salaryMax, ?\DateTimeImmutable $publishedOn): void
     {

@@ -21,6 +21,7 @@ use App\Company\Entity\Company;
 use App\Company\Entity\Contact;
 use App\Company\Entity\JobOffer;
 use Doctrine\ORM\EntityManagerInterface;
+use App\Shared\Persistence\QueryResults;
 
 /**
  * Export et suppression des données d'un compte (UC-19, CLAUDE.md « Sécurité »).
@@ -32,21 +33,23 @@ final class AccountService
         private readonly EntityManagerInterface $entityManager,
         private readonly DocumentRepository $documents,
         private readonly DocumentStorage $storage,
+        private readonly \App\Company\Service\CompanyLogoStorage $logos,
     ) {
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function export(User $user): array
     {
-        $repo = fn (string $class) => $this->entityManager->getRepository($class);
-        $applications = $repo(Application::class)->findBy(['owner' => $user], ['id' => 'ASC']);
+        $applications = $this->entities(Application::class, ['owner' => $user], ['id' => 'ASC']);
 
         return [
             'exportedAt' => Clock::nowUtc()->format(\DATE_ATOM),
             'account' => ['email' => $user->getEmail(), 'displayName' => $user->getDisplayName(), 'timezone' => $user->getTimezone()],
-            'companies' => array_map(static fn (Company $c): array => ['name' => $c->getName(), 'type' => $c->getType()->value, 'website' => $c->getWebsite(), 'city' => $c->getCity(), 'notes' => $c->getNotes()], $repo(Company::class)->findBy(['owner' => $user])),
-            'contacts' => array_map(static fn (Contact $c): array => ['lastName' => $c->getLastName(), 'firstName' => $c->getFirstName(), 'email' => $c->getEmail(), 'phone' => $c->getPhone(), 'notes' => $c->getNotes()], $repo(Contact::class)->findBy(['owner' => $user])),
-            'offers' => array_map(static fn (JobOffer $o): array => ['title' => $o->getTitle(), 'sourceUrl' => $o->getSourceUrl(), 'description' => $o->getDescription(), 'announcedSalaryMin' => $o->getAnnouncedSalaryMin(), 'announcedSalaryMax' => $o->getAnnouncedSalaryMax()], $repo(JobOffer::class)->findBy(['owner' => $user])),
+            'companies' => array_map(static fn (Company $c): array => ['name' => $c->getName(), 'type' => $c->getType()->value, 'website' => $c->getWebsite(), 'city' => $c->getCity(), 'notes' => $c->getNotes()], $this->entities(Company::class, ['owner' => $user])),
+            'contacts' => array_map(static fn (Contact $c): array => ['lastName' => $c->getLastName(), 'firstName' => $c->getFirstName(), 'email' => $c->getEmail(), 'phone' => $c->getPhone(), 'notes' => $c->getNotes()], $this->entities(Contact::class, ['owner' => $user])),
+            'offers' => array_map(static fn (JobOffer $o): array => ['title' => $o->getTitle(), 'sourceUrl' => $o->getSourceUrl(), 'description' => $o->getDescription(), 'announcedSalaryMin' => $o->getAnnouncedSalaryMin(), 'announcedSalaryMax' => $o->getAnnouncedSalaryMax()], $this->entities(JobOffer::class, ['owner' => $user])),
             'applications' => array_map(fn (Application $a): array => [
                 'title' => $a->getTitle(),
                 'company' => $a->getCompany()->getName(),
@@ -57,15 +60,27 @@ final class AccountService
                 'closingReason' => $a->getClosingReason()?->value,
                 'archived' => $a->isArchived(),
                 'notes' => $a->getNotes(),
-                'history' => array_map(static fn (StageHistory $h): array => ['to' => $h->getToStage()->getLabel(), 'changedAt' => $h->getChangedAt()->format(\DATE_ATOM)], $repo(StageHistory::class)->findBy(['application' => $a], ['changedAt' => 'ASC'])),
-                'activities' => array_map(static fn (Activity $act): array => ['type' => $act->getType()->value, 'occurredAt' => $act->getOccurredAt()->format(\DATE_ATOM), 'content' => $act->getContent()], $repo(Activity::class)->findBy(['application' => $a], ['occurredAt' => 'ASC'])),
-                'tasks' => array_map(static fn (Task $t): array => ['title' => $t->getTitle(), 'dueOn' => $t->getDueOn()->format('Y-m-d'), 'status' => $t->getStatus()->value], $repo(Task::class)->findBy(['application' => $a])),
-                'interviews' => array_map(static fn (Interview $i): array => ['type' => $i->getType()->value, 'startsAt' => $i->getStartsAt()->format(\DATE_ATOM), 'report' => $i->getReport()], $repo(Interview::class)->findBy(['application' => $a])),
-                'technicalTests' => array_map(static fn (TechnicalTest $t): array => ['platform' => $t->getPlatform(), 'status' => $t->getStatus()->value, 'result' => $t->getResult()->value], $repo(TechnicalTest::class)->findBy(['application' => $a])),
-                'compensationOffers' => array_map(static fn (CompensationOffer $c): array => ['status' => $c->getStatus()->value, 'fixedSalaryAnnual' => $c->getFixedSalaryAnnual(), 'currency' => $c->getCurrency(), 'receivedOn' => $c->getReceivedOn()?->format('Y-m-d')], $repo(CompensationOffer::class)->findBy(['application' => $a])),
+                'history' => array_map(static fn (StageHistory $h): array => ['to' => $h->getToStage()->getLabel(), 'changedAt' => $h->getChangedAt()->format(\DATE_ATOM)], $this->entities(StageHistory::class, ['application' => $a], ['changedAt' => 'ASC'])),
+                'activities' => array_map(static fn (Activity $act): array => ['type' => $act->getType()->value, 'occurredAt' => $act->getOccurredAt()->format(\DATE_ATOM), 'content' => $act->getContent()], $this->entities(Activity::class, ['application' => $a], ['occurredAt' => 'ASC'])),
+                'tasks' => array_map(static fn (Task $t): array => ['title' => $t->getTitle(), 'dueOn' => $t->getDueOn()->format('Y-m-d'), 'status' => $t->getStatus()->value], $this->entities(Task::class, ['application' => $a])),
+                'interviews' => array_map(static fn (Interview $i): array => ['type' => $i->getType()->value, 'startsAt' => $i->getStartsAt()->format(\DATE_ATOM), 'report' => $i->getReport()], $this->entities(Interview::class, ['application' => $a])),
+                'technicalTests' => array_map(static fn (TechnicalTest $t): array => ['platform' => $t->getPlatform(), 'status' => $t->getStatus()->value, 'result' => $t->getResult()->value], $this->entities(TechnicalTest::class, ['application' => $a])),
+                'compensationOffers' => array_map(static fn (CompensationOffer $c): array => ['status' => $c->getStatus()->value, 'fixedSalaryAnnual' => $c->getFixedSalaryAnnual(), 'currency' => $c->getCurrency(), 'receivedOn' => $c->getReceivedOn()?->format('Y-m-d')], $this->entities(CompensationOffer::class, ['application' => $a])),
             ], $applications),
             'documents' => array_map(static fn (Document $d): array => ['label' => $d->getLabel(), 'type' => $d->getType()->value, 'originalName' => $d->getOriginalName(), 'sizeBytes' => $d->getSizeBytes(), 'uploadedAt' => $d->getUploadedAt()->format(\DATE_ATOM)], $this->documents->findAllForOwner($user)),
         ];
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @param array<string, mixed> $criteria
+     * @param array<string, 'ASC'|'DESC'>|null $orderBy
+     * @return list<T>
+     */
+    private function entities(string $class, array $criteria, ?array $orderBy = null): array
+    {
+        return QueryResults::entities($this->entityManager->getRepository($class)->findBy($criteria, $orderBy), $class);
     }
 
     /** Supprime le compte et toutes ses données, fichiers compris. Irréversible. */
@@ -73,6 +88,7 @@ final class AccountService
     {
         $em = $this->entityManager;
         $paths = array_map(static fn (Document $d): string => $d->getStoragePath(), $this->documents->findAllForOwner($user));
+        $logos = array_values(array_filter(array_map(static fn (Company $c): ?string => $c->getLogoPath(), $this->entityManager->getRepository(Company::class)->findBy(['owner' => $user]))));
 
         $em->wrapInTransaction(function () use ($em, $user): void {
             $params = ['owner' => $user];
@@ -86,6 +102,9 @@ final class AccountService
 
         foreach ($paths as $path) {
             $this->storage->delete($path);
+        }
+        foreach ($logos as $logo) {
+            $this->logos->delete($logo);
         }
     }
 }

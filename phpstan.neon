@@ -1,0 +1,20 @@
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+
+parameters:
+    level: 9
+    paths:
+        - src
+        - tests
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    ignoreErrors:
+        # Identifiants générés par Doctrine (IDENTITY) : assignés par réflexion, donc invisibles pour l'analyse statique.
+        -
+            identifier: property.unusedType
+            path: src/*/Entity/*.php
+            message: '#::\$id \(string\|null\) is never assigned string#'
+        # Colonnes persistées (horodatages, auteur) : écrites par l'entité et lues par la base, pas par le PHP.
+        -
+            identifier: property.onlyWritten
+            path: src/*/Entity/*.php

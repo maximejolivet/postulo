@@ -7,6 +7,8 @@ namespace App\Recruitment\Search;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use App\Shared\Api\Scalar;
+use App\Shared\Persistence\QueryResults;
 
 /**
  * Implémentation Elasticsearch de l'index des candidatures.
@@ -76,7 +78,7 @@ final class ElasticsearchApplicationIndex implements ApplicationSearchIndex
 
     public function index(array $document): void
     {
-        $id = rawurlencode((string) $document['id']);
+        $id = rawurlencode(Scalar::string($document['id']));
         $this->send('PUT', '/'.self::INDEX.'/_doc/'.$id.'?refresh=wait_for', $document);
     }
 
@@ -110,10 +112,14 @@ final class ElasticsearchApplicationIndex implements ApplicationSearchIndex
         ];
         $data = $this->send('POST', '/'.self::INDEX.'/_search', $body);
 
-        return array_values(array_map(static fn (array $hit): string => (string) $hit['_id'], $data['hits']['hits'] ?? []));
+        $hits = \is_array($data['hits'] ?? null) ? ($data['hits']['hits'] ?? []) : [];
+        return array_map(static fn (array $hit): string => Scalar::string($hit['_id']), QueryResults::arrays($hits));
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     * @param array<string, mixed> $body
+     */
     private function send(string $method, string $path, array $body): array
     {
         try {

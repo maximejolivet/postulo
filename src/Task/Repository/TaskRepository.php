@@ -12,6 +12,8 @@ use App\Task\Enum\TaskStatus;
 use App\Task\Enum\TaskType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Shared\Persistence\QueryResults;
+use App\Shared\Api\Scalar;
 
 /** @extends ServiceEntityRepository<Task> */
 class TaskRepository extends ServiceEntityRepository
@@ -41,33 +43,39 @@ class TaskRepository extends ServiceEntityRepository
             $qb->andWhere('t.application = :application')->setParameter('application', $application);
         }
         $total = (int) (clone $qb)->select('COUNT(t.id)')->getQuery()->getSingleScalarResult();
-        $items = $qb->orderBy('t.dueOn', 'ASC')->addOrderBy('t.id', 'ASC')
+        $items = QueryResults::entities($qb->orderBy('t.dueOn', 'ASC')->addOrderBy('t.id', 'ASC')
             ->setFirstResult(Page::offset($page, $perPage))->setMaxResults($perPage)
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Task::class);
 
         return [$items, $total];
     }
 
-    /** Tâches à faire dont l'échéance est antérieure à aujourd'hui (BR-29). @return list<Task> */
+    /**
+     * Tâches à faire dont l'échéance est antérieure à aujourd'hui (BR-29).
+     * @return list<Task>
+     */
     public function findOverdue(User $owner, \DateTimeImmutable $today): array
     {
-        return $this->createQueryBuilder('t')
+        return QueryResults::entities($this->createQueryBuilder('t')
             ->where('t.owner = :owner')->andWhere('t.status = :open')->andWhere('t.dueOn < :today')
             ->setParameter('owner', $owner)->setParameter('open', TaskStatus::AFaire)->setParameter('today', $today)
             ->orderBy('t.dueOn', 'ASC')->addOrderBy('t.id', 'ASC')
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Task::class);
     }
 
-    /** Tâches à faire dont l'échéance tombe dans l'intervalle, bornes incluses. @return list<Task> */
+    /**
+     * Tâches à faire dont l'échéance tombe dans l'intervalle, bornes incluses.
+     * @return list<Task>
+     */
     public function findOpenDueBetween(User $owner, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
-        return $this->createQueryBuilder('t')
+        return QueryResults::entities($this->createQueryBuilder('t')
             ->where('t.owner = :owner')->andWhere('t.status = :open')
             ->andWhere('t.dueOn BETWEEN :from AND :to')
             ->setParameter('owner', $owner)->setParameter('open', TaskStatus::AFaire)
             ->setParameter('from', $from)->setParameter('to', $to)
             ->orderBy('t.dueOn', 'ASC')->addOrderBy('t.id', 'ASC')
-            ->getQuery()->getResult();
+            ->getQuery()->getResult(), Task::class);
     }
 
     /**
@@ -86,7 +94,7 @@ class TaskRepository extends ServiceEntityRepository
             ->setParameter('open', TaskStatus::AFaire)->setParameter('today', $today)
             ->getQuery()->getArrayResult();
 
-        return array_map(static fn (array $row): string => (string) $row['applicationId'], $rows);
+        return array_map(static fn (array $row): string => Scalar::string($row['applicationId']), QueryResults::arrays($rows));
     }
 
     /** Date d'échéance la plus proche des tâches ouvertes d'une candidature (« prochaine action »). */
@@ -98,16 +106,21 @@ class TaskRepository extends ServiceEntityRepository
             ->orderBy('t.dueOn', 'ASC')->setMaxResults(1)
             ->getQuery()->getOneOrNullResult();
 
-        return $task?->getDueOn();
+        return $task instanceof Task ? $task->getDueOn() : null;
     }
 
-    /** @return list<Task> */
+    /**
+     * @return list<Task>
+     */
     public function findForApplication(Application $application): array
     {
         return $this->findBy(['application' => $application], ['dueOn' => 'ASC', 'id' => 'ASC']);
     }
 
-    /** Compte des relances dues (échéance ≤ aujourd'hui) et en retard (< aujourd'hui) — BR-57. @return array{due: int, overdue: int} */
+    /**
+     * Compte des relances dues (échéance ≤ aujourd'hui) et en retard (< aujourd'hui) — BR-57.
+     * @return array{due: int, overdue: int}
+     */
     public function followUpCounts(User $owner, \DateTimeImmutable $today): array
     {
         $base = fn () => $this->createQueryBuilder('t')

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ function application(id: string, title: string, stageId: string, stageLabel: str
   return {
     id,
     title,
+    jobOffer: null,
     company: { id: '10', name: 'Acme' },
     endClientCompany: null,
     stage: { id: stageId, label: stageLabel, category: 'ouverte' },
@@ -28,8 +29,8 @@ function application(id: string, title: string, stageId: string, stageLabel: str
 }
 
 const stages: Stage[] = [
-  { id: '1', label: 'À contacter', category: 'ouverte', position: 1, active: true },
-  { id: '2', label: 'Refusé', category: 'perdue', position: 2, active: true },
+  { id: '1', label: 'À contacter', category: 'ouverte', position: 1, active: true, sentDateRequired: true, applicationCount: 0 },
+  { id: '2', label: 'Refusé', category: 'perdue', position: 2, active: true, sentDateRequired: true, applicationCount: 0 },
 ];
 
 const columns: BoardColumn[] = [
@@ -57,7 +58,7 @@ describe('KanbanBoard', () => {
     const onRequestMove = vi.fn();
     renderBoard(onRequestMove);
 
-    await userEvent.selectOptions(screen.getByLabelText('Étape de Développeur'), '2');
+    await userEvent.click(within(screen.getByRole('group', { name: 'Étape de Développeur' })).getByRole('radio', { name: 'Refusé' }));
 
     expect(onRequestMove).toHaveBeenCalledWith(expect.objectContaining({ targetStageId: '2', position: 0 }));
     expect(onRequestMove.mock.calls[0]?.[0].application.id).toBe('100');
@@ -67,7 +68,7 @@ describe('KanbanBoard', () => {
     const onRequestMove = vi.fn();
     renderBoard(onRequestMove);
 
-    await userEvent.selectOptions(screen.getByLabelText('Étape de Développeur'), '1');
+    await userEvent.click(within(screen.getByRole('group', { name: 'Étape de Développeur' })).getByRole('radio', { name: 'À contacter' }));
 
     expect(onRequestMove).not.toHaveBeenCalled();
   });

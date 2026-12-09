@@ -41,6 +41,14 @@ export interface Company {
   city: string | null;
   country: string | null;
   notes: string | null;
+  hasLogo: boolean;
+  updatedAt: string;
+  /** Présent sur la fiche entreprise uniquement. */
+  relations?: {
+    applications: { id: string; title: string; role: 'recruteuse' | 'client final' }[];
+    contacts: { id: string; displayName: string }[];
+    offers: { id: string; title: string }[];
+  };
 }
 
 export interface Contact {
@@ -48,11 +56,12 @@ export interface Contact {
   displayName: string;
   lastName: string;
   firstName: string | null;
-  company: NamedRef | null;
+  company: NamedRef;
   jobTitle: string | null;
   email: string | null;
   phone: string | null;
   linkedinUrl: string | null;
+  recontactOn?: string | null;
   notes: string | null;
 }
 
@@ -68,7 +77,20 @@ export interface JobOffer {
   announcedSalaryMax: string | null;
   currency: string;
   publishedOn: string | null;
+  deadlineOn?: string | null;
   possibleDuplicateIds?: string[];
+}
+
+export interface DocumentItem {
+  id: string;
+  type: string;
+  label: string;
+  originalName: string;
+  sizeBytes: number;
+  mimeType: string;
+  uploadedAt: string;
+  application: { id: string; title: string } | null;
+  jobOffer: { id: string; title: string } | null;
 }
 
 export interface StageRef {
@@ -80,6 +102,10 @@ export interface StageRef {
 export interface Stage extends StageRef {
   position: number;
   active: boolean;
+  /** Avertissement BR-22 : une candidature à cette étape doit avoir une date d'envoi. */
+  sentDateRequired: boolean;
+  /** Candidatures utilisant l'étape, archivées comprises. */
+  applicationCount: number;
 }
 
 export interface ApplicationSummary {
@@ -89,6 +115,7 @@ export interface ApplicationSummary {
   endClientCompany: NamedRef | null;
   stage: StageRef;
   origin: string;
+  jobOffer: { id: string; title: string } | null;
   channel: string;
   recruitmentMode: string;
   priority: string;
@@ -104,8 +131,8 @@ export interface ApplicationSummary {
 
 export interface ApplicationDetail extends ApplicationSummary {
   notes: string | null;
-  jobOffer: { id: string; title: string } | null;
   contacts: { id: string; displayName: string }[];
+  cvDocument?: { id: string; label: string } | null;
   closedAt: string | null;
   archivedAt: string | null;
   createdAt: string;
@@ -170,7 +197,7 @@ export interface TechnicalTest {
 }
 
 export interface AgendaEntry {
-  kind: 'task' | 'test' | 'interview';
+  kind: 'task' | 'test' | 'interview' | 'contact' | 'offer';
   id: string;
   title: string;
   /** Jour (AAAA-MM-JJ) pour les tâches et tests, instant ISO local pour les entretiens. */
@@ -197,5 +224,28 @@ export interface Dashboard {
   };
   upcomingInterviews: number;
   followUps: { due: number; overdue: number };
-  proposals: { live: number } | null;
+  proposals: { live: number };
+  byChannel: BreakdownRow[];
+  byOrigin: BreakdownRow[];
+  actions: DashboardActions;
+}
+
+/** Taux de réponse d'un groupe (canal ou origine) : dénominateur = envoyées du groupe, sur la période. */
+export interface BreakdownRow {
+  key: string;
+  sent: number;
+  responded: number;
+  responseRate: number | null;
+}
+
+export interface DashboardActions {
+  interviewsWithoutReport: {
+    count: number;
+    items: { id: string; title: string; startsAt: string; application: { id: string; title: string } }[];
+  };
+  dormant: {
+    count: number;
+    afterDays: number;
+    items: { id: string; title: string; company: string; updatedAt: string }[];
+  };
 }

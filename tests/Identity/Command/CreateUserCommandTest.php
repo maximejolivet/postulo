@@ -20,7 +20,7 @@ final class CreateUserCommandTest extends KernelTestCase
     {
         self::bootKernel();
         $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
-        DatabaseReset::reset(static::$kernel, $this->entityManager);
+        DatabaseReset::reset(static::$kernel ?? static::bootKernel(), $this->entityManager);
     }
 
     protected function tearDown(): void
@@ -59,7 +59,7 @@ final class CreateUserCommandTest extends KernelTestCase
 
     private function runCommand(string $email, string $name, string $password): CommandTester
     {
-        $application = new Application(static::$kernel);
+        $application = new Application(static::$kernel ?? static::bootKernel());
         $command = $application->find('app:user:create');
         $tester = new CommandTester($command);
         $tester->setInputs([$password]);

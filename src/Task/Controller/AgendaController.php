@@ -27,13 +27,17 @@ final class AgendaController extends AbstractController
         private readonly TaskRepository $tasks,
         private readonly InterviewRepository $interviews,
         private readonly TechnicalTestRepository $tests,
+        private readonly \App\Company\Repository\ContactRepository $contacts,
+        private readonly \App\Company\Repository\JobOfferRepository $offers,
     ) {
     }
 
     #[Route('/api/agenda', name: 'api_agenda', methods: ['GET'])]
     public function agenda(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $today = Clock::today($user);
         $from = $this->date($request->query->getString('from'), $today->modify('-7 days'));
@@ -53,6 +57,13 @@ final class AgendaController extends AbstractController
         }
         foreach ($this->interviews->findStartingBetween($user, $startInstant, $endInstant) as $interview) {
             $items[] = $this->interviewItem($interview, $user);
+        }
+        // Reprises de contact et dates limites d'offres : échéances sans candidature liée.
+        foreach ($this->contacts->findRecontactBetween($user, $from, $to) as $contact) {
+            $items[] = ['kind' => 'contact', 'id' => $contact->getId(), 'title' => 'Recontacter '.$contact->getDisplayName(), 'date' => $contact->getRecontactOn()?->format('Y-m-d'), 'overdue' => false, 'application' => null];
+        }
+        foreach ($this->offers->findDeadlineBetween($user, $from, $to) as $offer) {
+            $items[] = ['kind' => 'offer', 'id' => $offer->getId(), 'title' => 'Date limite : '.$offer->getTitle(), 'date' => $offer->getDeadlineOn()?->format('Y-m-d'), 'overdue' => false, 'application' => null];
         }
         usort($items, static fn (array $a, array $b): int => [$a['date'], $a['kind']] <=> [$b['date'], $b['kind']]);
 
@@ -78,7 +89,9 @@ final class AgendaController extends AbstractController
         return $parsed;
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function taskItem(Task $task, \DateTimeImmutable $today): array
     {
         return [
@@ -91,7 +104,9 @@ final class AgendaController extends AbstractController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function testItem(TechnicalTest $test, \DateTimeImmutable $today): array
     {
         return [
@@ -104,7 +119,9 @@ final class AgendaController extends AbstractController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function interviewItem(Interview $interview, User $user): array
     {
         $local = $interview->getStartsAt()->setTimezone(new \DateTimeZone($user->getTimezone()));

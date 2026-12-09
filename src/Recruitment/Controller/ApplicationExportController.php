@@ -29,7 +29,9 @@ final class ApplicationExportController extends AbstractController
     #[Route('/api/applications/export.csv', name: 'api_applications_export', methods: ['GET'])]
     public function export(Request $request): Response
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $query = trim($request->query->getString('q'));
         $ids = '' === $query ? null : $this->searchIndex->search((string) $user->getId(), $query, 1000);

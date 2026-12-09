@@ -20,7 +20,7 @@ async function violationsOf(container: HTMLElement): Promise<string[]> {
   return result.violations.map((v) => `${v.id}: ${v.help}`);
 }
 
-const stages: Stage[] = [{ id: '1', label: 'À contacter', category: 'ouverte', position: 0, active: true }];
+const stages: Stage[] = [{ id: '1', label: 'À contacter', category: 'ouverte', position: 0, active: true, sentDateRequired: false, applicationCount: 0 }];
 const columns: BoardColumn[] = [{ id: '1', label: 'À contacter', category: 'ouverte', applications: [] }];
 
 describe('accessibilité (axe-core, WCAG 2.2 AA)', () => {
@@ -41,14 +41,14 @@ describe('accessibilité (axe-core, WCAG 2.2 AA)', () => {
   it('gestion de ressource (formulaire ouvert côté liste)', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ items: [], total: 0, page: 1, perPage: 100 }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     const { container, findByText } = render(
-      <ResourceManager<{ id: string; name: string }>
+      <MemoryRouter><ResourceManager<{ id: string; name: string }>
         title="Entreprises"
         endpoint="/api/companies"
         itemLabel="Entreprise"
         emptyText="Vide"
         columns={[{ label: 'Nom', render: (item) => item.name }]}
         fields={[{ name: 'name', label: 'Nom', required: true }]}
-      />,
+      /></MemoryRouter>,
     );
     await findByText('Vide');
     expect(await violationsOf(container)).toEqual([]);

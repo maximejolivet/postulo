@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Identity;
 
 use App\Tests\Support\ApiTestCase;
+use App\Tests\Support\Json;
 
 /** Export et suppression du compte (UC-19). */
 final class AccountApiTest extends ApiTestCase
@@ -15,13 +16,13 @@ final class AccountApiTest extends ApiTestCase
         $this->createApplication('Ma candidature', 'À contacter', null, 'Mon entreprise');
 
         $this->client->request('GET', '/api/account/export');
-        $export = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $export = Json::arr(json_decode((string) $this->client->getResponse()->getContent(), true));
 
         self::assertStringStartsWith('attachment', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
-        self::assertSame('ada@example.test', $export['account']['email']);
-        self::assertSame('Ma candidature', $export['applications'][0]['title']);
-        self::assertSame('Mon entreprise', $export['companies'][0]['name']);
-        self::assertArrayNotHasKey('password', $export['account']);
+        self::assertSame('ada@example.test', Json::arr(Json::arr($export)['account'])['email']);
+        self::assertSame('Ma candidature', Json::arr(Json::arr(Json::arr($export)['applications'])[0])['title']);
+        self::assertSame('Mon entreprise', Json::arr(Json::arr(Json::arr($export)['companies'])[0])['name']);
+        self::assertArrayNotHasKey('password', Json::arr(Json::arr($export)['account']));
     }
 
     public function testDeletionRequiresExactConfirmationAndPassword(): void
@@ -52,7 +53,7 @@ final class AccountApiTest extends ApiTestCase
         $this->client->disableReboot();
         $this->loginAs($bob);
         self::assertSame(1, $this->api('GET', '/api/applications')['data']['total'], 'les données des autres comptes sont intactes');
-        self::assertNull($this->entityManager->getRepository(\App\Identity\Entity\User::class)->findOneByEmail('ada@example.test'));
+        self::assertNull($this->entityManager->getRepository(\App\Identity\Entity\User::class)->findOneBy(['email' => 'ada@example.test']));
     }
 
     public function testPreferencesAcceptKnownThemeAndTimezoneOnly(): void

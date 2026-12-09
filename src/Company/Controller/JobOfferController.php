@@ -13,6 +13,7 @@ use App\Shared\Api\ApiInput;
 use App\Shared\Api\DomainRuleViolation;
 use App\Shared\Api\Page;
 use App\Shared\Api\Text;
+use App\Shared\Security\RichTextSanitizer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,6 +23,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
+use App\Shared\Api\Scalar;
 
 /** Offres d'emploi (UC-04). Le texte importé reste une donnée (BR-60). */
 final class JobOfferController extends AbstractController
@@ -31,13 +33,16 @@ final class JobOfferController extends AbstractController
         private readonly CompanyRepository $companies,
         private readonly EntityManagerInterface $entityManager,
         private readonly ApiInput $input,
+        private readonly RichTextSanitizer $richText,
     ) {
     }
 
     #[Route('/api/offers', name: 'api_offers_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $page = max(1, $request->query->getInt('page', 1));
         $perPage = Page::normalizePerPage($request->query->getInt('perPage', 25));
@@ -50,12 +55,14 @@ final class JobOfferController extends AbstractController
     #[Route('/api/offers', name: 'api_offers_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
         $data = $this->input->validate($this->input->body($request), $this->constraints(true));
-        $company = $this->ownedCompany((string) $data['companyId']);
+        $company = $this->ownedCompany(Scalar::string($data['companyId']));
 
-        $offer = new JobOffer($user, $company, (string) $data['title']);
+        $offer = new JobOffer($user, $company, Scalar::string($data['title']));
         $this->apply($offer, $data);
         $this->entityManager->persist($offer);
         $this->entityManager->flush();
@@ -96,7 +103,9 @@ final class JobOfferController extends AbstractController
 
     private function owned(string $id): JobOffer
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->offers->findOwned($user, $id) ?? throw new NotFoundHttpException();
@@ -104,45 +113,61 @@ final class JobOfferController extends AbstractController
 
     private function ownedCompany(string $id): Company
     {
-        /** @var User $user */
+        /**
+         * @var User $user
+         */
         $user = $this->getUser();
 
         return $this->companies->findOwned($user, $id) ?? throw new NotFoundHttpException();
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private function duplicateIds(User $user, JobOffer $offer): array
     {
-        if (null === $offer->getSourceUrl()) {
-            return [];
+        $ids = [];
+        if (null !== $offer->getSourceUrl()) {
+            $other = $this->offers->findBySourceUrl($user, $offer->getSourceUrl());
+            if (null !== $other && $other->getId() !== $offer->getId()) {
+                $ids[] = (string) $other->getId();
+            }
         }
-        $other = $this->offers->findBySourceUrl($user, $offer->getSourceUrl());
+        // Même intitulé chez la même entreprise : doublon potentiel (BR-11).
+        foreach ($this->offers->findSimilar($user, $offer->getCompany(), $offer->getTitle(), $offer) as $similar) {
+            $ids[] = (string) $similar->getId();
+        }
 
-        return null !== $other && $other->getId() !== $offer->getId() ? [(string) $other->getId()] : [];
+        return array_values(array_unique($ids));
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * @param array<string, mixed> $data
+     */
     private function apply(JobOffer $offer, array $data): void
     {
         $get = static fn (string $key, mixed $current) => array_key_exists($key, $data) ? $data[$key] : $current;
         $publishedOn = $get('publishedOn', $offer->getPublishedOn()?->format('Y-m-d'));
         $salaryMin = $get('announcedSalaryMin', $offer->getAnnouncedSalaryMin());
         $salaryMax = $get('announcedSalaryMax', $offer->getAnnouncedSalaryMax());
-        if (null !== $salaryMin && null !== $salaryMax && self::toCents((string) $salaryMin) > self::toCents((string) $salaryMax)) {
+        if (null !== $salaryMin && null !== $salaryMax && self::toCents(Scalar::string($salaryMin)) > self::toCents(Scalar::string($salaryMax))) {
             throw new DomainRuleViolation('Le salaire minimum ne peut pas dépasser le salaire maximum.');
         }
 
         $offer->update(
-            array_key_exists('companyId', $data) ? $this->ownedCompany((string) $data['companyId']) : $offer->getCompany(),
-            (string) $get('title', $offer->getTitle()),
+            array_key_exists('companyId', $data) ? $this->ownedCompany(Scalar::string($data['companyId'])) : $offer->getCompany(),
+            Scalar::string($get('title', $offer->getTitle())),
             Text::nullIfBlank($get('sourceUrl', $offer->getSourceUrl())),
-            Text::nullIfBlank($get('description', $offer->getDescription())),
+            $this->richText->clean(Scalar::nullableString($get('description', $offer->getDescription()))),
             Text::nullIfBlank($get('location', $offer->getLocation())),
             Text::nullIfBlank($get('contractType', $offer->getContractType())),
-            null === $salaryMin ? null : (string) $salaryMin,
-            null === $salaryMax ? null : (string) $salaryMax,
-            null === $publishedOn ? null : new \DateTimeImmutable((string) $publishedOn),
+            null === $salaryMin ? null : Scalar::string($salaryMin),
+            null === $salaryMax ? null : Scalar::string($salaryMax),
+            null === $publishedOn ? null : new \DateTimeImmutable(Scalar::string($publishedOn)),
         );
+        if (array_key_exists('deadlineOn', $data)) {
+            $offer->setDeadlineOn(null === $data['deadlineOn'] ? null : new \DateTimeImmutable(Scalar::string($data['deadlineOn'])), new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        }
     }
 
     /** Montant décimal converti en centimes entiers, pour comparer sans flottant (BR-36). */
@@ -153,7 +178,9 @@ final class JobOfferController extends AbstractController
         return (int) $units * 100 + (int) str_pad(substr($fraction, 0, 2), 2, '0');
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private function serialize(JobOffer $offer): array
     {
         return [
@@ -168,6 +195,7 @@ final class JobOfferController extends AbstractController
             'announcedSalaryMax' => $offer->getAnnouncedSalaryMax(),
             'currency' => $offer->getCurrency(),
             'publishedOn' => $offer->getPublishedOn()?->format('Y-m-d'),
+            'deadlineOn' => $offer->getDeadlineOn()?->format('Y-m-d'),
         ];
     }
 
@@ -187,6 +215,7 @@ final class JobOfferController extends AbstractController
                 'announcedSalaryMin' => new Assert\Optional($money),
                 'announcedSalaryMax' => new Assert\Optional($money),
                 'publishedOn' => new Assert\Optional([new Assert\Date(message: 'Date invalide (AAAA-MM-JJ).')]),
+                'deadlineOn' => new Assert\Optional([new Assert\Date(message: 'Date invalide (AAAA-MM-JJ).')]),
             ],
             allowExtraFields: false,
         );

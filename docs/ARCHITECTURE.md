@@ -27,7 +27,7 @@ Statut : **proposition de phase 0**. Les versions exactes ne sont pas figées : 
                     └──────┬─────────────────────┬─────────────┘
                            │                     │
                   ┌────────▼────────┐   ┌────────▼───────────┐
-                  │  PostgreSQL     │   │ Volume documents   │
+                  │  MariaDB        │   │ Volume documents   │
                   └─────────────────┘   └────────────────────┘
 ```
 
@@ -40,11 +40,11 @@ Frontend : application React (TypeScript, Vite) compilée en fichiers statiques,
 | Backend | Symfony (version LTS maintenue) | Sécurité, validation, injection de dépendances, Doctrine intégré | **à figer en Phase 1** |
 | Langage | PHP (version supportée par Symfony choisi) | Imposé par Symfony | **à figer en Phase 1** |
 | ORM et migrations | Doctrine ORM, Doctrine Migrations | Demandé par CLAUDE.md | **à figer en Phase 1** |
-| Base | PostgreSQL | Contraintes d'intégrité, `NUMERIC`, `TIMESTAMPTZ`, index partiels | **à figer en Phase 1** |
+| Base | MariaDB 11.4 (LTS) | Hébergement mutualisé MariaDB/MySQL uniquement ; contraintes d'intégrité, `DECIMAL`, `DATETIME` en UTC. Voir DEC-011 | **figé** (DEC-011) |
 | Frontend | React, TypeScript (mode strict), Vite | Demandé par CLAUDE.md | **à figer en Phase 1** |
-| UI | Tailwind CSS, shadcn/ui | Demandé ; composants accessibles de base | **à figer en Phase 1** |
+| UI | Tailwind CSS 4, gabarit TailAdmin React (MIT) | Composants repris du gabarit dans `assets/components/ui/` (boutons, champs, cartes, tableaux, panneaux, menus) et adaptés ; palette et typographie Outfit du gabarit | en place (Astryx retiré) |
 | Glisser-déposer | dnd-kit | Demandé ; support clavier natif | **à figer en Phase 1** |
-| Recherche plein texte | Elasticsearch (index dérivé de PostgreSQL, analyseur français) | Demandé ; ADR-010 | **à figer en Phase 1** |
+| Recherche plein texte | Elasticsearch (index dérivé de MariaDB, analyseur français) | Demandé ; DEC-010 | **à figer en Phase 1** |
 | Graphiques | Recharts | Uniquement si le tableau de bord en a besoin (YAGNI) | Phase 3 |
 | Tests backend | PHPUnit | Demandé | **à figer en Phase 1** |
 | Tests frontend | Vitest (+ Testing Library) | Demandé | **à figer en Phase 1** |
@@ -149,9 +149,9 @@ Réponse `200` avec la candidature mise à jour. Une erreur de transition renvoi
 
 | Environnement | Frontend | Backend | Base |
 |---|---|---|---|
-| Développement | serveur Vite, avec proxy vers Symfony pour `/api` | Symfony (serveur de dev via Docker) | PostgreSQL (Docker Compose) |
+| Développement | serveur Vite, avec proxy vers Symfony pour `/api` | Symfony (serveur de dev via Docker) | MariaDB (Docker Compose) |
 | Test | build Vitest / PHPUnit | environnement `test` | base dédiée, jetable, jamais partagée avec le développement |
-| Production | fichiers statiques issus du build Vite, servis par Symfony | Symfony en mode `prod` | PostgreSQL, sauvegardes (section 12) |
+| Production | fichiers statiques issus du build Vite, servis par Symfony | Symfony en mode `prod` | MariaDB, sauvegardes (section 12) |
 
 Les fixtures sont **exclusivement fictives** (CLAUDE.md, « Sécurité »).
 
@@ -159,7 +159,7 @@ Les fixtures sont **exclusivement fictives** (CLAUDE.md, « Sécurité »).
 
 Services prévus (Phase 1) :
 - `app` : PHP + serveur web (option A : FrankenPHP/Caddy dans un seul conteneur ; option B : php-fpm + nginx). `[À VALIDER]` D-14 — recommandation : option A pour limiter le nombre de services (KISS).
-- `db` : PostgreSQL, volume nommé.
+- `db` : MariaDB, volume nommé ; phpMyAdmin en développement uniquement.
 - `search` : Elasticsearch, single-node, volume nommé, mémoire JVM limitée, contrôle de santé, port non publié (réseau Docker interne uniquement).
 - Pas de service d'envoi d'email, de cache ou de file (non requis par le périmètre MVP).
 
@@ -175,55 +175,65 @@ Les commandes réelles seront documentées dans `README.md` au fur et à mesure 
 
 ## 12. Sauvegarde et restauration
 
-- Sauvegarde logique quotidienne de PostgreSQL (`pg_dump`) et copie du répertoire de documents, chiffrées avant stockage externe.
+- Sauvegarde logique quotidienne de MariaDB (`mariadb-dump`) et copie du répertoire de documents, chiffrées avant stockage externe.
 - Procédure de restauration testée et documentée dans `README.md` (Phase 4).
 - Une sauvegarde qui n'a pas été restaurée au moins une fois n'est pas considérée comme valide.
 
 ## 13. Déploiement
 
-- Auto-hébergement sur un serveur ou une machine personnelle, derrière un reverse proxy HTTPS (`[À VALIDER]` D-14).
+- Auto-hébergement sur un serveur ou une machine personnelle, derrière un reverse proxy HTTPS : Traefik (`compose.prod.yaml`, DEC-012), `[À VALIDER]` D-14.
 - Pas de service payant imposé. Pas de déploiement automatique : publication uniquement sur action explicite (CLAUDE.md).
 
-## 14. Décisions d'architecture (ADR, proposées)
+## 14. Décisions d'architecture (proposées ou validées)
 
 | ID | Décision | Statut |
 |---|---|---|
-| ADR-001 | Monolithe modulaire Symfony + React dans un dépôt | Proposé |
-| ADR-002 | Symfony sert l'interface et l'API JSON, même origine, session | Proposé |
-| ADR-003 | PostgreSQL, contraintes d'intégrité en base | Proposé |
-| ADR-004 | Montants `NUMERIC(12,2)`, jamais de flottant | Proposé |
-| ADR-005 | Instants UTC, dates sans heure distinctes | Proposé |
-| ADR-006 | Pas de relation polymorphe ; FK nullables et `CHECK` | Proposé |
-| ADR-007 | Documents hors `public/`, accès contrôlé | Proposé |
-| ADR-008 | Pas de SSR, pas de 2FA en MVP | Proposé |
-| ADR-009 | Versions de la stack figées en Phase 1 après vérification | Proposé |
-| ADR-010 | Elasticsearch pour la recherche plein texte, index dérivé de PostgreSQL, analyseur français (remplace D-12 initial) | Validé sur demande utilisateur, 2026-11-30 |
+| DEC-001 | Monolithe modulaire Symfony + React dans un dépôt | Proposé |
+| DEC-002 | Symfony sert l'interface et l'API JSON, même origine, session | Proposé |
+| DEC-003 | MariaDB, contraintes d'intégrité en base (remplace MariaDB, DEC-011) | Remplacé |
+| DEC-004 | Montants `NUMERIC(12,2)`, jamais de flottant | Proposé |
+| DEC-005 | Instants UTC, dates sans heure distinctes | Proposé |
+| DEC-006 | Pas de relation polymorphe ; FK nullables et `CHECK` | Proposé |
+| DEC-007 | Documents hors `public/`, accès contrôlé | Proposé |
+| DEC-008 | Pas de SSR, pas de 2FA en MVP | Proposé |
+| DEC-009 | Versions de la stack figées en Phase 1 après vérification | Proposé |
+| DEC-010 | Elasticsearch pour la recherche plein texte, index dérivé de MariaDB, analyseur français (remplace D-12 initial) | Validé sur demande utilisateur, 2026-11-30 |
 
-Chaque ADR validé sera détaillé dans `docs/adr/` si nécessaire (non créé en phase 0 pour éviter la sur-documentation).
+| DEC-011 | MariaDB 11.4 remplace PostgreSQL (hébergement MariaDB/MySQL uniquement) | Validé, 2026-12-07 |
+| DEC-012 | Traefik devant l'application en production (HTTPS, Let's Encrypt, domaine via `APP_DOMAIN`) | Proposé |
+
+### DEC-011 : MariaDB remplace PostgreSQL
+
+- **Contexte** : l'hébergement retenu ne propose que MariaDB ou MySQL. Aucune donnée de production n'existe encore ; la base de développement a été vidée le 2026-12-07.
+- **Décision** : MariaDB 11.4 LTS (`mariadb:11.4`), pilote `pdo_mysql`, DBAL 4 avec `serverVersion=mariadb-11.4.0`. Administration web en développement : phpMyAdmin 5 (http://127.0.0.1:8082). Sauvegarde par `mariadb-dump --single-transaction`, restauration par `scripts/restore.sh`.
+- **Conséquences** : pas d'index partiels (remplacés par un index composé ou une contrainte applicative) ; pas de `TIMESTAMPTZ` (instants en `DATETIME` UTC) ; migrations régénérées pour MariaDB, les migrations PostgreSQL ne doivent pas être rejouées ; Elasticsearch inchangé (index dérivé, BR-63).
+- **Alternatives écartées** : garder PostgreSQL (non déployable sur l'hébergement) ; MariaDB et PostgreSQL en parallèle (deux moteurs à maintenir sans bénéfice).
+
+Les décisions sont suivies dans ce tableau (identifiants `DEC-NNN`). Le détail des versions figées est dans `docs/VERSIONS.md`.
 
 ## 15. Risques techniques
 
 | Risque | Impact | Mitigation |
 |---|---|---|
-| Incompatibilité de versions (PHP, Symfony, Doctrine, Node, React, Tailwind, shadcn) | Bloquant en Phase 1 | Vérifier la matrice de compatibilité avant d'installer ; figer dans un ADR |
+| Incompatibilité de versions (PHP, Symfony, Doctrine, Node, React, Tailwind) | Bloquant en Phase 1 | Vérifier la matrice de compatibilité avant d'installer ; figer dans `docs/VERSIONS.md` |
 | Fuite de données entre utilisateurs | Élevé | Tests d'accès inter-utilisateurs dès la Phase 2 ; `owner_id` systématique |
 | Perte de documents ou de base | Élevé | Sauvegardes testées (section 12) |
 | Accessibilité du Kanban au clavier | Moyen | Alternative clavier et vue tableau dès la Phase 2 (BACKLOG) |
-| Complexité prématurée (SSR, files, microservices) | Moyen | Refus explicite dans ADR-008 |
-| Elasticsearch : consommation mémoire et désynchronisation avec PostgreSQL | Moyen | Index dérivé, réindexation par commande, dégradation gracieuse (section 16) |
+| Complexité prématurée (SSR, files, microservices) | Moyen | Refus explicite dans DEC-008 |
+| Elasticsearch : consommation mémoire et désynchronisation avec MariaDB | Moyen | Index dérivé, réindexation par commande, dégradation gracieuse (section 16) |
 
 ## 16. Recherche plein texte (Elasticsearch)
 
 ### 16.1 Rôle
 
-- Elasticsearch ne sert **qu'à la recherche textuelle**. Les listes, filtres, tris, Kanban et tableau de bord restent calculés par PostgreSQL.
-- Une recherche textuelle renvoie des identifiants classés et des extraits surlignés ; l'application recharge ensuite les données depuis PostgreSQL et applique les filtres SQL combinés (BR-63).
+- Elasticsearch ne sert **qu'à la recherche textuelle**. Les listes, filtres, tris, Kanban et tableau de bord restent calculés par MariaDB.
+- Une recherche textuelle renvoie des identifiants classés et des extraits surlignés ; l'application recharge ensuite les données depuis MariaDB et applique les filtres SQL combinés (BR-63).
 
 ### 16.2 Index `applications` (MVP)
 
 | Champ | Type | Remarque |
 |---|---|---|
-| `id` | long | identifiant PostgreSQL |
+| `id` | long | identifiant MariaDB |
 | `owner_id` | long | filtre obligatoire (BR-64) |
 | `title` | text, analyseur `francais_recherche` | intitulé |
 | `company_name` | text, analyseur français | entreprise recruteuse |
@@ -252,29 +262,29 @@ Le même analyseur s'applique à l'indexation et à la requête. Les tests de ma
 - `bool` : `filter` sur `owner_id` (obligatoire, injecté côté serveur) ; `must` en `multi_match` sur les champs texte, `operator: and`, `fuzziness` limité (BR-67 et tests de bruit).
 - `highlight` sur les champs affichés.
 - Pagination `from`/`size` avec un plafond identique à l'API (100 par page).
-- Les filtres SQL (étape, priorité, archivage, « À relancer ») sont appliqués par PostgreSQL sur les identifiants renvoyés.
+- Les filtres SQL (étape, priorité, archivage, « À relancer ») sont appliqués par MariaDB sur les identifiants renvoyés.
 
 ### 16.5 Synchronisation
 
-- Écriture : après commit PostgreSQL, indexation synchrone du document (pas de file de messages, conforme à CLAUDE.md). Un échec est journalisé et n'annule pas l'écriture (BR-65).
+- Écriture : après commit MariaDB, indexation synchrone du document (pas de file de messages, conforme à CLAUDE.md). Un échec est journalisé et n'annule pas l'écriture (BR-65).
 - Suppression : suppression du document après commit, en même temps que la suppression définitive (BR-49).
-- Réindexation complète : commande dédiée prévue en Phase 2 (nom à fixer lors de l'implémentation), qui reconstruit l'index à partir de PostgreSQL. Elle est lancée manuellement ; aucune réindexation automatique n'est planifiée au MVP.
+- Réindexation complète : commande dédiée prévue en Phase 2 (nom à fixer lors de l'implémentation), qui reconstruit l'index à partir de MariaDB. Elle est lancée manuellement ; aucune réindexation automatique n'est planifiée au MVP.
 
 ### 16.6 Exploitation et sécurité
 
 - Réseau Docker interne, port non publié sur l'hôte.
 - Authentification activée sur Elasticsearch ; identifiants uniquement via variables d'environnement (CLAUDE.md, « Sécurité »).
 - Données personnelles (notes, noms de contacts) : aucune copie chez un service externe ; index sur la machine d'hébergement uniquement. Journaux sans contenu indexé (BR-62).
-- Sauvegarde : l'index n'est pas sauvegardé comme source. La restauration reconstruit l'index depuis PostgreSQL (section 12).
+- Sauvegarde : l'index n'est pas sauvegardé comme source. La restauration reconstruit l'index depuis MariaDB (section 12).
 - Ressources : single-node, mémoire JVM limitée à 512 Mo (`ES_JAVA_OPTS`) ; à mesurer.
 - Seuils de disque explicites en développement (`compose.yaml`) : les seuils par défaut (85 %) empêchent l'allocation des shards sur un disque presque plein, ce qui bloque l'authentification du compte `elastic`. Constaté sur la VM Docker locale en phase 1. Ces seuils ne sont pas à reprendre en production sans revue.
 
 ### 16.7 Licence et version
 
-- La version et la licence d'Elasticsearch sont à vérifier en Phase 1, avant installation (ADR-009). La licence applicable pour un usage auto-hébergé doit être confirmée ; OpenSearch (licence Apache 2.0) est l'alternative de repli (D-21).
+- La version et la licence d'Elasticsearch sont à vérifier en Phase 1, avant installation (DEC-009). La licence applicable pour un usage auto-hébergé doit être confirmée ; OpenSearch (licence Apache 2.0) est l'alternative de repli (D-21).
 
 ### 16.8 Tests
 
 - PHPUnit contre un Elasticsearch de test lancé par Docker Compose : mapping, analyseur, requêtes, isolation entre utilisateurs (BR-64).
-- Test de dégradation : Elasticsearch arrêté → `503` Problem Details, écritures PostgreSQL toujours réussies (BR-65, BR-66).
+- Test de dégradation : Elasticsearch arrêté → `503` Problem Details, écritures MariaDB toujours réussies (BR-65, BR-66).
 - Test de réindexation : index supprimé puis reconstruit, résultats identiques.

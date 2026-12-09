@@ -13,14 +13,14 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 ## 2. Entreprises, contacts et offres
 
 - **BR-04 Entreprise.** Le type est une valeur parmi : `ESN`, `agence`, `éditeur`, `client final`, `cabinet`, `autre`. Une entreprise peut exister sans candidature.
-- **BR-05 Contact.** Un contact peut être rattaché à une entreprise ou non. Un contact peut intervenir dans plusieurs candidatures et plusieurs activités.
+- **BR-05 Contact.** Un contact est toujours rattaché à une entreprise (obligatoire) ; un contact sans entreprise est refusé à la création et ne peut pas être détaché. Un contact peut intervenir dans plusieurs candidatures et plusieurs activités.
 - **BR-06 Offre.** Une offre appartient toujours à une entreprise. Une offre peut être liée à plusieurs candidatures.
-- **BR-07 Suppression d'une entreprise ou d'un contact.** Une entreprise liée à au moins une candidature ne peut pas être supprimée : l'utilisateur doit d'abord archiver ou réaffecter les candidatures. Un contact supprimé est retiré des participants ; ses activités restent. `[À VALIDER]` D-11
+- **BR-07 Suppression d'une entreprise ou d'un contact.** Une entreprise liée à au moins une candidature ne peut pas être supprimée : l'utilisateur doit d'abord archiver ou réaffecter les candidatures. Une entreprise qui a encore des contacts ne peut pas être supprimée : il faut d'abord réaffecter ses contacts. Un contact supprimé est retiré des participants ; ses activités restent. `[À VALIDER]` D-11
 
 ## 3. Candidatures
 
 - **BR-08 Création et envoi distincts.** Une candidature est créée à une date (`created_at`). Son envoi est une date séparée et facultative (`sent_on`). Une candidature non envoyée a `sent_on = NULL`.
-- **BR-09 Entreprise obligatoire, offre facultative.** Toute candidature référence une entreprise recruteuse. L'offre est optionnelle : une candidature spontanée n'a pas d'offre.
+- **BR-09 Entreprise et offre obligatoires.** Toute candidature référence une entreprise recruteuse. Une offre d'emploi est exigée, sauf pour une candidature d'origine **spontanée** ou **approche recruteur** (candidature sans annonce, « Sans offre » dans le formulaire). Dans ce cas, l'intitulé est obligatoire. Passer une candidature sans offre à une autre origine exige de rattacher une offre. Les données créées avant cette règle peuvent rester sans offre ; elles restent modifiables.
 - **BR-10 Intitulé.** Le champ `title` est obligatoire. À la création depuis une offre, il est pré-rempli avec l'intitulé de l'offre, puis modifiable. `[À VALIDER]` I-06
 - **BR-11 Doublons potentiels.** À la création, le système cherche une candidature non archivée de même entreprise et de même intitulé normalisé (ou même URL source d'offre). Il affiche un avertissement sans bloquer l'enregistrement.
 - **BR-12 Origine, canal, mode.** Trois attributs distincts :
@@ -46,8 +46,10 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
   - `perdue` : « Refusé », « Abandonné ».
 - **BR-19 Candidature clôturée.** Une candidature est clôturée si son étape est de catégorie `gagnée` ou `perdue`. Elle exige un motif de clôture : `refus entreprise`, `abandon candidat`, `offre retirée`, `embauche`, `autre`. Le motif est conservé à la réouverture mais n'est affiché que si la candidature est clôturée.
 - **BR-20 Étapes configurables.** L'utilisateur peut renommer, réordonner, ajouter et désactiver des étapes.
-  - Une étape utilisée par au moins une candidature ne peut pas être supprimée sans réaffectation explicite vers une autre étape.
-  - La désactivation masque l'étape du Kanban mais conserve l'historique.
+  - Une étape n'est jamais supprimée définitivement : elle se désactive. Une étape utilisée par au moins une candidature ne peut être désactivée sans réaffectation explicite vers une autre étape active ; chaque réaffectation est tracée dans l'historique (BR-16).
+  - Une candidature non clôturée ne peut pas être réaffectée vers une étape de clôture (gagnée ou perdue).
+  - Au moins une étape active doit subsister.
+  - La désactivation masque l'étape du Kanban mais conserve l'historique. Une étape désactivée peut être réactivée.
 - **BR-21 Étapes pré-envoi.** « Entreprise identifiée » et « À contacter » sont des étapes ouvertes qui peuvent précéder l'envoi. Elles ne requièrent pas de `sent_on`.
 - **BR-22 Cohérence envoi / étape.** Si l'étape courante est au-delà de « Candidature envoyée » et que `sent_on` est vide, l'interface affiche un avertissement non bloquant.
 
@@ -118,6 +120,16 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 - **BR-57 Compteurs.** « Relances dues » = tâches `relance` à faire dont `due_on` ≤ aujourd'hui. « Relances en retard » = sous-ensemble dont `due_on` < aujourd'hui. Les deux sont affichés distinctement.
 - **BR-58 Entretiens à venir.** Entretiens `planifié` dont `starts_at` est dans le futur.
 - **BR-59 Propositions.** Propositions au statut `reçue`, `en négociation` ou `acceptée`.
+- **BR-68 Taux par canal et par origine.** Sur les candidatures envoyées de la période, regroupées par canal (ou par origine) : nombre ayant reçu une réponse (BR-54) ÷ nombre envoyé du groupe. Dénominateur nul → « — ».
+- **BR-69 Comptes rendus à rédiger.** Entretiens non annulés dont l'instant de début est passé et sans compte rendu. Indépendant de la période.
+- **BR-70 Candidatures dormantes.** Candidatures actives non modifiées depuis 14 jours (`updated_at`) et sans tâche ouverte. Seuil de 14 jours, indépendant de la période.
+- **BR-71 Actions groupées.** Archivage, restauration ou changement de priorité sur plusieurs candidatures du même compte, dans une seule transaction : si l’un des identifiants n’appartient pas à l’utilisateur, rien n’est modifié (404).
+- **BR-72 Filtres enregistrés.** Un filtre enregistré appartient à un compte et à un périmètre (`applications`) ; il n’est visible que par son propriétaire. Il stocke une chaîne de critères, sans données personnelles.
+- **BR-73 CV rattaché.** Une candidature peut référencer un CV (document de type `CV`) du même compte. Un autre type ou un document d’un autre compte est refusé ; la suppression du document détache le lien (`SET NULL`).
+- **BR-74 Dates de reprise et d’échéance.** Un contact peut porter une date « reprendre contact le » et une offre une « date limite de candidature » (dates sans heure). Elles alimentent l’agenda.
+- **BR-75 Doublons d’offres.** Une offre au même intitulé dans la même entreprise est signalée comme doublon probable, sans blocage (BR-11).
+- **BR-76 Fusion d’entreprises.** Deux fiches du même compte peuvent être fusionnées : candidatures (recruteuse et cliente finale), contacts, offres, activités et tâches passent à la fiche conservée, puis l’autre est supprimée, dans une transaction. La fusion est refusée si la fiche à supprimer a un logo. Elle exige une confirmation explicite. Les doublons probables sont des noms identiques une fois normalisés (casse, accents, ponctuation, SAS/SARL/etc. ignorés).
+- **BR-77 Relations d’une entreprise.** La fiche affiche le nombre de candidatures, contacts et offres rattachés.
 
 ## 13. Sécurité et données externes
 
@@ -129,8 +141,8 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 
 Décision utilisateur du 2026-11-30 (révise D-12). Détails techniques dans `ARCHITECTURE.md`, section 16.
 
-- **BR-63 Source de vérité.** PostgreSQL est la seule source de vérité. L'index Elasticsearch est dérivé : il peut être supprimé puis reconstruit à partir de la base sans perte.
+- **BR-63 Source de vérité.** MariaDB est la seule source de vérité. L'index Elasticsearch est dérivé : il peut être supprimé puis reconstruit à partir de la base sans perte.
 - **BR-64 Isolation dans l'index.** Chaque requête Elasticsearch contient un filtre `owner_id` ajouté côté serveur. Le client ne fournit jamais ce filtre. Un test vérifie qu'une recherche ne renvoie jamais une candidature d'un autre utilisateur.
-- **BR-65 Synchronisation.** Après le commit PostgreSQL, le document est indexé ou mis à jour. Un échec d'indexation est journalisé (sans contenu, BR-62) et n'annule pas l'écriture métier. La réindexation complète est prévue par une commande dédiée.
-- **BR-66 Dégradation.** Si Elasticsearch est indisponible, la recherche textuelle répond `503` avec un Problem Details en français. Le reste de l'application (listes, Kanban, fiches) continue de fonctionner, car les listes et filtres restent calculés par PostgreSQL.
+- **BR-65 Synchronisation.** Après le commit en base, le document est indexé ou mis à jour. Un échec d'indexation est journalisé (sans contenu, BR-62) et n'annule pas l'écriture métier. La réindexation complète est prévue par une commande dédiée.
+- **BR-66 Dégradation.** Si Elasticsearch est indisponible, la recherche textuelle répond `503` avec un Problem Details en français. Le reste de l'application (listes, Kanban, fiches) continue de fonctionner, car les listes et filtres restent calculés par MariaDB.
 - **BR-67 Langue française.** La recherche utilise un analyseur français : minuscules, élisions, mots vides français, racinisation française, repli des accents. Une recherche « ecole » trouve « école » ; une recherche « développeurs » trouve « développeur ».

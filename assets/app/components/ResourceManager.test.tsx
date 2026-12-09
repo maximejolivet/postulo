@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetCsrfToken } from '../api';
 import { ResourceManager } from './ResourceManager';
@@ -15,6 +16,7 @@ function json(status: number, body: unknown): Response {
 
 function renderManager() {
   return render(
+    <MemoryRouter>
     <ResourceManager<Item>
       title="Entreprises"
       endpoint="/api/companies"
@@ -22,7 +24,8 @@ function renderManager() {
       emptyText="Vide"
       columns={[{ label: 'Nom', render: (item) => item.name }]}
       fields={[{ name: 'name', label: 'Nom', required: true }]}
-    />,
+    />
+    </MemoryRouter>,
   );
 }
 
@@ -40,7 +43,8 @@ describe('ResourceManager', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Nouveau' }));
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    expect(await screen.findByText('Le champ « Nom » est obligatoire.')).toBeInTheDocument();
+    // Le message d'erreur et l'annonce partagent le même texte : deux nœuds attendus.
+    expect((await screen.findAllByText('Le champ « Nom » est obligatoire.')).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Nom (obligatoire)')).toHaveAttribute('aria-invalid', 'true');
     expect(fetchSpy.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
   });
@@ -62,8 +66,8 @@ describe('ResourceManager', () => {
     await userEvent.type(screen.getByLabelText('Nom (obligatoire)'), 'Acme');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    await waitFor(() => expect(screen.getByText('Ce nom est déjà utilisé.')).toBeInTheDocument());
-    expect(screen.getByRole('alert')).toHaveTextContent('Données invalides.');
+    await waitFor(() => expect(screen.getAllByText('Ce nom est déjà utilisé.').length).toBeGreaterThan(0));
+    expect(screen.getAllByRole('alert').some((node) => node.textContent?.includes('Données invalides.'))).toBe(true);
   });
 
   it('demande une confirmation avant de supprimer', async () => {

@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/** Reconstruit l'index de recherche à partir de PostgreSQL (BR-63, BR-65, US-129). */
+/** Reconstruit l'index de recherche à partir de MariaDB (BR-63, BR-65, US-129). */
 #[AsCommand(name: 'app:search:reindex', description: 'Reconstruit l\'index de recherche des candidatures à partir de la base.')]
 final class ReindexApplicationsCommand extends Command
 {

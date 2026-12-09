@@ -24,8 +24,8 @@ class Contact
     private User $owner;
 
     #[ORM\ManyToOne(targetEntity: Company::class)]
-    #[ORM\JoinColumn(name: 'company_id', nullable: true, onDelete: 'SET NULL')]
-    private ?Company $company = null;
+    #[ORM\JoinColumn(name: 'company_id', nullable: false, onDelete: 'RESTRICT')]
+    private Company $company;
 
     #[ORM\Column(length: 120, nullable: true)]
     private ?string $firstName = null;
@@ -54,16 +54,21 @@ class Contact
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
 
-    public function __construct(User $owner, string $lastName)
+    /** Date à laquelle reprendre contact (facultative, alimente l'agenda). */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $recontactOn = null;
+
+    public function __construct(User $owner, Company $company, string $lastName)
     {
         $this->owner = $owner;
+        $this->company = $company;
         $this->lastName = trim($lastName);
         $this->createdAt = $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
     public function getId(): ?string { return $this->id; }
     public function getOwner(): User { return $this->owner; }
-    public function getCompany(): ?Company { return $this->company; }
+    public function getCompany(): Company { return $this->company; }
     public function getFirstName(): ?string { return $this->firstName; }
     public function getLastName(): string { return $this->lastName; }
     public function getJobTitle(): ?string { return $this->jobTitle; }
@@ -73,13 +78,20 @@ class Contact
     public function getNotes(): ?string { return $this->notes; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
+    public function getRecontactOn(): ?\DateTimeImmutable { return $this->recontactOn; }
+
+    public function setRecontactOn(?\DateTimeImmutable $date, \DateTimeImmutable $now): void
+    {
+        $this->recontactOn = $date;
+        $this->updatedAt = $now;
+    }
 
     public function getDisplayName(): string
     {
         return trim(($this->firstName ?? '').' '.$this->lastName);
     }
 
-    public function update(string $lastName, ?string $firstName, ?Company $company, ?string $jobTitle, ?string $email, ?string $phone, ?string $linkedinUrl, ?string $notes): void
+    public function update(string $lastName, ?string $firstName, Company $company, ?string $jobTitle, ?string $email, ?string $phone, ?string $linkedinUrl, ?string $notes): void
     {
         $this->lastName = trim($lastName);
         $this->firstName = $this->nullIfBlank($firstName);

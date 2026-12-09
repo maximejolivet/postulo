@@ -9,7 +9,7 @@ Statut : **proposition de phase 0**. Ce document fixe les principes, les tokens 
 3. **Accessible par défaut** : WCAG 2.2 AA, clavier et lecteur d'écran traités comme des cas nominaux, pas comme des options.
 4. **Sobre** : pas de bibliothèque de graphiques ni d'animation superflue (YAGNI).
 
-Base technique : Tailwind CSS et shadcn/ui (composants copiés dans le dépôt, donc modifiables), tokens définis en variables CSS.
+Base technique : Tailwind CSS 4 et le gabarit TailAdmin React (MIT). Les composants sont repris dans `assets/components/ui/` et adaptés ; il n'y a pas de bibliothèque de composants externe. Palette, typographie et alias de rôles (`bg-card`, `text-muted-foreground`…) sont dans `assets/app/styles.css`.
 
 ## 2. Accessibilité (règles obligatoires)
 
@@ -54,8 +54,8 @@ Les couleurs sont définies comme variables CSS sur `:root` (et redéfinies en m
 | `--color-text` | texte principal | `#1A1D23` | `#E8EAEE` |
 | `--color-text-muted` | texte secondaire (≥ 4,5:1) | `#4B5263` | `#A7AFBE` |
 | `--color-border` | bordures d'interface (≥ 3:1) | `#8A90A0` | `#5C6375` |
-| `--color-focus` | anneau de focus | `#1F5FBF` | `#7AA7FF` |
-| `--color-accent` | action principale | `#1F5FBF` | `#7AA7FF` |
+| `--color-focus` | anneau de focus | `#0F766E` | `#5EEAD4` |
+| `--color-accent` | action principale (marque sarcelle) | `#0F766E` (texte sur fond clair : `#115E59`) | `#14B8A6` (texte : `#042F2E` sur bouton) |
 | `--color-danger` | erreur, retard, suppression | `#B42318` | `#FF8A80` |
 | `--color-success` | succès, embauche | `#067647` | `#6CE9A6` |
 | `--color-warning` | à relancer, attention | `#8A4B00` | `#FFC872` |
@@ -151,31 +151,34 @@ Les maquettes ne sont pas incluses dans cette phase 0. Elles sont nécessaires a
 
 Décision attendue : `[À VALIDER]` D-18.
 
-## 10. Réalisation (shadcn/ui + Tailwind CSS 4)
+## 10. Réalisation (gabarit TailAdmin React + Tailwind CSS 4)
 
-Statut : **implémenté** (2026-11-30). Composants dans `assets/components/ui/` (code local, modifiable), tokens dans `assets/app/styles.css`, alias `@/` vers `assets/`.
+Statut : **en place**. Astryx a été retiré : les composants sont ceux du gabarit TailAdmin React, repris dans `assets/components/ui/` (Button, ToggleButton, SegmentedControl, Heading, Text, Card, Badge, Avatar, EmptyState, TextInput, TextArea, Selector, CheckboxGroup, CheckboxInput, DateInput, DateTimeInput, FileInput, Drawer, Dialog, DropdownMenu, Table). Le code est dans le dépôt : on le modifie directement.
 
-**Direction** : un dossier de travail. Papier gris-bleu froid, encre marine, sérif pour les titres et une seule couleur de signal.
+**Direction** : palette TailAdmin (brand `#465FFF`, gris de la palette Tailwind), coins de 10 à 12 px, ombres `theme-xs` à `theme-lg`, police Outfit. Le mode sombre est piloté par la classe `.dark` posée sur `<html>` (`assets/lib/theme.ts`), selon le réglage utilisateur ou le système.
 
 | Rôle | Clair | Sombre |
 |---|---|---|
-| Fond | `#EEF1F4` | `#0E1623` |
-| Texte | `#14213D` | `#E6ECF3` |
-| Action principale | `#1D3A5F` | `#9CC0E8` |
-| Signal (retard, relance due) | `#A8351A` | `#FF8F70` |
-| Succès / attention | `#1E6F5C` / `#7A5C0E` | `#6CCFB0` / `#E7C15C` |
+| Fond de page | `#F9FAFB` | `#101828` |
+| Carte | `#FFFFFF` | `#1D2939` |
+| Texte principal | `#1D2939` | `#F2F4F7` |
+| Texte secondaire | `#667085` | `#98A2B3` |
+| Action principale | `#465FFF` (survol `#3641F5`) | `#465FFF` |
+| Erreur | `#D92D20` | `#F04438` |
+| Attention | `#B54708` | `#FDB022` |
+| Succès | `#067647` | `#75E0A7` |
+| Bordure de contrôle | `#667085` | `#98A2B3` |
 
-Contrastes texte calculés : au moins 5,3:1 sur fond clair et 8,1:1 sur fond sombre (WCAG 1.4.3 respecté).
+Contrastes calculés (WCAG 2.2) : texte principal et secondaire, action principale, erreur, attention et succès atteignent au moins 4,5:1 sur leur fond. Les bordures de contrôle (champs, liste de choix) atteignent 3:1 au minimum, comme l'exige le critère 1.4.11. Les bordures décoratives (cartes, séparateurs) ne portent pas d'information et ne sont pas soumises à ce seuil.
 
-**Typographie** : Atkinson Hyperlegible (interface, dessinée pour la lisibilité) et Newsreader (titres, éditorial). Auto-hébergées via `@fontsource` (la CSP interdit les polices externes). Échelle : corps 16 px, titres 36 / 22 / 17 px.
+**Typographie** : Outfit, auto-hébergée via `@fontsource-variable/outfit` (la CSP interdit les polices externes). Repli : `system-ui, sans-serif`.
 
-**Teintes de catégorie** : sarcelle (ouverte), ochre (en pause), olive (gagnée), prune (perdue), et sable-bleu pour les graphiques. Chaque teinte est doublée d'un libellé et atteint au moins 4,5:1 sur le fond, en clair comme en sombre.
+**Teintes de statut** : les étiquettes (`Badge`) utilisent les teintes Tailwind (bleu, vert, rose, jaune, sarcelle, violet, rouge, cyan, orange, gris). Chaque étiquette porte un libellé : la couleur n'est jamais le seul signal.
 
 **Règles appliquées**
 - Une information d'état porte toujours un libellé (badge texte), jamais la couleur seule.
-- Le signal chaud est réservé aux retards et aux relances dues.
-- Pas d'ombres, rayon unique de 6 px, bordures fines.
-- Le premier écran est « Aujourd’hui » (relances et entretiens), puis les chiffres avec leurs dénominateurs.
+- Les éléments désactivés restent focusables (`aria-disabled`) et sont annoncés.
+- Échap ferme les panneaux et les menus ; le focus entre dans le panneau à l'ouverture et revient au déclencheur.
 - Le mouvement est réduit si l'utilisateur le demande (`prefers-reduced-motion`).
 
-**Limite connue** : le réglage utilisateur du thème (BR-03) n'a pas encore d'interface ; le mode sombre suit le système ou l'attribut `data-theme`.
+**Limite connue** : les graphiques (Recharts) gardent des couleurs de variables CSS ; leur contraste n'a pas été mesuré séparément.

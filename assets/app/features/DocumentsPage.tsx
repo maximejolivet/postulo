@@ -1,32 +1,30 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { ApiError, apiRequest } from '../api';
-import { Field } from '../components/Field';
-import type { ApplicationSummary, JobOffer, Page } from '../types';
-import { Select } from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
+import type { ApplicationSummary, DocumentItem, JobOffer, Page } from '../types';
+import { Selector } from '@/components/ui/fields';
+import { FileInput } from '@/components/ui/fields';
+import { TextInput } from '@/components/ui/fields';
 import { Button } from '@/components/ui/button';
+import { Heading } from '@/components/ui/typography';
+import { Text } from '@/components/ui/typography';
+import { Card } from '@/components/ui/surfaces';
+import { Download, Eye, Trash2 } from 'lucide-react';
+import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
+import { label as typeLabel } from '../referential';
+import { PropertyList, SidePanel } from '@/components/admin/side-panel';
 
+import { formatDate } from '@/lib/dates';
 const DOCUMENT_TYPES = ['CV', 'lettre de motivation', 'offre', 'test', 'autre'] as const;
 const ACCEPTED = '.pdf,.docx,.png,.jpg,.jpeg';
 
-interface DocumentItem {
-  id: string;
-  type: string;
-  label: string;
-  originalName: string;
-  sizeBytes: number;
-  mimeType: string;
-  uploadedAt: string;
-  application: { id: string; title: string } | null;
-  jobOffer: { id: string; title: string } | null;
-}
-
-function formatSize(bytes: number): string {
+export function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
 }
 
 /** Bibliothèque de documents (UC-16) : téléversement contrôlé, téléchargement réservé au propriétaire. */
 export function DocumentsPage() {
+  const [view, setView] = usePersistedView<'cards' | 'list'>('postulo.view.documents', 'list', ['cards', 'list']);
+  const [selectedDoc, setSelectedDoc] = useState<DocumentItem | null>(null);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [applications, setApplications] = useState<ApplicationSummary[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -98,7 +96,7 @@ export function DocumentsPage() {
 
   return (
     <section className="grid gap-6" aria-labelledby="titre-documents">
-      <h1 id="titre-documents">Documents</h1>
+      <div id="titre-documents"><Heading level={1}>Documents</Heading></div>
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -108,93 +106,109 @@ export function DocumentsPage() {
         </p>
       )}
 
-      <form className="grid gap-3 rounded-lg border border-border bg-card p-5" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
-        <h2 id="titre-televersement">Téléverser un document</h2>
-        <p className="text-xs text-muted-foreground">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</p>
-        <Field label="Fichier (obligatoire)" error={errors.file}>
-          {({ id, describedBy, invalid }) => (
-            <Input id={id} type="file" accept={ACCEPTED} aria-describedby={describedBy} aria-invalid={invalid} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          )}
-        </Field>
-        <Field label="Type">
-          {({ id, describedBy }) => (
-            <Select id={id} value={type} aria-describedby={describedBy} onChange={(e) => setType(e.target.value)}>
-              {DOCUMENT_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Libellé (facultatif)">
-          {({ id, describedBy }) => <Input id={id} value={label} aria-describedby={describedBy} onChange={(e) => setLabel(e.target.value)} />}
-        </Field>
-        <Field label="Candidature (facultative)">
-          {({ id, describedBy }) => (
-            <Select id={id} value={applicationId} aria-describedby={describedBy} onChange={(e) => setApplicationId(e.target.value)}>
-              <option value="">Aucune (bibliothèque)</option>
-              {applications.map((application) => (
-                <option key={application.id} value={application.id}>
-                  {application.title} — {application.company.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Offre d’emploi (facultative)">
-          {({ id, describedBy }) => (
-            <Select id={id} value={jobOfferId} aria-describedby={describedBy} onChange={(e) => setJobOfferId(e.target.value)}>
-              <option value="">Aucune</option>
-              {offers.map((offer) => (
-                <option key={offer.id} value={offer.id}>
-                  {offer.title} — {offer.company.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+      <Card><form className="grid gap-3" onSubmit={upload} noValidate aria-labelledby="titre-televersement">
+        <div id="titre-televersement"><Heading level={2}>Téléverser un document</Heading></div>
+        <Text tone="secondary">PDF, DOCX, PNG ou JPEG, 10 Mo maximum. Le type réel du fichier est vérifié.</Text>
+        <FileInput
+          label="Fichier (obligatoire)"
+          accept={ACCEPTED}
+          value={file}
+          onChange={(next) => setFile(Array.isArray(next) ? (next[0] ?? null) : next)}
+          error={errors.file}
+        />
+        <Selector
+          label="Type"
+          options={DOCUMENT_TYPES.map((value) => ({ value, label: typeLabel(value) }))}
+          value={type || undefined}
+          onChange={(v) => setType((v ?? ''))}
+        />
+        <TextInput label="Libellé (facultatif)" value={label} onChange={setLabel} />
+        <Selector
+          label="Candidature (facultative)"
+          options={applications.map((application) => ({ value: application.id, label: `${application.title} — ${application.company.name}` }))}
+          placeholder="Aucune (bibliothèque)"
+          value={applicationId || null}
+          onChange={(v) => setApplicationId((v ?? ''))}
+        />
+        <Selector
+          label="Offre d’emploi (facultative)"
+          options={offers.map((offer) => ({ value: offer.id, label: `${offer.title} — ${offer.company.name}` }))}
+          placeholder="Aucune"
+          value={jobOfferId || null}
+          onChange={(v) => setJobOfferId((v ?? ''))}
+        />
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit">Téléverser</Button>
+          <Button type="submit" variant="primary" label="Téléverser" />
         </div>
-      </form>
+      </form></Card>
 
+      {documents.length > 0 && (
+        <ViewSwitch
+          label="Affichage"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'cards', label: 'Cartes' },
+            { value: 'list', label: 'Liste' },
+          ]}
+        />
+      )}
       {documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucun document pour le moment.</p>
+        <Text tone="secondary">Aucun document pour le moment.</Text>
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className={view === 'cards' ? 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3' : 'divide-y divide-border border-y border-border'} aria-label="Documents">
           {documents.map((doc) => (
-            <li key={doc.id} className="grid gap-1 py-3 text-sm">
+            <li key={doc.id} className={view === 'cards' ? 'grid h-full content-start gap-3 rounded-sm border border-border bg-card p-5 text-sm' : 'grid gap-1 py-3 text-sm'}>
+              {view === 'cards' && (
+                <Button type="button" variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setSelectedDoc(doc)} aria-haspopup="dialog" label={`Voir ${doc.label}`} />
+              )}
               <p>
                 <strong>{doc.label}</strong><span className="text-muted-foreground">{doc.type}</span><span className="tabular-nums text-muted-foreground">{formatSize(doc.sizeBytes)}</span>
                 {doc.application && <a href={`/candidatures/${doc.application.id}`} className="underline-offset-4 hover:underline">{doc.application.title}</a>}
                 {doc.jobOffer && <span className="text-muted-foreground">Offre : {doc.jobOffer.title}</span>}
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <a className="inline-flex h-10 items-center rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-accent" href={`/api/documents/${doc.id}/download`}>
-                  Télécharger <span className="sr-only">{doc.label}</span>
-                </a>
+                <Button variant="ghost" isIconOnly icon={<Download aria-hidden="true" />} href={`/api/documents/${doc.id}/download`} label={`Télécharger ${doc.label}`} />
                 {confirmId === doc.id ? (
                   <span className="flex flex-wrap items-center gap-2 text-sm">
                     <span>Supprimer définitivement ?</span>
-                    <Button type="button" variant="destructive" onClick={() => void remove(doc.id)}>
-                      Supprimer
-                    </Button>
-                    <Button type="button" variant="outline" onClick={() => setConfirmId(null)}>
-                      Annuler
-                    </Button>
+                    <Button type="button" variant="destructive" onClick={() => void remove(doc.id)} label="Supprimer" />
+                    <Button type="button" variant="secondary" onClick={() => setConfirmId(null)} label="Annuler" />
                   </span>
                 ) : (
-                  <Button type="button" variant="outline" onClick={() => setConfirmId(doc.id)}>
-                    Supprimer <span className="sr-only">{doc.label}</span>
-                  </Button>
+                  <Button type="button" variant="ghost" isIconOnly icon={<Trash2 aria-hidden="true" />} onClick={() => setConfirmId(doc.id)} label={`Supprimer ${doc.label}`} />
                 )}
               </div>
             </li>
           ))}
         </ul>
       )}
-    </section>
+          <SidePanel
+        open={selectedDoc !== null}
+        onClose={() => setSelectedDoc(null)}
+        title={selectedDoc?.label ?? ''}
+        description={selectedDoc ? selectedDoc.originalName : undefined}
+        footer={
+          selectedDoc ? (
+            <Button variant="primary" href={`/api/documents/${selectedDoc.id}/download`} label="Télécharger" />
+          ) : undefined
+        }
+      >
+        {selectedDoc && (
+          <PropertyList
+            items={[
+              { label: 'Type', value: selectedDoc.type },
+              { label: 'Fichier', value: selectedDoc.originalName },
+              { label: 'Taille', value: formatSize(selectedDoc.sizeBytes) },
+              { label: 'Format', value: selectedDoc.mimeType },
+              { label: 'Ajouté le', value: formatDate(selectedDoc.uploadedAt) },
+              { label: 'Candidature', value: selectedDoc.application ? <a href={`/candidatures/${selectedDoc.application.id}`} className="underline-offset-4 hover:underline">{selectedDoc.application.title}</a> : '—' },
+              { label: 'Offre', value: selectedDoc.jobOffer?.title ?? '—' },
+            ]}
+          />
+        )}
+      </SidePanel>
+</section>
   );
 }
 

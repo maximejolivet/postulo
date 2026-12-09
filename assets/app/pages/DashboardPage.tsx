@@ -72,7 +72,16 @@ export function DashboardPage({ displayName }: { displayName: string }) {
         />
       </header>
 
-      <TodoPanel agenda={agenda} error={agendaError} onRetry={loadAgenda} now={new Date()} />
+      <TodoPanel
+        agenda={agenda}
+        error={agendaError}
+        onRetry={loadAgenda}
+        onChanged={() => {
+          loadAgenda();
+          loadDashboard();
+        }}
+        now={new Date()}
+      />
 
       {data && <ActionsPanel actions={data.actions} />}
 

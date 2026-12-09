@@ -8,6 +8,7 @@ import { Heading } from '@/components/ui/typography';
 import { Text } from '@/components/ui/typography';
 import { apiRequest } from '../api';
 import type { Company } from '../types';
+import { formatDateTime } from '@/lib/dates';
 
 export const LOGO_ACCEPT = 'image/png,image/jpeg,image/webp';
 
@@ -151,10 +152,18 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
           <Text tone="secondary">Chargement…</Text>
         ) : (
           <div className="grid gap-4 text-sm">
+            <p className="text-gray-700 dark:text-gray-300">
+              Dernier échange : {relations.lastExchangeAt ? formatDateTime(relations.lastExchangeAt) : 'aucun'}
+            </p>
             <RelationGroup
-              title="Candidatures"
-              empty="Aucune candidature."
-              links={relations.applications.map((a) => ({ to: `/candidatures/${a.id}`, label: a.title, suffix: a.role }))}
+              title="Candidatures actives"
+              empty="Aucune candidature active."
+              links={relations.applications.filter((a) => !a.closed).map((a) => ({ to: `/candidatures/${a.id}`, label: a.title, suffix: a.role }))}
+            />
+            <RelationGroup
+              title="Candidatures closes"
+              empty="Aucune candidature close."
+              links={relations.applications.filter((a) => a.closed).map((a) => ({ to: `/candidatures/${a.id}`, label: a.title, suffix: a.role }))}
             />
             <RelationGroup
               title="Contacts"

@@ -243,7 +243,16 @@ Les décisions sont suivies dans ce tableau (identifiants `DEC-NNN`). Le détail
 | `notes` | text, analyseur français | notes de la candidature et activités texte |
 | `updated_at` | date | pour la réindexation incrémentale |
 
-Index à étendre en Phase 2 aux entreprises et contacts (recherche globale, P1), selon le même modèle.
+### 16.2 bis Index `companies` et `contacts` (recherche globale, UC-22, Phase 3)
+
+Décision : entreprises et contacts sont indexés dans Elasticsearch, selon le même modèle que `applications`. Chaque document porte `owner_id` (filtre obligatoire, BR-01 et BR-64). Les champs suivants sont indexés en texte avec `francais_recherche` :
+
+| Index | Champs texte | Autres champs |
+|---|---|---|
+| `companies` | `name`, `sector`, `location`, `notes` | `id`, `owner_id`, `type` (keyword), `updated_at` |
+| `contacts` | `full_name`, `job_title`, `company_name`, `notes` | `id`, `owner_id`, `updated_at` |
+
+La synchronisation, la réindexation et les tests suivent les sections 16.5 à 16.8, étendus à ces deux index. La recherche globale interroge les trois index en une requête, avec un résultat groupé par type. Le `multi_match` et le filtre `owner_id` restent identiques.
 
 ### 16.3 Analyseur français
 
@@ -268,6 +277,8 @@ Le même analyseur s'applique à l'indexation et à la requête. Les tests de ma
 
 - Écriture : après commit MariaDB, indexation synchrone du document (pas de file de messages, conforme à CLAUDE.md). Un échec est journalisé et n'annule pas l'écriture (BR-65).
 - Suppression : suppression du document après commit, en même temps que la suppression définitive (BR-49).
+- Entreprises et contacts : indexés par des écouteurs Doctrine (création, modification, suppression), ce qui couvre aussi l'import CSV. La fusion d'entreprises, qui déplace les contacts en DQL, réindexe explicitement l'entreprise conservée. Renommer une entreprise réindexe ses contacts.
+- Réindexation complète : `app:search:reindex` reconstruit les index des candidatures, des entreprises et de leurs contacts.
 - Réindexation complète : commande dédiée prévue en Phase 2 (nom à fixer lors de l'implémentation), qui reconstruit l'index à partir de MariaDB. Elle est lancée manuellement ; aucune réindexation automatique n'est planifiée au MVP.
 
 ### 16.6 Exploitation et sécurité

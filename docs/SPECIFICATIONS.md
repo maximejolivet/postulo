@@ -198,6 +198,45 @@ Critères :
 - Supprimer le compte après confirmation forte (saisie d'un texte de confirmation) ; toutes les données et fichiers sont supprimés.
 - Le texte de la page précise que la suppression est irréversible.
 
+### UC-20 Relances dues sur le tableau de bord (P1, Phase 3)
+
+Critères :
+- En tête du tableau de bord, le panneau « À traiter » liste les relances en retard, puis les tâches du jour et des 7 prochains jours (BR-57). La séparation stricte « dues » / « en retard » du BR-57 reste à faire (US-213).
+- Chaque ligne affiche la candidature, l'entreprise, l'échéance et permet de marquer la tâche faite sans quitter la page.
+- Marquer une relance faite la retire de la liste et met à jour les compteurs (BR-28).
+- Liste vide : message « Aucune relance due aujourd'hui ».
+
+### UC-21 Prochaine action sur la fiche candidature (P1, Phase 3)
+
+Critères :
+- En haut de la fiche, la prochaine action : la tâche à faire, l'entretien ou le test non terminé le plus proche, avec son échéance.
+- Si une tâche est en retard, elle est signalée en premier, par un libellé textuel (pas seulement par la couleur).
+- S'il n'existe aucune action à venir, la fiche affiche « Aucune action planifiée ». La proposition de créer une tâche depuis la fiche dépend de l'interface de tâches, pas encore livrée.
+
+### UC-22 Recherche globale (P1, Phase 3 ; candidatures déjà en Phase 2)
+
+Critères :
+- Raccourci Ctrl/Cmd + K, ou bouton équivalent, ouvre une recherche unique sur candidatures, entreprises et contacts.
+- Les résultats sont groupés par type ; chaque résultat ouvre la fiche correspondante au clavier.
+- Les résultats ne contiennent que les données de l'utilisateur connecté (BR-01).
+- Si la recherche est indisponible, le message de BR-66 s'applique et le reste de l'application reste utilisable.
+- Décision : entreprises et contacts sont indexés dans Elasticsearch, comme les candidatures. L'index couvre donc trois types, avec isolation par `owner_id` (BR-01). Cette extension doit être reportée dans ARCHITECTURE.md, section 16, qui ne décrit aujourd'hui que l'index `applications`.
+
+### UC-23 Fiche entreprise (P2, Phase 2)
+
+Critères :
+- La fiche affiche le type, le site, la localisation et les notes de l'entreprise (BR-04).
+- Elle liste les candidatures de l'entreprise (actives et closes, séparées), ses contacts et son dernier échange.
+- La suppression reste soumise à UC-02 (BR-07).
+
+### UC-24 Modèles de messages (P2, Phase 4)
+
+Critères :
+- Une bibliothèque de modèles (relance, remerciement après entretien) avec variables, par exemple `{entreprise}`, `{poste}`, `{interlocuteur}`.
+- L'aperçu remplit les variables à partir de la candidature choisie ; une variable absente est signalée, pas remplacée par une chaîne vide.
+- Le texte est copié dans le presse-papiers. Aucun envoi automatique (CLAUDE.md : aucune action externe sans validation).
+- Les modèles sont propres à l'utilisateur.
+
 ## 5. Parcours prioritaires
 
 Scénarios obligatoires à couvrir par les tests (CLAUDE.md, « Tests et critères de qualité ») :

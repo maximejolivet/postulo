@@ -234,7 +234,7 @@ final class ApplicationApiTest extends ApiTestCase
     public function testSearchUnavailableReturns503WhileWritesStillWork(): void
     {
         $this->connectWithCompany('ada@example.test');
-        $index = static::getContainer()->get(\App\Recruitment\Search\InMemoryApplicationSearchIndex::class);
+        $index = static::getContainer()->get(\App\Recruitment\Search\InMemoryApplicationIndex::class);
         $index->setUnavailable(true);
 
         $search = $this->api('GET', '/api/applications?q=test');

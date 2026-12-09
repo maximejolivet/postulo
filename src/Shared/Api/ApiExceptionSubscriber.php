@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Api;
 
-use App\Recruitment\Search\SearchUnavailable;
+use App\Shared\Search\SearchUnavailable;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;

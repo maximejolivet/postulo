@@ -45,9 +45,11 @@ export interface Company {
   updatedAt: string;
   /** Présent sur la fiche entreprise uniquement. */
   relations?: {
-    applications: { id: string; title: string; role: 'recruteuse' | 'client final' }[];
+    applications: { id: string; title: string; role: 'recruteuse' | 'client final'; closed: boolean }[];
     contacts: { id: string; displayName: string }[];
     offers: { id: string; title: string }[];
+    /** Instant ISO du dernier échange hors notes, ou null. */
+    lastExchangeAt: string | null;
   };
 }
 

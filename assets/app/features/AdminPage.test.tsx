@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminPage } from './AdminPage';
 import { apiRequest } from '../api';
@@ -93,24 +93,12 @@ describe('AdminPage (back office)', () => {
     );
   });
 
-  it('n’active l’enregistrement du mot de passe qu’à partir de 12 caractères', async () => {
+  it('n’expose aucune réinitialisation du mot de passe d’un autre compte (BR-01)', async () => {
     mockApi();
     render(<AdminPage />);
     await screen.findByText('Ada Lovelace');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Réinitialiser le mot de passe de ada@example.test' }));
-    const save = screen.getByRole('button', { name: 'Enregistrer' });
-    const field = screen.getByLabelText('Nouveau mot de passe');
-    // Le bouton désactivé reste focusable (aria-disabled), comme dans le reste de l'interface.
-    expect(save).toHaveAttribute('aria-disabled', 'true');
-
-    fireEvent.change(field, { target: { value: 'court' } });
-    expect(save).toHaveAttribute('aria-disabled', 'true');
-    fireEvent.click(save);
-    expect(vi.mocked(apiRequest).mock.calls.some(([url]) => String(url).includes('/password'))).toBe(false);
-
-    fireEvent.change(field, { target: { value: 'mot-de-passe-12' } });
-    expect(save).not.toHaveAttribute('aria-disabled', 'true');
-    expect(within(screen.getByRole('table')).getAllByRole('row').length).toBeGreaterThan(1);
+    expect(screen.queryByRole('button', { name: /Réinitialiser le mot de passe/ })).toBeNull();
+    expect(screen.queryByLabelText('Nouveau mot de passe')).toBeNull();
   });
 });

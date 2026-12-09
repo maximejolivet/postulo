@@ -64,20 +64,15 @@ final class AdminApiTest extends ApiTestCase
         self::assertCount(14, $this->api('GET', '/api/pipeline-stages')['data'], 'pipeline initial créé');
     }
 
-    public function testAdminResetsPasswordAndDeletesOtherAccountsOnly(): void
+    public function testAdminCannotSetOtherUsersPasswordAndDeletesOtherAccountsOnly(): void
     {
         $ada = $this->createUser('ada@example.test');
         $admin = $this->admin();
         $this->loginAs($admin);
 
-        self::assertSame(422, $this->api('PUT', '/api/admin/accounts/'.$ada->getId().'/password', ['password' => 'trop-court'])['status']);
-        self::assertSame(204, $this->api('PUT', '/api/admin/accounts/'.$ada->getId().'/password', ['password' => 'nouveau-mot-de-passe-1'])['status']);
+        // BR-02 : pas de réinitialisation du mot de passe d'un autre compte depuis le web (CLI app:user:password uniquement).
+        self::assertSame(404, $this->api('PUT', '/api/admin/accounts/'.$ada->getId().'/password', ['password' => 'nouveau-mot-de-passe-1'])['status']);
 
-        $this->client->request('POST', '/api/logout', server: ['HTTP_X_CSRF_TOKEN' => $this->csrfToken]);
-        $this->loginAs($ada, 'nouveau-mot-de-passe-1');
-        self::assertSame(200, $this->api('GET', '/api/me')['status'], 'l’utilisateur peut se connecter avec le nouveau mot de passe');
-
-        $this->loginAs($admin);
         self::assertSame(422, $this->api('DELETE', '/api/admin/accounts/'.$admin->getId(), ['confirm' => true])['status'], 'pas d’auto-suppression');
         self::assertSame(422, $this->api('DELETE', '/api/admin/accounts/'.$ada->getId(), [])['status'], 'confirmation requise');
         self::assertSame(204, $this->api('DELETE', '/api/admin/accounts/'.$ada->getId(), ['confirm' => true])['status']);

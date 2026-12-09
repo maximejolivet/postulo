@@ -162,6 +162,31 @@ final class CompanyApiTest extends ApiTestCase
     }
 
     /** PNG 1×1 valide (le type est détecté sur le contenu, pas sur le nom). */
+    public function testCompanyShowGivesLastExchangeWithoutNotesAndApplicationState(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $app = $this->createApplication('Développeur', 'À contacter', null, 'Initech');
+        $companyId = Scalar::string(Json::arr($app['company'])['id']);
+        $path = '/api/applications/'.Scalar::string($app['id']).'/activities';
+        $this->api('POST', $path, ['type' => 'appel', 'occurredAt' => '2026-11-20T09:00:00+01:00', 'content' => 'Échange']);
+        $this->api('POST', $path, ['type' => 'note', 'occurredAt' => '2026-12-01T09:00:00+01:00', 'content' => 'Simple note']);
+
+        $relations = Json::arr($this->api('GET', '/api/companies/'.$companyId)['data']['relations']);
+
+        self::assertSame('2026-11-20T08:00:00+00:00', $relations['lastExchangeAt'], 'les notes ne comptent pas comme échange');
+        self::assertFalse(Json::arr(Json::arr($relations['applications'])[0])['closed']);
+    }
+
+    public function testCompanyWithoutExchangeHasNullLastExchange(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $company = $this->api('POST', '/api/companies', ['name' => 'Silencieuse', 'type' => 'autre'])['data'];
+
+        $relations = Json::arr($this->api('GET', '/api/companies/'.Scalar::string($company['id']))['data']['relations']);
+
+        self::assertNull($relations['lastExchangeAt']);
+    }
+
     private function pngBytes(): string
     {
         return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');

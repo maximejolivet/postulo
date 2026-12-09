@@ -9,6 +9,8 @@ const END_OF_COLUMN = Number.MAX_SAFE_INTEGER;
 import type { Activity, ApplicationDetail, HistoryEntry, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
 import { ApplicationFollowUps } from './ApplicationFollowUps';
+import { NextActionCard } from './NextActionCard';
+import { MessageTemplatePanel } from './MessageTemplates';
 import { CompensationSection } from './CompensationSection';
 import { TextArea } from '@/components/ui/fields';
 import { Selector } from '@/components/ui/fields';
@@ -31,6 +33,7 @@ export function ApplicationDetailPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [editing, setEditing] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [closingStageId, setClosingStageId] = useState<string | null>(null);
   const [closingReason, setClosingReason] = useState<string>(CLOSING_REASONS[0]);
@@ -44,6 +47,7 @@ export function ApplicationDetailPage() {
         apiRequest<Stage[]>('/api/pipeline-stages'),
       ]);
       setApplication(detail);
+      setRevision((current) => current + 1);
       setHistory(timeline);
       setActivities(acts);
       setStages(stageList.filter((stage) => stage.active));
@@ -197,6 +201,10 @@ export function ApplicationDetailPage() {
               </div>
             )}
           </div></Card></section>
+
+          <NextActionCard applicationId={application.id} revision={revision} />
+
+          <MessageTemplatePanel applicationTitle={application.title} companyName={application.company.name} />
 
           <ApplicationFollowUps applicationId={application.id} onChanged={() => void load()} />
 

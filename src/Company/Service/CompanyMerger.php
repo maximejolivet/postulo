@@ -8,6 +8,7 @@ use App\Activity\Entity\Activity;
 use App\Company\Entity\Company;
 use App\Company\Entity\Contact;
 use App\Company\Entity\JobOffer;
+use App\Company\Search\CompanyIndexer;
 use App\Recruitment\Entity\Application;
 use App\Shared\Api\DomainRuleViolation;
 use App\Task\Entity\Task;
@@ -19,8 +20,10 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final class CompanyMerger
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly CompanyIndexer $companyIndexer,
+    ) {
     }
 
     public function merge(Company $keep, Company $drop): void
@@ -49,5 +52,7 @@ final class CompanyMerger
             $this->entityManager->remove($drop);
             $this->entityManager->flush();
         });
+        // Les contacts rattachés à `$keep` ont été déplacés par DQL, sans événement ORM : on réindexe l'entreprise et ses contacts.
+        $this->companyIndexer->reindex($keep);
     }
 }

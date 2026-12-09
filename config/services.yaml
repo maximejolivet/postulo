@@ -22,8 +22,11 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
-    # Recherche : Elasticsearch en production et développement (ARCHITECTURE §16).
+    # Recherche : Elasticsearch en production et développement (ARCHITECTURE §16, §16.2 bis).
+    # Un index par type d'entité : chaque classe Elasticsearch*Index fixe son index et son mapping.
     App\Recruitment\Search\ApplicationSearchIndex: '@App\Recruitment\Search\ElasticsearchApplicationIndex'
+    App\Company\Search\CompanySearchIndex: '@App\Company\Search\ElasticsearchCompanyIndex'
+    App\Company\Search\ContactSearchIndex: '@App\Company\Search\ElasticsearchContactIndex'
 
     # Documents : stockage privé, hors public/ (BR-43). Volume Docker en production.
     App\Document\Service\DocumentStorage:
@@ -41,5 +44,7 @@ services:
 
 when@test:
     services:
-        # En test, l'index est remplacé par un double en mémoire : les tests ne dépendent pas d'Elasticsearch.
-        App\Recruitment\Search\ApplicationSearchIndex: '@App\Recruitment\Search\InMemoryApplicationSearchIndex'
+        # En test, chaque index est remplacé par son double en mémoire : les tests ne dépendent pas d'Elasticsearch.
+        App\Recruitment\Search\ApplicationSearchIndex: '@App\Recruitment\Search\InMemoryApplicationIndex'
+        App\Company\Search\CompanySearchIndex: '@App\Company\Search\InMemoryCompanyIndex'
+        App\Company\Search\ContactSearchIndex: '@App\Company\Search\InMemoryContactIndex'

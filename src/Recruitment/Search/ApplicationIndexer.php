@@ -6,6 +6,7 @@ namespace App\Recruitment\Search;
 
 use App\Activity\Repository\ActivityRepository;
 use App\Recruitment\Entity\Application;
+use App\Shared\Search\SearchUnavailable;
 use Psr\Log\LoggerInterface;
 
 /**

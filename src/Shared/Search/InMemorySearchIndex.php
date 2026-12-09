@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Recruitment\Search;
+namespace App\Shared\Search;
 
 use App\Shared\Api\Scalar;
 
 /**
- * Double de test de l'index : câblé uniquement dans l'environnement test (config/services.yaml).
+ * Double de test d'un index : câblé uniquement dans l'environnement test (config/services.yaml), une instance par index.
  * Recherche par sous-chaînes insensibles à la casse et aux accents ; n'imite pas l'analyseur français.
  */
-final class InMemoryApplicationSearchIndex implements ApplicationSearchIndex
+class InMemorySearchIndex implements SearchIndex
 {
     /**
      * @var array<string, array<string, mixed>>

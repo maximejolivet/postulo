@@ -41,6 +41,7 @@ final class CompanyController extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly CompanyLogoStorage $logos,
         private readonly ApiInput $input,
+        private readonly \App\Activity\Repository\ActivityRepository $activities,
     ) {
     }
 
@@ -93,9 +94,11 @@ final class CompanyController extends AbstractController
                 'title' => $a->getTitle(),
                 // Rôle de l'entreprise dans la candidature : recruteuse, ou cliente finale (ESN, cabinet).
                 'role' => $a->getCompany()->getId() === $company->getId() ? 'recruteuse' : 'client final',
+                'closed' => $a->isClosed(),
             ], $this->applications->findForCompany($company)),
             'contacts' => array_map(static fn (Contact $c): array => ['id' => $c->getId(), 'displayName' => $c->getDisplayName()], $contacts),
             'offers' => array_map(static fn ($o): array => ['id' => $o->getId(), 'title' => $o->getTitle()], $this->offers->findBy(['company' => $company], ['id' => 'ASC'])),
+            'lastExchangeAt' => $this->activities->lastExchangeAt($company)?->format(\DATE_ATOM),
         ]]);
     }
 

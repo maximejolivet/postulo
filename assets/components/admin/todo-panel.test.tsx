@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { Agenda } from '@/app/types';
+import { apiRequest } from '@/app/api';
 import { TodoPanel } from './todo-panel';
+
+vi.mock('@/app/api', () => ({
+  ApiError: class ApiError extends Error {},
+  apiRequest: vi.fn(),
+}));
 
 const now = new Date('2026-12-09T10:00:00+01:00');
 
@@ -62,5 +68,46 @@ describe('TodoPanel', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Impossible de charger les tâches à traiter.');
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('marque une tâche faite, puis demande le rechargement', async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce({});
+    const onChanged = vi.fn();
+    renderPanel({ onChanged });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer faite : Relancer Acme' }));
+
+    expect(apiRequest).toHaveBeenCalledWith('/api/tasks/1/complete', { method: 'POST' });
+    expect(onChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('propose d’annuler après « Marquer faite », et remet la tâche à faire', async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce({}).mockResolvedValueOnce({});
+    const onChanged = vi.fn();
+    renderPanel({ onChanged });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer faite : Relancer Acme' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler : remettre « Relancer Acme » à faire' }));
+
+    expect(apiRequest).toHaveBeenLastCalledWith('/api/tasks/1/reopen', { method: 'POST' });
+    expect(onChanged).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: /Annuler : remettre/ })).not.toBeInTheDocument();
+  });
+
+  it('annonce l’échec sans recharger la liste', async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce(new Error('réseau'));
+    const onChanged = vi.fn();
+    renderPanel({ onChanged });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Marquer faite : Envoyer le test' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de marquer la tâche faite.');
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  it('ne propose pas « Marquer faite » pour un entretien', () => {
+    renderPanel();
+
+    expect(screen.queryByRole('button', { name: 'Marquer faite : Entretien final' })).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import type { ThemeChoice } from '@/lib/theme';
 import { Button } from '@/components/ui/button';
 import { Drawer, DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from '@/components/ui/overlays';
+import { GlobalSearch } from './global-search';
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Clair', icon: Sun },
@@ -183,6 +184,7 @@ export function AppShell({ onLogout, userName, isAdmin, theme, onThemeChange }: 
             {title}
           </p>
           <div className="ml-auto flex items-center gap-2">
+            <GlobalSearch />
             <DropdownMenu alignment="end" menuWidth={200} button={{ label: `Thème : ${currentTheme.label}`, icon: <currentTheme.icon aria-hidden="true" />, iconOnly: true, 'aria-label': `Thème : ${currentTheme.label}` }}>
               {THEME_OPTIONS.map((option) => (
                 <DropdownMenuItem key={option.value} icon={option.icon} label={option.label} endContent={theme === option.value ? <Check aria-hidden="true" className="size-4 text-brand-500" /> : undefined} onClick={() => onThemeChange(option.value)} />

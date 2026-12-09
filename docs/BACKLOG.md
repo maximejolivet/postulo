@@ -101,17 +101,17 @@ Estimation : non faite en phase 0 (pas de données de vélocité). Les estimatio
 | US-407 | Exporter une fiche ou un tableau de bord en PDF |
 | US-408 | Authentification à deux facteurs |
 
-## Propositions retenues (non planifiées)
+## Propositions retenues (planifiées, à valider)
 
-Propositions d'amélioration des pages, retenues pour être ajoutées au backlog. Elles ne sont pas encore rattachées à une phase : leur priorité et leur phase restent à valider.
+Propositions d'amélioration des pages. Priorité et phase proposées ; les critères sont dans `SPECIFICATIONS.md`, UC-20 à UC-24.
 
-| ID | Priorité | Story | Règles / UC |
-|---|---|---|---|
-| US-501 | P1 | En tant qu'utilisateur, je vois en tête du tableau de bord les relances dues, et je les marque faites depuis cette liste. | BR-57, UC-12, complète US-213 |
-| US-502 | P1 | En tant qu'utilisateur, je vois en haut de la fiche candidature la prochaine action (tâche, entretien ou test le plus proche, avec son échéance). | BR-27, BR-30, UC-08 |
-| US-503 | P1 | En tant qu'utilisateur, je lance une recherche globale (Ctrl/Cmd + K) sur mes candidatures, entreprises et contacts. | BR-67, ARCHITECTURE §16 |
-| US-504 | P2 | En tant qu'utilisateur, je consulte la fiche d'une entreprise avec ses candidatures actives, ses contacts et son dernier échange. | BR-04, UC-02 |
-| US-505 | P2 | En tant qu'utilisateur, je copie des modèles de messages (relance, remerciement) avec variables comme `{entreprise}`. Aucun envoi automatique. | CLAUDE.md, règle sans envoi automatique |
+| ID | Priorité | Phase | Story | Règles / UC |
+|---|---|---|---|---|
+| US-501 | P1 | 3 | En tant qu'utilisateur, je vois en tête du tableau de bord les relances dues, et je les marque faites depuis cette liste. | BR-57, UC-12, UC-20, complète US-213 |
+| US-502 | P1 | 3 | En tant qu'utilisateur, je vois en haut de la fiche candidature la prochaine action (tâche, entretien ou test le plus proche, avec son échéance). | BR-27, BR-30, UC-08, UC-21 |
+| US-503 | P1 | 3 | En tant qu'utilisateur, je lance une recherche globale (Ctrl/Cmd + K) sur mes candidatures, entreprises et contacts. | BR-01, BR-67, UC-22, ARCHITECTURE §16 |
+| US-504 | P2 | 2 | En tant qu'utilisateur, je consulte la fiche d'une entreprise avec ses candidatures actives, ses contacts et son dernier échange. | BR-04, UC-02, UC-23 |
+| US-505 | P2 | 4 | En tant qu'utilisateur, je copie des modèles de messages (relance, remerciement) avec variables comme `{entreprise}`. Aucun envoi automatique. | CLAUDE.md, UC-24 |
 
 ## Dette et tâches techniques transverses
 
@@ -120,6 +120,7 @@ Propositions d'amélioration des pages, retenues pour être ajoutées au backlog
 | TECH-01 | Tests d'accès inter-utilisateurs sur chaque endpoint (scénario de non-régression) | 2 (continu) |
 | TECH-02 | Vérification automatique des contraintes N+1 sur le Kanban et les listes | 2 |
 | TECH-03 | Mise en place de l'index Elasticsearch `applications` : mapping, analyseur français, tests d'isolation (D-12, ARCHITECTURE §16) | 2 |
+| TECH-07 | Extension de l'Elasticsearch aux index `companies` et `contacts` : mapping, synchronisation, tests d'isolation, recherche globale (US-503, UC-22, ARCHITECTURE §16.2 bis) | 3 |
 | TECH-04 | Revue de dépendances et audit de sécurité | 4 |
 | TECH-05 | Audit d'accessibilité avec outil automatisé et revue manuelle | 4 |
 | TECH-06 | Données de démonstration fictives pour le portfolio | 4 |

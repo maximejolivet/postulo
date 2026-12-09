@@ -15,7 +15,8 @@ jobs:
       database:
         image: mariadb:11.4
         env:
-          MARIADB_DATABASE: postulo
+          # Symfony ajoute « _test » au nom de base en environnement test : l'utilisateur doit en avoir les droits.
+          MARIADB_DATABASE: postulo_test
           MARIADB_USER: postulo
           MARIADB_PASSWORD: ci-only-password
           MARIADB_ROOT_PASSWORD: ci-only-root-password

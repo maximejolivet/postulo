@@ -54,6 +54,15 @@ class DocumentRepository extends ServiceEntityRepository
     }
 
     /**
+     * Médiathèque d'une entreprise : documents de l'utilisateur rattachés à cette entreprise.
+     * @return list<Document>
+     */
+    public function findForCompany(User $owner, \App\Company\Entity\Company $company): array
+    {
+        return $this->findBy(['owner' => $owner, 'company' => $company], ['uploadedAt' => 'DESC', 'id' => 'DESC']);
+    }
+
+    /**
      * @return list<Document> tous les documents d'un utilisateur, pour l'export et la suppression de compte
      */
     public function findAllForOwner(User $owner): array

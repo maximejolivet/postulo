@@ -1,12 +1,12 @@
 /** Référentiels métier en français (valeurs stockées telles quelles par l'API). */
 import type { BadgeVariant } from '@/components/ui/surfaces';
 
-export const COMPANY_TYPES = ['ESN', 'agence', 'éditeur', 'client final', 'cabinet', 'autre'] as const;
+export const COMPANY_TYPES = ['ESN', 'Agence', 'Éditeur', 'Client final', 'Cabinet', 'Autre'] as const;
 export const ORIGINS = ['offre', 'spontanée', 'cooptation', 'approche recruteur', 'autre'] as const;
 export const CHANNELS = ['LinkedIn', 'email', 'site carrière', 'téléphone', 'autre'] as const;
 export const RECRUITMENT_MODES = ['sur profil', 'sur mission', 'direct', 'inconnu'] as const;
 export const PRIORITIES = ['basse', 'normale', 'haute'] as const;
-export const CLOSING_REASONS = ['refus entreprise', 'abandon candidat', 'offre retirée', 'embauche', 'autre'] as const;
+export const CLOSING_REASONS = ['refus entreprise', 'abandon candidat', 'offre retirée', 'ghosting', 'embauche', 'autre'] as const;
 export const CONTRACT_TYPES = ['CDI', 'CDD', 'freelance', 'portage', 'alternance', 'stage', 'autre'] as const;
 export const ACTIVITY_TYPES = ['appel', 'email', 'message LinkedIn', 'note', 'autre'] as const;
 
@@ -52,7 +52,7 @@ export function contractTag(contract: string | null | undefined): TagTone {
   return (contract && CONTRACT_TAG[contract]) || 'neutral';
 }
 
-const COMPANY_TYPE_TAG: Record<string, TagTone> = { ESN: 'blue', agence: 'teal', éditeur: 'purple', 'client final': 'orange', cabinet: 'pink', autre: 'neutral' };
+const COMPANY_TYPE_TAG: Record<string, TagTone> = { ESN: 'blue', Agence: 'teal', Éditeur: 'purple', 'Client final': 'orange', Cabinet: 'pink', Autre: 'neutral' };
 /** Type d'entreprise. */
 export function companyTypeTag(type: string): TagTone {
   return COMPANY_TYPE_TAG[type] ?? 'neutral';

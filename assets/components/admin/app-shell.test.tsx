@@ -8,7 +8,7 @@ import { AppShell } from './app-shell';
 function renderShell(isAdmin: boolean) {
   return render(
     <MemoryRouter initialEntries={['/candidatures']}>
-      <AppShell onLogout={vi.fn()} userName="Ada Lovelace" isAdmin={isAdmin} theme="system" onThemeChange={vi.fn()} />
+      <AppShell onLogout={vi.fn()} userName="Ada Lovelace" isAdmin={isAdmin} theme="system" onThemeChange={vi.fn()} highContrast={false} onContrastChange={vi.fn()} />
     </MemoryRouter>,
   );
 }

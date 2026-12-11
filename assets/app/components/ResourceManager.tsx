@@ -81,6 +81,8 @@ interface ResourceManagerProps<T extends {
   emptyText: string;
   /** Si fourni, la liste peut s'afficher en cartes (bascule Cartes / Tableau). */
   card?: CardDef<T>;
+  /** Sans bascule : la liste reste en tableau, et la fiche de détail s'ouvre par un bouton « Voir ». */
+  tableOnly?: boolean;
   icon?: LucideIcon;
   lead?: string;
   /** Contenu inséré au-dessus de la liste ; reçoit de quoi recharger la liste après une action. */
@@ -101,7 +103,7 @@ type FormErrors = Record<string, string>;
  * Liste, création, modification et suppression confirmée d'une ressource simple (UC-02 à UC-04).
  * Erreurs de validation de l'API rattachées à chaque champ.
  */
-export function ResourceManager<T extends { id: string }>({ title, endpoint, itemLabel, fields, columns, emptyText, card, icon, lead, filters = [], defaultSort, pageSize = 50, beforeList }: ResourceManagerProps<T>) {
+export function ResourceManager<T extends { id: string }>({ title, endpoint, itemLabel, fields, columns, emptyText, card, tableOnly = false, icon, lead, filters = [], defaultSort, pageSize = 50, beforeList }: ResourceManagerProps<T>) {
   const [view, setView] = usePersistedView<'cards' | 'table'>(`postulo.view.${endpoint}`, 'table', ['cards', 'table']);
   const [detailItem, setDetailItem] = useState<T | null>(null);
   // Lien profond : ?id=… ouvre la fiche ; la fermer retire le paramètre.
@@ -111,7 +113,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
     setSearchParams({}, { replace: true });
   }, [setSearchParams]);
   const requestedId = searchParams.get('id');
-  const showCards = Boolean(card) && view === 'cards';
+  const showCards = Boolean(card) && !tableOnly && view === 'cards';
   const [loadedItems, setItems] = useState<T[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -266,6 +268,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
     const name = columns[0] ? columns[0].render(item) : itemLabel;
     return (
       <div className="flex flex-wrap justify-end gap-2">
+        {tableOnly && card && <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setDetailItem(item)} aria-haspopup="dialog" label={`Voir ${name}`} />}
         <Button variant="secondary" isIconOnly icon={<Pencil aria-hidden="true" />} onClick={() => startEdit(item)} label={`Modifier ${name}`} />
         {confirmDeleteId === item.id ? (
           <span className="flex flex-wrap items-center gap-2 text-sm">
@@ -295,7 +298,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
               />
             </div>
           ))}
-          {card && (
+          {card && !tableOnly && (
             <ViewSwitch
               label="Affichage"
               value={view}
@@ -412,7 +415,7 @@ export function ResourceManager<T extends { id: string }>({ title, endpoint, ite
       {status === 'loading' && <Text tone="secondary" aria-busy="true">Chargement…</Text>}
       {status === 'ready' && items.length === 0 && <Text tone="secondary">{emptyText}</Text>}
       {status === 'ready' && items.length > 0 && showCards && card && (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={title}>
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={title}>
           {pagedItems.map((item) => (
             <li key={item.id}>
               <article className="h-full">

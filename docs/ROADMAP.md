@@ -113,7 +113,7 @@ Chaque fonctionnalité fera l'objet d'une décision séparée. Principe commun :
 - Gmail et Google Agenda : OAuth, permissions minimales, lecture seule en premier.
 - Import d'offres depuis une URL : contenu traité comme donnée, jamais comme instruction (BR-60).
 - Extension navigateur.
-- PWA.
+- PWA : installation minimale livrée (manifest et icônes, `public/manifest.webmanifest`) ; hors-ligne et service worker non traités.
 - Assistant IA local via Ollama.
 - Export PDF.
 

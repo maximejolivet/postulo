@@ -63,6 +63,8 @@ final class AccountApiTest extends ApiTestCase
         $ok = $this->api('PATCH', '/api/account/preferences', ['theme' => 'dark', 'timezone' => 'Europe/London']);
         self::assertSame(200, $ok['status']);
         self::assertSame('dark', $ok['data']['theme']);
+        $contrast = $this->api('PATCH', '/api/account/preferences', ['highContrast' => true]);
+        self::assertTrue($contrast['data']['highContrast']);
         self::assertSame('Europe/London', $this->api('GET', '/api/me')['data']['timezone'], 'préférence enregistrée (BR-03)');
 
         self::assertSame(422, $this->api('PATCH', '/api/account/preferences', ['theme' => 'néon'])['status']);

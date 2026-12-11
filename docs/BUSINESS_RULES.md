@@ -12,7 +12,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 
 ## 2. Entreprises, contacts et offres
 
-- **BR-04 Entreprise.** Le type est une valeur parmi : `ESN`, `agence`, `éditeur`, `client final`, `cabinet`, `autre`. Une entreprise peut exister sans candidature.
+- **BR-04 Entreprise.** Le type est une valeur parmi : `ESN`, `Agence`, `Éditeur`, `Client final`, `Cabinet`, `Autre`. Une entreprise peut exister sans candidature.
 - **BR-05 Contact.** Un contact est toujours rattaché à une entreprise (obligatoire) ; un contact sans entreprise est refusé à la création et ne peut pas être détaché. Un contact peut intervenir dans plusieurs candidatures et plusieurs activités.
 - **BR-06 Offre.** Une offre appartient toujours à une entreprise. Une offre peut être liée à plusieurs candidatures.
 - **BR-07 Suppression d'une entreprise ou d'un contact.** Une entreprise liée à au moins une candidature ne peut pas être supprimée : l'utilisateur doit d'abord archiver ou réaffecter les candidatures. Une entreprise qui a encore des contacts ne peut pas être supprimée : il faut d'abord réaffecter ses contacts. Un contact supprimé est retiré des participants ; ses activités restent. `[À VALIDER]` D-11
@@ -44,7 +44,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
   - `suspendue` : « En pause / vivier ». Active, mais hors relances.
   - `gagnée` : « Embauché ».
   - `perdue` : « Refusé », « Abandonné ».
-- **BR-19 Candidature clôturée.** Une candidature est clôturée si son étape est de catégorie `gagnée` ou `perdue`. Elle exige un motif de clôture : `refus entreprise`, `abandon candidat`, `offre retirée`, `embauche`, `autre`. Le motif est conservé à la réouverture mais n'est affiché que si la candidature est clôturée.
+- **BR-19 Candidature clôturée.** Une candidature est clôturée si son étape est de catégorie `gagnée` ou `perdue`. Elle exige un motif de clôture : `refus entreprise`, `abandon candidat`, `offre retirée`, `ghosting`, `embauche`, `autre`. Le motif est conservé à la réouverture mais n'est affiché que si la candidature est clôturée.
 - **BR-20 Étapes configurables.** L'utilisateur peut renommer, réordonner, ajouter et désactiver des étapes.
   - Une étape n'est jamais supprimée définitivement : elle se désactive. Une étape utilisée par au moins une candidature ne peut être désactivée sans réaffectation explicite vers une autre étape active ; chaque réaffectation est tracée dans l'historique (BR-16).
   - Une candidature non clôturée ne peut pas être réaffectée vers une étape de clôture (gagnée ou perdue).
@@ -99,7 +99,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 - **BR-44 Nom de fichier.** Le nom physique est généré (UUID). Le nom d'origine n'est conservé que comme libellé d'affichage, nettoyé.
 - **BR-45 Contrôles à l'upload.** Taille maximale 10 Mo. Types autorisés : PDF, DOCX, PNG, JPEG. Le type MIME est vérifié par contenu, pas seulement par extension. `[À VALIDER]` D-09
 - **BR-46 Téléchargement.** Seul le propriétaire peut télécharger un document, via un contrôleur qui vérifie l'accès (BR-01) à chaque requête. Aucun lien statique.
-- **BR-47 Type de document.** `CV`, `lettre de motivation`, `offre`, `test`, `autre`. Un document est rattaché à une candidature ou reste sans rattachement (bibliothèque personnelle). `[À VALIDER]` I-14
+- **BR-47 Type de document.** `CV`, `lettre de motivation`, `offre`, `test`, `autre`. Un document est rattaché à une candidature ou reste sans rattachement (bibliothèque personnelle). Un document peut aussi être versé dans la médiathèque d’une entreprise (`company_id`, facultatif) ; il reste privé et n’est visible que par son propriétaire. Le lien est conservé : une entreprise qui a des documents dans sa médiathèque ne peut pas être supprimée, il faut d’abord retirer ces documents (même logique que BR-07). `[À VALIDER]` I-14
 
 ## 11. Archivage, suppression, export
 
@@ -122,7 +122,7 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 - **BR-59 Propositions.** Propositions au statut `reçue`, `en négociation` ou `acceptée`.
 - **BR-68 Taux par canal et par origine.** Sur les candidatures envoyées de la période, regroupées par canal (ou par origine) : nombre ayant reçu une réponse (BR-54) ÷ nombre envoyé du groupe. Dénominateur nul → « — ».
 - **BR-69 Comptes rendus à rédiger.** Entretiens non annulés dont l'instant de début est passé et sans compte rendu. Indépendant de la période.
-- **BR-70 Candidatures dormantes.** Candidatures actives non modifiées depuis 14 jours (`updated_at`) et sans tâche ouverte. Seuil de 14 jours, indépendant de la période.
+- **BR-70 Candidatures dormantes.** Candidatures actives non modifiées depuis 14 jours (`updated_at`) et sans tâche ouverte. Les tâches de suivi créées automatiquement (`task.automatic`) ne comptent pas : une nouvelle candidature peut donc devenir dormante. Seuil de 14 jours, indépendant de la période.
 - **BR-71 Actions groupées.** Archivage, restauration ou changement de priorité sur plusieurs candidatures du même compte, dans une seule transaction : si l’un des identifiants n’appartient pas à l’utilisateur, rien n’est modifié (404).
 - **BR-72 Filtres enregistrés.** Un filtre enregistré appartient à un compte et à un périmètre (`applications`) ; il n’est visible que par son propriétaire. Il stocke une chaîne de critères, sans données personnelles.
 - **BR-73 CV rattaché.** Une candidature peut référencer un CV (document de type `CV`) du même compte. Un autre type ou un document d’un autre compte est refusé ; la suppression du document détache le lien (`SET NULL`).

@@ -196,7 +196,7 @@ class ApplicationRepository extends ServiceEntityRepository
         return QueryResults::entities($this->createQueryBuilder('a')
             ->where('a.owner = :owner')->andWhere('a.closedAt IS NULL')->andWhere('a.archivedAt IS NULL')
             ->andWhere('a.updatedAt < :before')
-            ->andWhere('NOT EXISTS (SELECT t.id FROM '.Task::class.' t WHERE t.application = a AND t.status = :open)')
+            ->andWhere('NOT EXISTS (SELECT t.id FROM '.Task::class.' t WHERE t.application = a AND t.status = :open AND t.automatic = false)')
             ->setParameter('owner', $owner)->setParameter('before', $before)->setParameter('open', TaskStatus::AFaire)
             ->orderBy('a.updatedAt', 'ASC')->addOrderBy('a.id', 'ASC')
             ->getQuery()->getResult(), Application::class);

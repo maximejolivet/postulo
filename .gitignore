@@ -29,4 +29,5 @@
 /.playwright-mcp/
 *.png
 !docs/**/*.png
+!public/icons/*.png
 ###< playwright artifacts ###

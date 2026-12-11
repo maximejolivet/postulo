@@ -65,16 +65,17 @@ final class CompanyMergeTest extends ApiTestCase
         $em->clear();
         $keepEntity = $em->find(\App\Company\Entity\Company::class, $keep);
         self::assertSame(1, $em->getRepository(\App\Activity\Entity\Activity::class)->count(['company' => $keepEntity]));
-        self::assertSame(1, $em->getRepository(\App\Task\Entity\Task::class)->count(['company' => $keepEntity]));
+        // Les tâches de suivi automatiques (une par entreprise créée) s'ajoutent : on vérifie la tâche déplacée.
+        self::assertSame(1, $em->getRepository(\App\Task\Entity\Task::class)->count(['company' => $keepEntity, 'title' => 'Relancer']));
         self::assertNull($em->getRepository(\App\Activity\Entity\Activity::class)->findOneBy(['company' => $drop]));
     }
 
     public function testCannotMergeAnotherUsersCompanyOrItself(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));
-        $mine = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'éditeur'])['data']['id']);
+        $mine = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'Éditeur'])['data']['id']);
         $this->loginAs($this->createUser('bob@example.test'));
-        $theirs = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'éditeur'])['data']['id']);
+        $theirs = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Initech', 'type' => 'Éditeur'])['data']['id']);
 
         self::assertSame(404, $this->api('POST', '/api/companies/merge', ['keepId' => $mine, 'dropId' => $theirs])['status']);
         self::assertSame(422, $this->api('POST', '/api/companies/merge', ['keepId' => $theirs, 'dropId' => $theirs])['status']);

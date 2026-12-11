@@ -29,7 +29,7 @@ describe('menu du compte (DropdownMenu)', () => {
   function renderShell(onLogout = vi.fn(), onThemeChange = vi.fn()) {
     render(
       <MemoryRouter initialEntries={['/candidatures']}>
-        <AppShell onLogout={onLogout} userName="Ada Lovelace" isAdmin={false} theme="system" onThemeChange={onThemeChange} />
+        <AppShell onLogout={onLogout} userName="Ada Lovelace" isAdmin={false} theme="system" onThemeChange={onThemeChange} highContrast={false} onContrastChange={vi.fn()} />
       </MemoryRouter>,
     );
     return onLogout;
@@ -76,7 +76,7 @@ describe('navigation mobile (Drawer)', () => {
   it('s’ouvre depuis son bouton et se ferme avec Échap', async () => {
     render(
       <MemoryRouter>
-        <AppShell onLogout={vi.fn()} userName="Ada Lovelace" isAdmin={false} theme="system" onThemeChange={vi.fn()} />
+        <AppShell onLogout={vi.fn()} userName="Ada Lovelace" isAdmin={false} theme="system" onThemeChange={vi.fn()} highContrast={false} onContrastChange={vi.fn()} />
       </MemoryRouter>,
     );
 

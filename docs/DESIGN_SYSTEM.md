@@ -45,6 +45,20 @@ Tableau de données (`<table>` sémantique avec `<th scope>`), tri accessible (`
 
 ## 3. Tokens
 
+### Charte « dossier » (version en vigueur)
+
+Idée : un dossier de candidature posé sur un bureau. Papier clair, encre bleu-vert profond, or pour l'action, surfaces à plat. Couleurs et typographie reprises du site maxime.bzh.
+
+- **Palette** : fond papier `#F3F4F0`, cartes `#FBFCFA`, texte et encre `#1D3540`, bordures `#D3D9D5`, nuit `#152833` (barre latérale). Action principale en encre `#1D3540` (sombre : papier `#F3F4F0`). L'ocre `#EFC78A` marque l'élément actif du menu (texte, icône et barre d'accent sur la barre latérale nuit) et le focus ; il ne sert pas aux états. Les avertissements (« à relancer », « en pause ») sont orangés (`#9A4A00` clair, `#F0A06A` sombre) pour ne pas partager la teinte de l'action. Rampes `gray-*` et `brand-*` dans `assets/app/styles.css`. Mode sombre : fond `#152833`, cartes `#1E3945`.
+- **Typographie** : Space Grotesk pour les titres `h1` à `h3` et l'interface ; JetBrains Mono (`--font-mono`) pour les données techniques. Reprise de la typographie du site maxime.bzh. Polices auto-hébergées (`@fontsource-variable`), conformes à la CSP `font-src 'self'`.
+- **Forme** : rayons de 3 à 6 px ; surfaces à plat, bordure fine, sans ombre. L'ombre n'existe que pour les superpositions (menus, panneaux).
+- **Focus** : anneau encre `#1D3540` (2 px, décalé) sur papier, papier `#F3F4F0` en sombre.
+- **Statuts** : toujours couleur + libellé ; teintes `tone-*` dans `:root`.
+
+Pas de dégradé décoratif, pas de capitales espacées sur les libellés, pas de « → » ajouté aux liens.
+
+Les valeurs ci-dessous sont des **exemples de départ** issus de la version précédente (sarcelle) ; la section ci-dessus fait foi.
+
 Les couleurs sont définies comme variables CSS sur `:root` (et redéfinies en mode sombre). Les valeurs ci-dessous sont des **exemples de départ**, à valider avec un contrôle de contraste lors de l'implémentation.
 
 | Token | Usage | Clair (exemple) | Sombre (exemple) |
@@ -172,7 +186,7 @@ Statut : **en place**. Astryx a été retiré : les composants sont ceux du gaba
 
 Contrastes calculés (WCAG 2.2) : texte principal et secondaire, action principale, erreur, attention et succès atteignent au moins 4,5:1 sur leur fond. Les bordures de contrôle (champs, liste de choix) atteignent 3:1 au minimum, comme l'exige le critère 1.4.11. Les bordures décoratives (cartes, séparateurs) ne portent pas d'information et ne sont pas soumises à ce seuil.
 
-**Typographie** : Outfit, auto-hébergée via `@fontsource-variable/outfit` (la CSP interdit les polices externes). Repli : `system-ui, sans-serif`.
+**Typographie** : voir la charte « dossier » ci-dessus (Space Grotesk et JetBrains Mono, auto-hébergées ; la CSP interdit les polices externes).
 
 **Teintes de statut** : les étiquettes (`Badge`) utilisent les teintes Tailwind (bleu, vert, rose, jaune, sarcelle, violet, rouge, cyan, orange, gris). Chaque étiquette porte un libellé : la couleur n'est jamais le seul signal.
 

@@ -8,6 +8,7 @@ import { FileInput } from '@/components/ui/fields';
 import { Heading } from '@/components/ui/typography';
 import { Text } from '@/components/ui/typography';
 import { apiRequest } from '../api';
+import { CompanyLibrary } from './CompanyLibrary';
 import type { Company } from '../types';
 import { formatDateTime } from '@/lib/dates';
 
@@ -195,6 +196,8 @@ export function CompanyDetail({ company, onChanged }: { company: Company; onChan
           </div>
         )}
       </section>
+
+      <CompanyLibrary companyId={company.id} />
 
       {company.notes && (
         <section aria-labelledby="notes-entreprise" className="grid gap-3">

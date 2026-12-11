@@ -47,6 +47,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 10)]
     private string $theme = self::DEFAULT_THEME;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $highContrast = false;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -97,6 +100,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->theme;
     }
 
+    public function isHighContrast(): bool
+    {
+        return $this->highContrast;
+    }
+
     /**
      * @return list<string>
      */
@@ -117,10 +125,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /** Préférences d'affichage (BR-03). */
-    public function updatePreferences(string $timezone, string $theme): void
+    public function updatePreferences(string $timezone, string $theme, bool $highContrast): void
     {
         $this->timezone = $timezone;
         $this->theme = $theme;
+        $this->highContrast = $highContrast;
         $this->touch();
     }
 

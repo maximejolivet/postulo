@@ -10,6 +10,8 @@ use App\Company\Entity\Contact;
 use App\Company\Entity\JobOffer;
 use App\Company\Search\CompanyIndexer;
 use App\Recruitment\Entity\Application;
+use App\Recruitment\Repository\ApplicationRepository;
+use App\Recruitment\Search\ApplicationIndexer;
 use App\Shared\Api\DomainRuleViolation;
 use App\Task\Entity\Task;
 use Doctrine\ORM\EntityManagerInterface;
@@ -23,6 +25,8 @@ final class CompanyMerger
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly CompanyIndexer $companyIndexer,
+        private readonly ApplicationRepository $applications,
+        private readonly ApplicationIndexer $applicationIndexer,
     ) {
     }
 
@@ -54,5 +58,9 @@ final class CompanyMerger
         });
         // Les contacts rattachés à `$keep` ont été déplacés par DQL, sans événement ORM : on réindexe l'entreprise et ses contacts.
         $this->companyIndexer->reindex($keep);
+        // Les candidatures déplacées gardaient le nom de `$drop` dans l'index des candidatures.
+        foreach ($this->applications->findForCompany($keep) as $application) {
+            $this->applicationIndexer->reindex($application);
+        }
     }
 }

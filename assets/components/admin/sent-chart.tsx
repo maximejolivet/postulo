@@ -34,9 +34,9 @@ export function SentChart({ days }: { days: PeriodDays }) {
         <Heading level={2}>Envois par jour</Heading>
         <Text tone="secondary">{total} envoi(s) sur la période choisie</Text>
       </div>
-      <div className="h-64">
+      <div className="h-64" role={points ? 'img' : undefined} aria-label={points ? `Graphique des envois par jour : ${total} sur la période` : undefined}>
         {error && <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
-        {!error && points === null && <p aria-busy="true" className="text-sm text-gray-500 dark:text-gray-400">Chargement…</p>}
+        {!error && points === null && <p aria-busy="true" className="text-sm text-gray-600 dark:text-gray-400">Chargement…</p>}
         {points && (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

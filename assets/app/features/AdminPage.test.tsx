@@ -12,8 +12,8 @@ vi.mock('../api', () => ({
 }));
 
 const accounts: AdminAccount[] = [
-  { id: '1', email: 'ada@example.test', displayName: 'Ada Lovelace', isAdmin: false, createdAt: '2026-11-01T10:00:00Z', lastLoginAt: null, applications: 3, documents: 2 },
-  { id: '2', email: 'admin@example.test', displayName: 'Administratrice', isAdmin: true, createdAt: '2026-10-01T10:00:00Z', lastLoginAt: '2026-12-01T08:00:00Z', applications: 0, documents: 0 },
+  { id: '1', email: 'ada@example.test', displayName: 'Ada Lovelace', isAdmin: false, createdAt: '2026-11-01T10:00:00Z', lastLoginAt: null, applications: 3 },
+  { id: '2', email: 'admin@example.test', displayName: 'Administratrice', isAdmin: true, createdAt: '2026-10-01T10:00:00Z', lastLoginAt: '2026-12-01T08:00:00Z', applications: 0 },
 ];
 
 /** Réponses API par route : la page ne reçoit que des métadonnées de compte (BR-01). */

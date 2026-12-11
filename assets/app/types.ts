@@ -6,6 +6,7 @@ export interface CurrentUser {
   displayName: string;
   timezone: string;
   theme: 'light' | 'dark' | 'system';
+  highContrast: boolean;
   isAdmin: boolean;
 }
 
@@ -17,7 +18,6 @@ export interface AdminAccount {
   createdAt: string;
   lastLoginAt: string | null;
   applications: number;
-  documents: number;
 }
 
 export interface Page<T> {
@@ -49,6 +49,8 @@ export interface Company {
   notes: string | null;
   hasLogo: boolean;
   updatedAt: string;
+  /** Présent dans la liste : faux quand l'entreprise n'a ni offre ni candidature. */
+  hasOffersOrApplications?: boolean;
   /** Présent sur la fiche entreprise uniquement. */
   relations?: {
     applications: { id: string; title: string; role: 'recruteuse' | 'client final'; closed: boolean }[];
@@ -87,18 +89,6 @@ export interface JobOffer {
   publishedOn: string | null;
   deadlineOn?: string | null;
   possibleDuplicateIds?: string[];
-}
-
-export interface DocumentItem {
-  id: string;
-  type: string;
-  label: string;
-  originalName: string;
-  sizeBytes: number;
-  mimeType: string;
-  uploadedAt: string;
-  application: { id: string; title: string } | null;
-  jobOffer: { id: string; title: string } | null;
 }
 
 export interface StageRef {
@@ -140,7 +130,6 @@ export interface ApplicationSummary {
 export interface ApplicationDetail extends ApplicationSummary {
   notes: string | null;
   contacts: { id: string; displayName: string }[];
-  cvDocument?: { id: string; label: string } | null;
   closedAt: string | null;
   archivedAt: string | null;
   createdAt: string;

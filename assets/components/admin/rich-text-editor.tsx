@@ -88,7 +88,7 @@ export function RichTextEditor({ label, hint, error, value, onChange }: RichText
   return (
     <div className="grid gap-1.5">
       <span id={labelId} className="text-sm font-medium text-gray-700 dark:text-gray-400">{label}</span>
-      {hint && <p id={hintId} className="text-xs text-gray-500 dark:text-gray-400">{hint}</p>}
+      {hint && <p id={hintId} className="text-xs text-gray-600 dark:text-gray-400">{hint}</p>}
       <div className={cn('rounded-[10px] border bg-white dark:bg-gray-900', error ? 'border-red-600' : 'border-gray-500 dark:border-gray-400')}>
         <div role="toolbar" aria-label="Mise en forme" className="flex flex-wrap gap-1 border-b border-gray-200 p-1.5 dark:border-gray-800">
           {tools.map((tool) => (

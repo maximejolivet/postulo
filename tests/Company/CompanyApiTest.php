@@ -20,10 +20,10 @@ final class CompanyApiTest extends ApiTestCase
         self::assertSame('Acme', $created['data']['name']);
         self::assertSame('ESN', $created['data']['type']);
 
-        $updated = $this->api('PATCH', '/api/companies/'.Scalar::string($created['data']['id']), ['sector' => '  ', 'type' => 'éditeur']);
+        $updated = $this->api('PATCH', '/api/companies/'.Scalar::string($created['data']['id']), ['sector' => '  ', 'type' => 'Éditeur']);
         self::assertSame(200, $updated['status']);
         self::assertNull($updated['data']['sector'], 'une saisie vide devient null');
-        self::assertSame('éditeur', $updated['data']['type']);
+        self::assertSame('Éditeur', $updated['data']['type']);
     }
 
     public function testRejectsInvalidCompanyWithFieldErrors(): void
@@ -55,7 +55,7 @@ final class CompanyApiTest extends ApiTestCase
     public function testDeletesUnlinkedCompany(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));
-        $company = $this->api('POST', '/api/companies', ['name' => 'Vide', 'type' => 'autre'])['data'];
+        $company = $this->api('POST', '/api/companies', ['name' => 'Vide', 'type' => 'Autre'])['data'];
 
         self::assertSame(204, $this->api('DELETE', '/api/companies/'.Scalar::string($company['id']))['status']);
         self::assertSame(404, $this->api('GET', '/api/companies/'.Scalar::string($company['id']))['status']);
@@ -66,7 +66,7 @@ final class CompanyApiTest extends ApiTestCase
         $owner = $this->createUser('owner@example.test');
         $intruder = $this->createUser('intrus@example.test');
         $this->loginAs($owner);
-        $company = $this->api('POST', '/api/companies', ['name' => 'Secret SAS', 'type' => 'cabinet'])['data'];
+        $company = $this->api('POST', '/api/companies', ['name' => 'Secret SAS', 'type' => 'Cabinet'])['data'];
 
         $this->loginAs($intruder);
 
@@ -111,7 +111,7 @@ final class CompanyApiTest extends ApiTestCase
     public function testOfferRequiresCompanyAndRejectsInvertedSalaryRange(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));
-        $company = $this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'éditeur'])['data'];
+        $company = $this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'Éditeur'])['data'];
 
         $bad = $this->api('POST', '/api/offers', ['title' => 'Dev', 'companyId' => Scalar::string($company['id']), 'announcedSalaryMin' => '60000.00', 'announcedSalaryMax' => '50000']);
         self::assertSame(422, $bad['status']);
@@ -180,7 +180,7 @@ final class CompanyApiTest extends ApiTestCase
     public function testCompanyWithoutExchangeHasNullLastExchange(): void
     {
         $this->loginAs($this->createUser('ada@example.test'));
-        $company = $this->api('POST', '/api/companies', ['name' => 'Silencieuse', 'type' => 'autre'])['data'];
+        $company = $this->api('POST', '/api/companies', ['name' => 'Silencieuse', 'type' => 'Autre'])['data'];
 
         $relations = Json::arr($this->api('GET', '/api/companies/'.Scalar::string($company['id']))['data']['relations']);
 

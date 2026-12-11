@@ -153,7 +153,7 @@ export function AdminPage() {
         visibleAccounts.length === 0 ? (
           <EmptyState title={emptyMessage} />
         ) : (
-          <ul aria-label="Comptes utilisateurs" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul aria-label="Comptes utilisateurs" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {visibleAccounts.map((account) => (
               <li key={account.id}>
                 <Card className="h-full">
@@ -167,20 +167,16 @@ export function AdminPage() {
                   {account.isAdmin && <Badge variant="neutral" label="Administrateur" />}
                   <dl className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <dt className="text-gray-500 dark:text-gray-400">Créé le</dt>
+                      <dt className="text-gray-600 dark:text-gray-400">Créé le</dt>
                       <dd>{formatDate(account.createdAt)}</dd>
                     </div>
                     <div>
-                      <dt className="text-gray-500 dark:text-gray-400">Dernière connexion</dt>
+                      <dt className="text-gray-600 dark:text-gray-400">Dernière connexion</dt>
                       <dd>{account.lastLoginAt ? formatDateTime(account.lastLoginAt) : 'Jamais'}</dd>
                     </div>
                     <div>
-                      <dt className="text-gray-500 dark:text-gray-400">Candidatures</dt>
+                      <dt className="text-gray-600 dark:text-gray-400">Candidatures</dt>
                       <dd>{String(account.applications)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-gray-500 dark:text-gray-400">Documents</dt>
-                      <dd>{String(account.documents)}</dd>
                     </div>
                   </dl>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
@@ -203,7 +199,6 @@ export function AdminPage() {
               <TableHeaderCell scope="col">Créé le</TableHeaderCell>
               <TableHeaderCell scope="col">Dernière connexion</TableHeaderCell>
               <TableHeaderCell scope="col" className="text-right">Candidatures</TableHeaderCell>
-              <TableHeaderCell scope="col" className="text-right">Documents</TableHeaderCell>
               <TableHeaderCell scope="col" className="text-right">Actions</TableHeaderCell>
             </TableRow>
           </TableHeader>
@@ -218,14 +213,13 @@ export function AdminPage() {
                         <span className="font-semibold text-gray-800 dark:text-white/90">{account.displayName}</span>
                         {account.isAdmin && <Badge variant="neutral" label="Administrateur" />}
                       </div>
-                      <span className="truncate text-xs text-gray-500 dark:text-gray-400">{account.email}</span>
+                      <span className="truncate text-xs text-gray-600 dark:text-gray-400">{account.email}</span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>{formatDate(account.createdAt)}</TableCell>
                 <TableCell>{account.lastLoginAt ? formatDateTime(account.lastLoginAt) : 'Jamais'}</TableCell>
                 <TableCell className="text-right tabular-nums">{String(account.applications)}</TableCell>
-                <TableCell className="text-right tabular-nums">{String(account.documents)}</TableCell>
                 <TableCell>
                   <div className="flex flex-wrap items-start justify-end gap-2">
                     <Button variant="ghost" size="sm" isIconOnly label={`Voir ${account.displayName}`} icon={<Eye aria-hidden="true" />} onClick={() => setSelectedAccount(account)} />
@@ -281,10 +275,9 @@ export function AdminPage() {
                 { label: 'Créé le', value: formatDate(selectedAccount.createdAt) },
                 { label: 'Dernière connexion', value: selectedAccount.lastLoginAt ? formatDateTime(selectedAccount.lastLoginAt) : 'Jamais' },
                 { label: 'Candidatures', value: String(selectedAccount.applications) },
-                { label: 'Documents', value: String(selectedAccount.documents) },
               ].map((item) => (
                 <div key={item.label} className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="text-gray-500 dark:text-gray-400">{item.label}</dt>
+                  <dt className="text-gray-600 dark:text-gray-400">{item.label}</dt>
                   <dd className="font-semibold">{item.value}</dd>
                 </div>
               ))}

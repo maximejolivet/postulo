@@ -1,13 +1,11 @@
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Check, Download, Maximize2, Minimize2, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Check, Download, Eye, Maximize2, Minimize2, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Briefcase, Eye } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import { PageHeader } from '@/components/admin/page-header';
-import { ViewSwitch, usePersistedView } from '@/components/admin/view-switch';
-import { PropertyList, SidePanel } from '@/components/admin/side-panel';
+import { SidePanel } from '@/components/admin/side-panel';
 import { Badge, BADGE_VARIANTS, type BadgeVariant } from '@/components/ui/surfaces';
 import { PaginationNav, usePagination } from '@/components/ui/pagination';
-import { Card } from '@/components/ui/surfaces';
 import { Heading } from '@/components/ui/typography';
 import { Text } from '@/components/ui/typography';
 import { Button, buttonClassName } from '@/components/ui/button';
@@ -15,19 +13,17 @@ import { ToggleButton } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/fields';
 import { Selector } from '@/components/ui/fields';
 import { Dialog } from '@/components/ui/overlays';
-import { nextSort, SortableHeaderCell, sortRows, type SortState, type SortValue, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@/components/ui/table';
+import { SortableHeaderCell, sortRowsBy, toggleSort, type SortState, type SortValue, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@/components/ui/table';
 import { ApiError, apiRequest } from '../api';
 import { applicationStatusLabel, CLOSING_REASONS, closesApplication, label, ORIGINS, originTag, PRIORITIES, priorityTag, stageTag, statusTag } from '../referential';
 import type { ApplicationSummary, BoardColumn, Page, Stage } from '../types';
 import { ApplicationForm } from './ApplicationForm';
 import { CompanyName } from './CompanyName';
-import { EMPTY_VALUE } from '@/components/admin/empty-value';
 import { KanbanBoard, type MoveRequest } from './KanbanBoard';
 
 import { formatDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 type View = 'board' | 'cards' | 'table';
-const VIEWS: readonly View[] = ['board', 'cards', 'table'];
 
 /** Charge toutes les pages du serveur (plafonnées à 100 par requête) pour que tri et pagination portent sur l'ensemble. */
 async function fetchAllApplications(archived: boolean, query: string): Promise<ApplicationSummary[]> {
@@ -56,7 +52,7 @@ interface PendingClosure {
  * puis le Kanban ou le tableau. La clôture passe par une boîte de dialogue modale (BR-19).
  */
 export function ApplicationsPage() {
-  const [view, setView] = usePersistedView<View>('postulo.view.candidatures', 'table', VIEWS);
+  const view = 'table' as View;
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
@@ -242,20 +238,8 @@ export function ApplicationsPage() {
             </>
           ) : undefined
         }
-      />
-
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <ViewSwitch
-          label="Affichage"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'board', label: 'Kanban' },
-            { value: 'cards', label: 'Cartes' },
-            { value: 'table', label: 'Tableau' },
-          ]}
-        />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
           {view === 'board' && (
             <ToggleButton
               size="sm"
@@ -267,8 +251,9 @@ export function ApplicationsPage() {
           )}
           <Button variant="secondary" size="sm" href={exportHref} icon={<Download aria-hidden="true" />} label="Exporter en CSV" />
           <Button variant="primary" size="sm" icon={<Plus aria-hidden="true" />} onClick={() => setCreating(true)} label="Nouvelle candidature" />
-        </div>
-      </div>
+          </div>
+        }
+      />
 
       <section aria-label="Recherche et filtres" className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4">
         <div className="flex min-w-0 flex-wrap items-end gap-3">
@@ -360,9 +345,8 @@ export function ApplicationsPage() {
           </div>
         </div>
       )}
-      {status === 'ready' && view === 'cards' && <ApplicationCards rows={visibleRows} noneAtAll={noneAtAll} onCreate={() => setCreating(true)} resetKey={listKey} />}
       {status === 'ready' && view === 'table' && (
-        <ApplicationTable rows={visibleRows} noneAtAll={noneAtAll} onCreate={() => setCreating(true)} resetKey={listKey} selectedIds={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} />
+        <ApplicationTable rows={visibleRows} noneAtAll={noneAtAll} onCreate={() => setCreating(true)} resetKey={listKey} selectedIds={selected} onToggle={toggleSelected} onToggleAll={toggleAllSelected} onDeleted={() => void load()} />
       )}
 
       <Dialog isOpen={pending !== null} onOpenChange={(open) => !open && setPending(null)} label="Clôture de la candidature">
@@ -495,6 +479,7 @@ function ApplicationTable({
   selectedIds,
   onToggle,
   onToggleAll,
+  onDeleted,
 }: {
   rows: ApplicationSummary[];
   noneAtAll: boolean;
@@ -503,20 +488,47 @@ function ApplicationTable({
   selectedIds: Set<string>;
   onToggle: (id: string) => void;
   onToggleAll: (ids: string[], on: boolean) => void;
+  onDeleted: () => void;
 }) {
-  // Plus récentes d'abord : tri par date d'envoi décroissant par défaut.
-  const [sort, setSort] = useState<SortState | null>({ key: 'sent', direction: 'descending' });
-  const sortedRows = sortRows(rows, sort, (row, key) => APPLICATION_SORT_VALUE[key](row));
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function remove(id: string) {
+    setDeleteError(null);
+    try {
+      await apiRequest(`/api/applications/${id}`, { method: 'DELETE' });
+      setConfirmDeleteId(null);
+      onDeleted();
+    } catch {
+      setDeleteError('Suppression impossible. Réessayez.');
+    }
+  }
+
+  // Plus récentes d'abord : tri par date d'envoi décroissant par défaut. Maj + clic sur un en-tête ajoute un critère.
+  const [sorts, setSorts] = useState<SortState[]>([{ key: 'sent', direction: 'descending' }]);
+  const sortedRows = sortRowsBy(rows, sorts, (row, key) => APPLICATION_SORT_VALUE[key](row));
   // Pagination après tri : la page affichée suit l'ordre de l'ensemble, pas seulement de la page courante.
-  const { page, pageCount, pageItems, setPage } = usePagination(sortedRows, APPLICATION_PAGE_SIZE, [sort, resetKey]);
+  const { page, pageCount, pageItems, setPage } = usePagination(sortedRows, APPLICATION_PAGE_SIZE, [sorts, resetKey]);
   if (rows.length === 0) {
     return <EmptyApplications noneAtAll={noneAtAll} onCreate={onCreate} />;
   }
-  const header = (label: string, key: string) => <SortableHeaderCell label={label} sortKey={key} sort={sort} onSort={(k) => setSort(nextSort(sort, k))} />;
+  const header = (label: string, key: string) => {
+    const index = sorts.findIndex((sort) => sort.key === key);
+    return (
+      <SortableHeaderCell
+        label={label}
+        sortKey={key}
+        sort={index === -1 ? null : sorts[index]}
+        rank={sorts.length > 1 && index !== -1 ? index + 1 : undefined}
+        onSort={(k, additive) => setSorts(toggleSort(sorts, k, additive))}
+      />
+    );
+  };
   return (
     <>
+    {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
     <Table>
-      <caption className="sr-only">Liste des candidatures</caption>
+      <caption className="sr-only">Liste des candidatures. Maj + clic sur un en-tête ajoute un critère de tri secondaire.</caption>
       <TableHeader>
         <TableRow>
           <TableHeaderCell scope="col">
@@ -565,89 +577,28 @@ function ApplicationTable({
             <TableCell><Badge variant={priorityTag(row.priority)} label={label(row.priority)} /></TableCell>
             <TableCell><span className="tabular-nums">{row.sentOn ? formatDate(row.sentOn) : (row.sentDateMissing ? 'Date manquante' : 'Non envoyée')}</span></TableCell>
             <TableCell>
-              <Link to={`/candidatures/${row.id}`} className={buttonClassName({ variant: 'secondary', size: 'sm' })} aria-label={`Modifier ${row.title}`}>
-                Modifier
-              </Link>
+              <span className="flex justify-end gap-1">
+                <Link to={`/candidatures/${row.id}`} className={buttonClassName({ variant: 'ghost', isIconOnly: true })} aria-label={`Voir ${row.title}`} title={`Voir ${row.title}`}>
+                  <Eye aria-hidden="true" />
+                </Link>
+                <Link to={`/candidatures/${row.id}`} className={buttonClassName({ variant: 'secondary', isIconOnly: true })} aria-label={`Modifier ${row.title}`} title={`Modifier ${row.title}`}>
+                  <Pencil aria-hidden="true" />
+                </Link>
+                {confirmDeleteId === row.id ? (
+                  <>
+                    <Button variant="destructive" size="sm" onClick={() => void remove(row.id)} label="Confirmer" />
+                    <Button variant="secondary" size="sm" onClick={() => setConfirmDeleteId(null)} label="Annuler" />
+                  </>
+                ) : (
+                  <Button variant="ghost" isIconOnly icon={<Trash2 aria-hidden="true" />} onClick={() => setConfirmDeleteId(row.id)} label={`Supprimer ${row.title}`} />
+                )}
+              </span>
             </TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
     <PaginationNav page={page} pageCount={pageCount} onPageChange={setPage} />
-    </>
-  );
-}
-
-function ApplicationCards({ rows, noneAtAll, onCreate, resetKey }: { rows: ApplicationSummary[]; noneAtAll: boolean; onCreate: () => void; resetKey: string }) {
-  const [selected, setSelected] = useState<ApplicationSummary | null>(null);
-  const { page, pageCount, pageItems, setPage } = usePagination(rows, APPLICATION_PAGE_SIZE, resetKey);
-  if (rows.length === 0) {
-    return <EmptyApplications noneAtAll={noneAtAll} onCreate={onCreate} />;
-  }
-  return (
-    <>
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Candidatures">
-      {pageItems.map((row) => (
-        <li key={row.id}>
-          <article className="h-full">
-            <Card className="h-full">
-              <div className="grid h-full content-start gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <Heading level={2}>
-                    <Link to={`/candidatures/${row.id}`} className="underline-offset-4 hover:underline">
-                      {row.title}
-                    </Link>
-                  </Heading>
-                  {row.needsFollowUp && <Badge variant="warning" label="À relancer" />}
-                </div>
-                <Text tone="secondary"><CompanyName company={row.company} /></Text>
-                <div className="flex flex-wrap gap-1.5">
-                  <Badge variant={stageTag(row.stage.category)} label={row.stage.label} />
-                  <Badge variant={originTag(row.origin)} label={label(row.origin)} />
-                  {row.priority === 'haute' && <Badge variant="red" label="Priorité haute" />}
-                  {row.archived && <Badge variant="neutral" label="Archivée" />}
-                </div>
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
-                  <span className="tabular-nums">{row.sentOn ? `Envoyée le ${formatDate(row.sentOn)}` : row.sentDateMissing ? 'Date d’envoi manquante' : 'Non envoyée'}</span>
-                  <Button variant="ghost" isIconOnly icon={<Eye aria-hidden="true" />} onClick={() => setSelected(row)} aria-haspopup="dialog" label={`Voir ${row.title}`} />
-                </div>
-              </div>
-            </Card>
-          </article>
-        </li>
-      ))}
-    </ul>
-    <PaginationNav page={page} pageCount={pageCount} onPageChange={setPage} />
-    <SidePanel
-      open={selected !== null}
-      onClose={() => setSelected(null)}
-      title={selected?.title ?? ''}
-      description={selected ? `${selected.company.name} · ${selected.stage.label}` : undefined}
-      footer={
-        selected ? (
-          <Link to={`/candidatures/${selected.id}`} className={buttonClassName({ variant: 'primary' })}>
-            Ouvrir la fiche complète
-          </Link>
-        ) : undefined
-      }
-    >
-      {selected && (
-        <PropertyList
-          items={[
-            { label: 'Entreprise', value: selected.company.name },
-            { label: 'Client final', value: selected.endClientCompany?.name ?? EMPTY_VALUE },
-            { label: 'Étape', value: selected.stage.label },
-            { label: 'Statut', value: applicationStatusLabel(selected) },
-            { label: 'Origine', value: label(selected.origin) },
-            { label: 'Canal', value: selected.channel },
-            { label: 'Mode de recrutement', value: label(selected.recruitmentMode) },
-            { label: 'Priorité', value: label(selected.priority) },
-            { label: 'Date d’envoi', value: selected.sentOn ? formatDate(selected.sentOn) : (selected.sentDateMissing ? 'Manquante' : 'Non envoyée') },
-            { label: 'Relance', value: selected.needsFollowUp ? 'À relancer' : 'Aucune relance due' },
-          ]}
-        />
-      )}
-    </SidePanel>
     </>
   );
 }

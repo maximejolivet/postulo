@@ -65,6 +65,7 @@ final class AuthController extends AbstractController
             'displayName' => $user->getDisplayName(),
             'timezone' => $user->getTimezone(),
             'theme' => $user->getTheme(),
+            'highContrast' => $user->isHighContrast(),
             'isAdmin' => $user->isAdmin(),
         ];
     }

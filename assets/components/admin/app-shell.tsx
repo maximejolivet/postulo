@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Briefcase, Building2, Check, FileText, Handshake, LayoutDashboard, LogOut, Menu, Monitor, Moon, PanelLeft, Settings, ShieldCheck, Sun, Users, type LucideIcon } from 'lucide-react';
+import { Briefcase, Building2, Check, Contrast, Handshake, LayoutDashboard, LogOut, Menu, Monitor, Moon, PanelLeft, Settings, ShieldCheck, Sun, Users, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ThemeChoice } from '@/lib/theme';
 import { Button } from '@/components/ui/button';
@@ -16,51 +16,35 @@ const THEME_OPTIONS = [
 const STORAGE_KEY = 'postulo.sidebar.collapsed';
 
 /** Une couleur par rubrique : repère visuel rapide, toujours doublé du libellé. */
-const ICON_TONES = {
-  sky: 'text-sky-300',
-  indigo: 'text-indigo-300',
-  cyan: 'text-cyan-300',
-  amber: 'text-amber-300',
-  violet: 'text-violet-300',
-  rose: 'text-rose-300',
-  emerald: 'text-emerald-300',
-  slate: 'text-slate-300',
-} as const;
-
-type IconTone = keyof typeof ICON_TONES;
-
 interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  tone: IconTone;
   end: boolean;
 }
 
 /** Trois sections : le suivi (ce qu'on fait), le carnet (qui on connaît), puis le compte. */
 const NAV_SECTIONS: NavItem[][] = [
   [
-    { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, tone: 'sky', end: true },
-    { to: '/candidatures', label: 'Candidatures', icon: Briefcase, tone: 'indigo', end: false },
-    { to: '/offres', label: 'Offres', icon: Handshake, tone: 'cyan', end: false },
+    { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
+    { to: '/candidatures', label: 'Candidatures', icon: Briefcase, end: false },
+    { to: '/offres', label: 'Offres d’emplois', icon: Handshake, end: false },
   ],
   [
-    { to: '/entreprises', label: 'Entreprises', icon: Building2, tone: 'amber', end: false },
-    { to: '/contacts', label: 'Contacts', icon: Users, tone: 'violet', end: false },
-    { to: '/documents', label: 'Documents', icon: FileText, tone: 'rose', end: false },
+    { to: '/entreprises', label: 'Entreprises', icon: Building2, end: false },
+    { to: '/contacts', label: 'Contacts', icon: Users, end: false },
   ],
 ];
 
-const ADMIN_ITEM: NavItem = { to: '/admin', label: 'Administration', icon: ShieldCheck, tone: 'emerald', end: false };
-const SETTINGS_ITEM: NavItem = { to: '/parametres', label: 'Paramètres', icon: Settings, tone: 'slate', end: false };
+const ADMIN_ITEM: NavItem = { to: '/admin', label: 'Administration', icon: ShieldCheck, end: false };
+const SETTINGS_ITEM: NavItem = { to: '/parametres', label: 'Paramètres', icon: Settings, end: false };
 
 const TITLES: Record<string, string> = {
   '/': 'Aujourd’hui',
   '/candidatures': 'Candidatures',
   '/entreprises': 'Entreprises',
   '/contacts': 'Contacts',
-  '/offres': 'Offres',
-  '/documents': 'Documents',
+  '/offres': 'Offres d’emplois',
   '/admin': 'Administration',
   '/parametres': 'Paramètres',
 };
@@ -81,7 +65,7 @@ function writeCollapsed(value: boolean): void {
   }
 }
 
-/** Lien de navigation. L'élément actif a un fond, une barre d'accent et un texte blanc gras : pas seulement la couleur. */
+/** Lien de navigation. L'élément actif a un fond, une barre d'accent et un texte ocre gras : pas seulement la couleur. */
 function NavItemLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
   return (
     <NavLink
@@ -94,14 +78,14 @@ function NavItemLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed
           'relative flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors',
           collapsed && 'justify-center px-0',
           isActive
-            ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-full before:bg-brand-300 before:content-[""]'
+            ? 'bg-white/12 font-medium text-ochre-400 before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-full before:bg-ochre-400 before:content-[""]'
             : 'text-brand-100 hover:bg-white/10 hover:text-white',
         )
       }
     >
       {({ isActive }) => (
         <>
-          <item.icon className={cn('size-5 shrink-0', ICON_TONES[item.tone], !isActive && 'opacity-75')} aria-hidden="true" />
+          <item.icon className={cn('size-5 shrink-0', isActive ? 'text-ochre-400' : 'text-brand-300')} aria-hidden="true" />
           <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
         </>
       )}
@@ -133,6 +117,8 @@ interface AppShellProps {
   userName: string;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
+  highContrast: boolean;
+  onContrastChange: (enabled: boolean) => void;
   isAdmin: boolean;
 }
 
@@ -140,7 +126,7 @@ interface AppShellProps {
  * Coque de l'application, sur le gabarit TailAdmin (MIT, voir NOTICE.md) : barre latérale encre repliable en mode
  * icônes, tiroir mobile, en-tête avec sélecteur de thème et menu du compte.
  */
-export function AppShell({ onLogout, userName, isAdmin, theme, onThemeChange }: AppShellProps) {
+export function AppShell({ onLogout, userName, isAdmin, theme, onThemeChange, highContrast, onContrastChange }: AppShellProps) {
   const currentTheme = THEME_OPTIONS.find((option) => option.value === theme) ?? THEME_OPTIONS[2];
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -164,16 +150,16 @@ export function AppShell({ onLogout, userName, isAdmin, theme, onThemeChange }: 
       <aside
         id="sidebar-toggle-target"
         aria-label="Barre latérale"
-        className={cn('hidden flex-col gap-4 bg-brand-950 px-3 py-4 transition-[width] md:sticky md:top-0 md:flex md:h-screen', collapsed ? 'md:w-20' : 'md:w-64')}
+        className={cn('hidden flex-col gap-4 bg-brand-800 px-3 py-4 text-brand-50 dark:bg-brand-900 transition-[width] md:sticky md:top-0 md:flex md:h-screen', collapsed ? 'md:w-20' : 'md:w-64')}
       >
         <div className={cn('flex items-center gap-2 px-2', collapsed && 'justify-center px-0')}>
-          <span className={cn('text-xl font-semibold tracking-tight text-white', collapsed && 'sr-only')}>Postulo</span>
+          <span className={cn('font-heading text-xl font-medium tracking-tight text-white', collapsed && 'sr-only')}>Postulo</span>
         </div>
         <NavList label="Navigation principale" collapsed={collapsed} isAdmin={isAdmin} />
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-gray-200 bg-white/90 px-4 backdrop-blur md:px-6 dark:border-gray-800 dark:bg-gray-900/90">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur md:px-6">
           <div className="md:hidden">
             <Button variant="ghost" size="sm" isIconOnly icon={<Menu />} onClick={() => setDrawerOpen(true)} label="Ouvrir la navigation" aria-haspopup="dialog" />
           </div>
@@ -189,8 +175,10 @@ export function AppShell({ onLogout, userName, isAdmin, theme, onThemeChange }: 
               {THEME_OPTIONS.map((option) => (
                 <DropdownMenuItem key={option.value} icon={option.icon} label={option.label} endContent={theme === option.value ? <Check aria-hidden="true" className="size-4 text-brand-500" /> : undefined} onClick={() => onThemeChange(option.value)} />
               ))}
+              <DropdownMenuDivider />
+              <DropdownMenuItem icon={Contrast} label="Contraste élevé" endContent={highContrast ? <Check aria-hidden="true" className="size-4 text-brand-500" /> : undefined} onClick={() => onContrastChange(!highContrast)} />
             </DropdownMenu>
-            <DropdownMenu alignment="end" menuWidth={224} button={{ label: userName, 'aria-label': `Menu du compte de ${userName}` }}>
+            <DropdownMenu alignment="end" menuWidth={224} button={{ label: userName, icon: <img src="/avatar.jpg" alt="" width="28" height="28" className="size-7 rounded-full object-cover" />, 'aria-label': `Menu du compte de ${userName}` }}>
               <DropdownMenuItem icon={Settings} label="Paramètres" onClick={() => navigate('/parametres')} />
               {isAdmin && <DropdownMenuItem icon={ShieldCheck} label="Administration" onClick={() => navigate('/admin')} />}
               <DropdownMenuDivider />
@@ -199,7 +187,7 @@ export function AppShell({ onLogout, userName, isAdmin, theme, onThemeChange }: 
           </div>
         </header>
         {/* Pas de classe d'affichage (flex…) sur le dialog : elle écraserait « fermé = masqué » du navigateur. */}
-        <Drawer isOpen={drawerOpen} onOpenChange={setDrawerOpen} label="Navigation" side="start" className="w-[min(18rem,85vw)] bg-brand-950 text-brand-100 dark:bg-brand-950">
+        <Drawer isOpen={drawerOpen} onOpenChange={setDrawerOpen} label="Navigation" side="start" className="w-[min(18rem,85vw)] bg-brand-800 text-brand-50 dark:bg-brand-900">
           <div className="flex h-full flex-col gap-4">
             <div className="flex items-center justify-between">
               <span className="text-xl font-semibold tracking-tight text-white">Postulo</span>

@@ -87,7 +87,7 @@ final class ApplicationApiTest extends ApiTestCase
     public function testEsnApplicationWithOptionalEndClientDistinctFromRecruiter(): void
     {
         $this->connectWithCompany('ada@example.test');
-        $client = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Client Final', 'type' => 'client final'])['data']['id']);
+        $client = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Client Final', 'type' => 'Client final'])['data']['id']);
 
         $withClient = $this->api('POST', '/api/applications', $this->baseFields(['endClientCompanyId' => $client]));
         self::assertSame(201, $withClient['status']);

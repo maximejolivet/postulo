@@ -25,7 +25,7 @@ export function Heading({ level, id, children, className }: HeadingProps) {
 
 const TONE_CLASSES = {
   default: 'text-gray-800 dark:text-white/90',
-  secondary: 'text-gray-500 dark:text-gray-400',
+  secondary: 'text-gray-600 dark:text-gray-400',
   success: 'text-green-700 dark:text-green-400',
   warning: 'text-amber-800 dark:text-amber-300',
   error: 'text-red-700 dark:text-red-400',

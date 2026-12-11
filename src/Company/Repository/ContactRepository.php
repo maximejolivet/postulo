@@ -43,10 +43,12 @@ class ContactRepository extends ServiceEntityRepository
      */
     public function paginate(User $owner, ?string $query, ?Company $company, int $page, int $perPage): array
     {
-        $qb = $this->createQueryBuilder('c')->where('c.owner = :owner')->setParameter('owner', $owner);
-        if (null !== $query && '' !== trim($query)) {
-            $qb->andWhere('(LOWER(c.lastName) LIKE :q OR LOWER(c.firstName) LIKE :q)')
-                ->setParameter('q', '%'.mb_strtolower(trim($query)).'%');
+        $qb = $this->createQueryBuilder('c')->join('c.company', 'co')->where('c.owner = :owner')->setParameter('owner', $owner);
+        // Chaque mot doit correspondre au nom, au prénom ou à l'entreprise (« Jean Dupont » trouve bien Jean Dupont).
+        $terms = preg_split('/\s+/u', mb_strtolower(trim($query ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        foreach ($terms as $index => $term) {
+            $qb->andWhere("(LOWER(c.lastName) LIKE :term{$index} OR LOWER(c.firstName) LIKE :term{$index} OR LOWER(co.name) LIKE :term{$index})")
+                ->setParameter("term{$index}", '%'.$term.'%');
         }
         if (null !== $company) {
             $qb->andWhere('c.company = :company')->setParameter('company', $company);

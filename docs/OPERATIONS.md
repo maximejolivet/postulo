@@ -87,3 +87,76 @@ Points à respecter avant mise en production :
 - Tests d'accès inter-utilisateurs : candidatures, contacts, documents, propositions, tâches, entretiens, export et suppression de compte.
 
 Ces vérifications sont ponctuelles. Elles doivent être relancées avant chaque livraison.
+
+## 6. Démarrage automatique en local (macOS)
+
+Ce guide décrit comment lancer la pile Postulo (application, MariaDB, Elasticsearch, Mailpit, phpMyAdmin) à l'ouverture de session sur un Mac de développement. Il s'agit d'une configuration locale : le fichier LaunchAgent est hors du dépôt.
+
+### Fonctionnement
+
+Un LaunchAgent exécute, à chaque ouverture de session :
+
+1. `make colima-up` : démarre Colima s'il ne tourne pas déjà ;
+2. `docker compose --env-file .env.local up -d` : démarre les conteneurs existants, **sans reconstruire l'image**.
+
+Après une modification du code PHP ou de l'interface, relancez `make start` pour reconstruire l'image.
+
+### Installation
+
+Créez `~/Library/LaunchAgents/fr.postulo.stack.plist` :
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>fr.postulo.stack</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>cd /Users/maxime/Sites/postulo &amp;&amp; make colima-up &amp;&amp; docker compose --env-file .env.local up -d</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/maxime/Library/Logs/postulo-stack.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/maxime/Library/Logs/postulo-stack.log</string>
+</dict>
+</plist>
+```
+
+Puis le charger :
+
+```sh
+plutil -lint ~/Library/LaunchAgents/fr.postulo.stack.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/fr.postulo.stack.plist
+```
+
+### Vérification
+
+```sh
+launchctl print gui/$(id -u)/fr.postulo.stack | grep -E "state|last exit"
+tail -n 20 ~/Library/Logs/postulo-stack.log
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/
+```
+
+### Désactivation
+
+```sh
+launchctl bootout gui/$(id -u)/fr.postulo.stack
+rm ~/Library/LaunchAgents/fr.postulo.stack.plist
+```
+
+### Limites
+
+- Le démarrage a lieu à l'ouverture de session, pas au démarrage de la machine.
+- Le script suppose Colima et Docker installés via Homebrew (`/opt/homebrew/bin`).
+- Si Colima ou Docker échoue, le détail est dans `~/Library/Logs/postulo-stack.log`.

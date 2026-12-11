@@ -28,6 +28,29 @@ class CompanyRepository extends ServiceEntityRepository
     /**
      * @return array{0: list<Company>, 1: int}
      */
+    /**
+     * Identifiants des entreprises (parmi celles données) ayant au moins une offre ou une candidature.
+     * Une entreprise cliente finale compte comme ayant une candidature (même règle que la suppression).
+     * @param list<Company> $companies
+     * @return list<string>
+     */
+    public function idsWithOffersOrApplications(array $companies): array
+    {
+        if ([] === $companies) {
+            return [];
+        }
+        $ids = array_map(static fn (Company $company) => (string) $company->getId(), $companies);
+        $em = $this->getEntityManager();
+        $offers = $em->createQuery('SELECT IDENTITY(o.company) FROM App\Company\Entity\JobOffer o WHERE o.company IN (:ids)')
+            ->setParameter('ids', $ids)->getSingleColumnResult();
+        $applications = $em->createQuery('SELECT IDENTITY(a.company) FROM App\Recruitment\Entity\Application a WHERE a.company IN (:ids)')
+            ->setParameter('ids', $ids)->getSingleColumnResult();
+        $clients = $em->createQuery('SELECT IDENTITY(a.endClientCompany) FROM App\Recruitment\Entity\Application a WHERE a.endClientCompany IN (:ids)')
+            ->setParameter('ids', $ids)->getSingleColumnResult();
+
+        return array_values(array_unique(array_map('strval', array_merge($offers, $applications, $clients))));
+    }
+
     public function paginate(User $owner, ?string $query, ?CompanyType $type, int $page, int $perPage): array
     {
         $qb = $this->createQueryBuilder('c')->where('c.owner = :owner')->setParameter('owner', $owner);

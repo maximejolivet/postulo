@@ -35,6 +35,11 @@ class Document
     #[ORM\JoinColumn(name: 'job_offer_id', nullable: true, onDelete: 'SET NULL')]
     private ?\App\Company\Entity\JobOffer $jobOffer = null;
 
+    /** Entreprise dont le document fait partie de la médiathèque (facultatif). */
+    #[ORM\ManyToOne(targetEntity: \App\Company\Entity\Company::class)]
+    #[ORM\JoinColumn(name: 'company_id', nullable: true, onDelete: 'RESTRICT')]
+    private ?\App\Company\Entity\Company $company = null;
+
     #[ORM\Column(type: 'string', enumType: DocumentType::class, length: 30)]
     private DocumentType $type;
 
@@ -80,6 +85,8 @@ class Document
     public function getType(): DocumentType { return $this->type; }
     public function getJobOffer(): ?\App\Company\Entity\JobOffer { return $this->jobOffer; }
     public function linkToJobOffer(?\App\Company\Entity\JobOffer $offer): void { $this->jobOffer = $offer; }
+    public function getCompany(): ?\App\Company\Entity\Company { return $this->company; }
+    public function linkToCompany(?\App\Company\Entity\Company $company): void { $this->company = $company; }
     public function getLabel(): string { return $this->label; }
     public function getStoragePath(): string { return $this->storagePath; }
     public function getOriginalName(): string { return $this->originalName; }

@@ -32,8 +32,49 @@ export function sortRows<T>(rows: T[], sort: SortState | null, valueOf: (row: T,
   return [...rows].sort((a, b) => compareSortValues(valueOf(a, sort.key), valueOf(b, sort.key), sort.direction));
 }
 
+/**
+ * Tri multi-critères : le premier critère de la liste prime, les suivants départagent les égalités.
+ * Clic simple : remplace le tri par cette colonne. Maj + clic : ajoute la colonne en critère secondaire,
+ * puis bascule son sens (croissant, décroissant), puis la retire.
+ */
+export function toggleSort(sorts: SortState[], key: string, additive: boolean): SortState[] {
+  if (!additive) {
+    const onlyCurrent = sorts.length === 1 ? sorts[0] : null;
+    return [nextSort(onlyCurrent, key)];
+  }
+  const existing = sorts.find((sort) => sort.key === key);
+  if (!existing) return [...sorts, { key, direction: 'ascending' }];
+  if (existing.direction === 'ascending') return sorts.map((sort) => (sort.key === key ? { key, direction: 'descending' } : sort));
+  return sorts.filter((sort) => sort.key !== key);
+}
+
+/** Copie triée selon plusieurs critères ; le tri de Array.prototype.sort est stable, donc l'ordre d'origine départage le reste. */
+export function sortRowsBy<T>(rows: T[], sorts: SortState[], valueOf: (row: T, key: string) => SortValue): T[] {
+  if (sorts.length === 0) return rows;
+  return [...rows].sort((a, b) => {
+    for (const sort of sorts) {
+      const result = compareSortValues(valueOf(a, sort.key), valueOf(b, sort.key), sort.direction);
+      if (result !== 0) return result;
+    }
+    return 0;
+  });
+}
+
 /** En-tête triable : bouton au clavier, `aria-sort` pour les lecteurs d'écran, flèche visible pour le sens. */
-export function SortableHeaderCell({ label, sortKey, sort, onSort }: { label: string; sortKey: string; sort: SortState | null; onSort: (key: string) => void }) {
+export function SortableHeaderCell({
+  label,
+  sortKey,
+  sort,
+  rank,
+  onSort,
+}: {
+  label: string;
+  sortKey: string;
+  sort: SortState | null;
+  /** Position du critère quand plusieurs colonnes sont triées (1 = principal). */
+  rank?: number;
+  onSort: (key: string, additive: boolean) => void;
+}) {
   const active = sort?.key === sortKey ? sort.direction : null;
   const ariaSort: 'ascending' | 'descending' | 'none' = active ?? 'none';
   const Icon = active === 'ascending' ? ArrowUp : active === 'descending' ? ArrowDown : ArrowUpDown;
@@ -41,11 +82,12 @@ export function SortableHeaderCell({ label, sortKey, sort, onSort }: { label: st
     <TableHeaderCell scope="col" aria-sort={ariaSort}>
       <button
         type="button"
-        onClick={() => onSort(sortKey)}
+        onClick={(event) => onSort(sortKey, event.shiftKey)}
         className={cn('inline-flex items-center gap-1 rounded-sm font-medium hover:text-foreground', active && 'text-brand-600 dark:text-brand-300')}
       >
         {label}
         <Icon className={cn('size-3.5', !active && 'opacity-50')} aria-hidden="true" />
+        {rank !== undefined && <span className="text-xs tabular-nums" aria-hidden="true">{rank}</span>}
       </button>
     </TableHeaderCell>
   );

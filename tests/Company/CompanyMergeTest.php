@@ -65,7 +65,8 @@ final class CompanyMergeTest extends ApiTestCase
         $em->clear();
         $keepEntity = $em->find(\App\Company\Entity\Company::class, $keep);
         self::assertSame(1, $em->getRepository(\App\Activity\Entity\Activity::class)->count(['company' => $keepEntity]));
-        self::assertSame(1, $em->getRepository(\App\Task\Entity\Task::class)->count(['company' => $keepEntity]));
+        // Les tâches de suivi automatiques (une par entreprise créée) s'ajoutent : on vérifie la tâche déplacée.
+        self::assertSame(1, $em->getRepository(\App\Task\Entity\Task::class)->count(['company' => $keepEntity, 'title' => 'Relancer']));
         self::assertNull($em->getRepository(\App\Activity\Entity\Activity::class)->findOneBy(['company' => $drop]));
     }
 

@@ -90,4 +90,35 @@ final class DocumentApiTest extends ApiTestCase
         self::assertCount(1, $linked, 'seul le document rattaché à l’offre est listé');
         self::assertSame(Json::arr($doc)['id'], Json::arr($linked[0])['id']);
     }
+
+    public function testCompanyLibraryListsOnlyItsDocumentsAndRefusesOtherUsersCompanies(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $acme = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id']);
+        $doc = $this->upload('/api/documents', ['type' => 'autre', 'companyId' => $acme], $this->tempFile(self::PDF, 'plaquette.pdf', 'application/pdf'))['data'];
+        $this->upload('/api/documents', ['type' => 'CV'], $this->tempFile(self::PDF, 'cv.pdf', 'application/pdf'));
+
+        $library = $this->api('GET', '/api/documents?companyId='.$acme)['data'];
+        self::assertCount(1, $library, 'seuls les documents de l’entreprise sont listés');
+        self::assertSame(Json::arr($doc)['id'], Json::arr($library[0])['id']);
+        self::assertSame('Acme', Json::arr($library[0]['company'])['name']);
+
+        $this->loginAs($this->createUser('bob@example.test'));
+        self::assertSame(404, $this->upload('/api/documents', ['type' => 'autre', 'companyId' => $acme], $this->tempFile(self::PDF, 'x.pdf', 'application/pdf'))['status'], 'pas de dépôt dans l’entreprise d’un autre');
+        self::assertSame(404, $this->api('GET', '/api/documents?companyId='.$acme)['status'], 'médiathèque isolée par utilisateur');
+    }
+
+    public function testCompanyWithLibraryDocumentCannotBeDeletedUntilDocumentIsRemoved(): void
+    {
+        $this->loginAs($this->createUser('ada@example.test'));
+        $acme = Scalar::string($this->api('POST', '/api/companies', ['name' => 'Acme', 'type' => 'ESN'])['data']['id']);
+        $doc = $this->upload('/api/documents', ['type' => 'autre', 'companyId' => $acme], $this->tempFile(self::PDF, 'plaquette.pdf', 'application/pdf'))['data'];
+
+        $blocked = $this->api('DELETE', '/api/companies/'.$acme);
+        self::assertSame(422, $blocked['status'], 'l’entreprise garde le lien avec ses documents');
+        self::assertStringContainsString('médiathèque', Scalar::string($blocked['data']['title']));
+
+        self::assertSame(204, $this->api('DELETE', '/api/documents/'.Scalar::string(Json::arr($doc)['id']))['status']);
+        self::assertSame(204, $this->api('DELETE', '/api/companies/'.$acme)['status'], 'suppression possible une fois la médiathèque vide');
+    }
 }

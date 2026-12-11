@@ -13,7 +13,7 @@ import { ToggleButton } from '@/components/ui/button';
 import { TextInput } from '@/components/ui/fields';
 import { Selector } from '@/components/ui/fields';
 import { Dialog } from '@/components/ui/overlays';
-import { nextSort, SortableHeaderCell, sortRows, type SortState, type SortValue, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@/components/ui/table';
+import { SortableHeaderCell, sortRowsBy, toggleSort, type SortState, type SortValue, Table, TableBody, TableCell, TableHeader, TableHeaderCell, TableRow } from '@/components/ui/table';
 import { ApiError, apiRequest } from '../api';
 import { applicationStatusLabel, CLOSING_REASONS, closesApplication, label, ORIGINS, originTag, PRIORITIES, priorityTag, stageTag, statusTag } from '../referential';
 import type { ApplicationSummary, BoardColumn, Page, Stage } from '../types';
@@ -504,20 +504,31 @@ function ApplicationTable({
     }
   }
 
-  // Plus récentes d'abord : tri par date d'envoi décroissant par défaut.
-  const [sort, setSort] = useState<SortState | null>({ key: 'sent', direction: 'descending' });
-  const sortedRows = sortRows(rows, sort, (row, key) => APPLICATION_SORT_VALUE[key](row));
+  // Plus récentes d'abord : tri par date d'envoi décroissant par défaut. Maj + clic sur un en-tête ajoute un critère.
+  const [sorts, setSorts] = useState<SortState[]>([{ key: 'sent', direction: 'descending' }]);
+  const sortedRows = sortRowsBy(rows, sorts, (row, key) => APPLICATION_SORT_VALUE[key](row));
   // Pagination après tri : la page affichée suit l'ordre de l'ensemble, pas seulement de la page courante.
-  const { page, pageCount, pageItems, setPage } = usePagination(sortedRows, APPLICATION_PAGE_SIZE, [sort, resetKey]);
+  const { page, pageCount, pageItems, setPage } = usePagination(sortedRows, APPLICATION_PAGE_SIZE, [sorts, resetKey]);
   if (rows.length === 0) {
     return <EmptyApplications noneAtAll={noneAtAll} onCreate={onCreate} />;
   }
-  const header = (label: string, key: string) => <SortableHeaderCell label={label} sortKey={key} sort={sort} onSort={(k) => setSort(nextSort(sort, k))} />;
+  const header = (label: string, key: string) => {
+    const index = sorts.findIndex((sort) => sort.key === key);
+    return (
+      <SortableHeaderCell
+        label={label}
+        sortKey={key}
+        sort={index === -1 ? null : sorts[index]}
+        rank={sorts.length > 1 && index !== -1 ? index + 1 : undefined}
+        onSort={(k, additive) => setSorts(toggleSort(sorts, k, additive))}
+      />
+    );
+  };
   return (
     <>
     {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
     <Table>
-      <caption className="sr-only">Liste des candidatures</caption>
+      <caption className="sr-only">Liste des candidatures. Maj + clic sur un en-tête ajoute un critère de tri secondaire.</caption>
       <TableHeader>
         <TableRow>
           <TableHeaderCell scope="col">

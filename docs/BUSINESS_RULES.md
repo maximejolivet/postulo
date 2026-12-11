@@ -99,7 +99,7 @@ Identifiants : `BR-xx` pour les règles, réutilisés dans `SPECIFICATIONS.md`, 
 - **BR-44 Nom de fichier.** Le nom physique est généré (UUID). Le nom d'origine n'est conservé que comme libellé d'affichage, nettoyé.
 - **BR-45 Contrôles à l'upload.** Taille maximale 10 Mo. Types autorisés : PDF, DOCX, PNG, JPEG. Le type MIME est vérifié par contenu, pas seulement par extension. `[À VALIDER]` D-09
 - **BR-46 Téléchargement.** Seul le propriétaire peut télécharger un document, via un contrôleur qui vérifie l'accès (BR-01) à chaque requête. Aucun lien statique.
-- **BR-47 Type de document.** `CV`, `lettre de motivation`, `offre`, `test`, `autre`. Un document est rattaché à une candidature ou reste sans rattachement (bibliothèque personnelle). `[À VALIDER]` I-14
+- **BR-47 Type de document.** `CV`, `lettre de motivation`, `offre`, `test`, `autre`. Un document est rattaché à une candidature ou reste sans rattachement (bibliothèque personnelle). Un document peut aussi être versé dans la médiathèque d’une entreprise (`company_id`, facultatif) ; il reste privé et n’est visible que par son propriétaire. Le lien est conservé : une entreprise qui a des documents dans sa médiathèque ne peut pas être supprimée, il faut d’abord retirer ces documents (même logique que BR-07). `[À VALIDER]` I-14
 
 ## 11. Archivage, suppression, export
 

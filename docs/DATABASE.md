@@ -297,6 +297,7 @@ Index : `compensation_application_idx (application_id, received_on)`, `(owner_id
 | owner_id | BIGINT | NOT NULL, FK `app_user` ON DELETE CASCADE |
 | application_id | BIGINT | NULL, FK `application` ON DELETE CASCADE |
 | job_offer_id | BIGINT | NULL, FK `job_offer` ON DELETE SET NULL |
+| company_id | BIGINT | NULL, FK `company` ON DELETE RESTRICT (médiathèque de l’entreprise ; supprimer l’entreprise est refusé tant qu’elle a des documents) |
 | type | VARCHAR(20) | NOT NULL (`CV`, `lettre de motivation`, `offre`, `test`, `autre`) |
 | label | VARCHAR(200) | NOT NULL (nom affiché, nettoyé) |
 | storage_path | VARCHAR(255) | NOT NULL, UNIQUE : chemin relatif généré, hors `public/` (BR-43, BR-44) |
@@ -306,7 +307,7 @@ Index : `compensation_application_idx (application_id, received_on)`, `(owner_id
 | sha256 | CHAR(64) | NOT NULL (détection de doublons) |
 | uploaded_at | DATETIME | NOT NULL |
 
-Index : `document_owner_application_idx (owner_id, application_id)`, `(job_offer_id)`, `UNIQUE (storage_path)`.
+Index : `document_owner_application_idx (owner_id, application_id)`, `(job_offer_id)`, `(company_id)`, `UNIQUE (storage_path)`.
 
 ### 3.15 `message_template`
 

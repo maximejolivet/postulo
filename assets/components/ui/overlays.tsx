@@ -55,7 +55,8 @@ export function Drawer({ isOpen, onOpenChange, label, side = 'end', centered = f
         if (event.target === event.currentTarget) onOpenChange(false);
       }}
       className={cn(
-        'bg-white p-0 text-foreground shadow-theme-lg backdrop:bg-gray-900/50 dark:bg-gray-900',
+        // En sombre, la surface (carte) se détache du fond de page par sa couleur, sa bordure et un voile plus opaque.
+        'border border-gray-200 bg-white p-0 text-foreground shadow-theme-lg backdrop:bg-gray-900/50 dark:border-border dark:bg-card dark:backdrop:bg-black/60',
         centered
           ? 'm-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] max-w-none rounded-xl'
           : cn('m-0 h-dvh max-h-dvh w-[min(42rem,100vw)] max-w-none', side === 'end' ? 'right-0 left-auto' : 'right-auto left-0'),

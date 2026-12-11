@@ -65,7 +65,7 @@ function writeCollapsed(value: boolean): void {
   }
 }
 
-/** Lien de navigation. L'élément actif a un fond, une barre d'accent et un texte blanc gras : pas seulement la couleur. */
+/** Lien de navigation. L'élément actif a un fond, une barre d'accent et un texte ocre gras : pas seulement la couleur. */
 function NavItemLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: boolean; onNavigate?: () => void }) {
   return (
     <NavLink
@@ -78,14 +78,14 @@ function NavItemLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed
           'relative flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors',
           collapsed && 'justify-center px-0',
           isActive
-            ? 'bg-white/12 font-medium text-white before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-full before:bg-white before:content-[""]'
+            ? 'bg-white/12 font-medium text-ochre-400 before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-full before:bg-ochre-400 before:content-[""]'
             : 'text-brand-100 hover:bg-white/10 hover:text-white',
         )
       }
     >
       {({ isActive }) => (
         <>
-          <item.icon className={cn('size-5 shrink-0', isActive ? 'text-white' : 'text-brand-300')} aria-hidden="true" />
+          <item.icon className={cn('size-5 shrink-0', isActive ? 'text-ochre-400' : 'text-brand-300')} aria-hidden="true" />
           <span className={cn(collapsed && 'sr-only')}>{item.label}</span>
         </>
       )}

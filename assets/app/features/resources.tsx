@@ -33,6 +33,7 @@ export function CompaniesPage() {
             <span className="flex items-center gap-3">
               <CompanyLogo name={c.name} src={c.hasLogo ? logoUrl(c) : null} />
               <Link to={`/entreprises?id=${c.id}`} className="underline-offset-4 hover:underline">{c.name}</Link>
+              {c.hasOffersOrApplications === false && <Badge variant="red" label="Lead / candidature spontanée" />}
             </span>
           ),
         },

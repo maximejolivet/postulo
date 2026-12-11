@@ -6,6 +6,7 @@ namespace App\Company\Controller;
 
 use App\Company\Entity\Company;
 use App\Company\Entity\Contact;
+use App\Document\Entity\Document;
 use App\Company\Enum\CompanyType;
 use App\Company\Repository\CompanyRepository;
 use App\Company\Repository\ContactRepository;
@@ -61,7 +62,11 @@ final class CompanyController extends AbstractController
             Page::normalizePerPage($request->query->getInt('perPage', 25)),
         );
 
-        return $this->json((new Page(array_map([$this, 'serialize'], $items), $total, max(1, $request->query->getInt('page', 1)), Page::normalizePerPage($request->query->getInt('perPage', 25))))->toArray());
+        // Drapeau de liste : « sans offre ni candidature » (une requête par type de lien pour toute la page).
+        $active = array_flip($this->companies->idsWithOffersOrApplications($items));
+        $rows = array_map(fn (Company $company) => $this->serialize($company) + ['hasOffersOrApplications' => isset($active[(string) $company->getId()])], $items);
+
+        return $this->json((new Page($rows, $total, max(1, $request->query->getInt('page', 1)), Page::normalizePerPage($request->query->getInt('perPage', 25))))->toArray());
     }
 
     #[Route('/api/companies', name: 'api_companies_create', methods: ['POST'])]
@@ -177,6 +182,9 @@ final class CompanyController extends AbstractController
         }
         if (null !== $this->offers->findOneBy(['company' => $company])) {
             throw new DomainRuleViolation('Cette entreprise a des offres. Supprimez-les avant de supprimer l\'entreprise.');
+        }
+        if (0 !== $this->entityManager->getRepository(Document::class)->count(['company' => $company])) {
+            throw new DomainRuleViolation('Cette entreprise a des documents dans sa médiathèque. Retirez-les avant de supprimer l\'entreprise.');
         }
         $logo = $company->getLogoPath();
         $this->entityManager->remove($company);

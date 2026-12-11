@@ -49,6 +49,8 @@ export interface Company {
   notes: string | null;
   hasLogo: boolean;
   updatedAt: string;
+  /** Présent dans la liste : faux quand l'entreprise n'a ni offre ni candidature. */
+  hasOffersOrApplications?: boolean;
   /** Présent sur la fiche entreprise uniquement. */
   relations?: {
     applications: { id: string; title: string; role: 'recruteuse' | 'client final'; closed: boolean }[];

@@ -57,6 +57,9 @@ final class FollowUpTaskListener
 
     private function task(\App\Identity\Entity\User $owner, string $title, ?Company $company, ?Application $application, \DateTimeImmutable $now): Task
     {
-        return new Task($owner, mb_substr($title, 0, 200), TaskType::Autre, Clock::today($owner), $application, $company, $now);
+        $task = new Task($owner, mb_substr($title, 0, 200), TaskType::Autre, Clock::today($owner), $application, $company, $now);
+        $task->markAutomatic();
+
+        return $task;
     }
 }

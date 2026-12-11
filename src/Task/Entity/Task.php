@@ -43,6 +43,10 @@ class Task
     #[ORM\Column(length: 200)]
     private string $title;
 
+    /** Tâche de suivi créée automatiquement (ne compte pas comme action réelle pour BR-70). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $automatic = false;
+
     #[ORM\Column(type: 'string', enumType: TaskType::class, length: 20)]
     private TaskType $type;
 
@@ -75,6 +79,9 @@ class Task
         $this->company = $company;
         $this->createdAt = $this->updatedAt = $now;
     }
+
+    public function markAutomatic(): void { $this->automatic = true; }
+    public function isAutomatic(): bool { return $this->automatic; }
 
     public function getId(): ?string { return $this->id; }
     public function getOwner(): User { return $this->owner; }

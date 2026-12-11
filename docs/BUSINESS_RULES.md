@@ -122,7 +122,7 @@ Chaque indicateur a une définition et un dénominateur explicites. Une division
 - **BR-59 Propositions.** Propositions au statut `reçue`, `en négociation` ou `acceptée`.
 - **BR-68 Taux par canal et par origine.** Sur les candidatures envoyées de la période, regroupées par canal (ou par origine) : nombre ayant reçu une réponse (BR-54) ÷ nombre envoyé du groupe. Dénominateur nul → « — ».
 - **BR-69 Comptes rendus à rédiger.** Entretiens non annulés dont l'instant de début est passé et sans compte rendu. Indépendant de la période.
-- **BR-70 Candidatures dormantes.** Candidatures actives non modifiées depuis 14 jours (`updated_at`) et sans tâche ouverte. Seuil de 14 jours, indépendant de la période.
+- **BR-70 Candidatures dormantes.** Candidatures actives non modifiées depuis 14 jours (`updated_at`) et sans tâche ouverte. Les tâches de suivi créées automatiquement (`task.automatic`) ne comptent pas : une nouvelle candidature peut donc devenir dormante. Seuil de 14 jours, indépendant de la période.
 - **BR-71 Actions groupées.** Archivage, restauration ou changement de priorité sur plusieurs candidatures du même compte, dans une seule transaction : si l’un des identifiants n’appartient pas à l’utilisateur, rien n’est modifié (404).
 - **BR-72 Filtres enregistrés.** Un filtre enregistré appartient à un compte et à un périmètre (`applications`) ; il n’est visible que par son propriétaire. Il stocke une chaîne de critères, sans données personnelles.
 - **BR-73 CV rattaché.** Une candidature peut référencer un CV (document de type `CV`) du même compte. Un autre type ou un document d’un autre compte est refusé ; la suppression du document détache le lien (`SET NULL`).

@@ -3,7 +3,7 @@
 # Variables (dans .env.local, jamais versionnées) : APP_DOMAIN (domaine public), ACME_EMAIL (contact Let's Encrypt).
 services:
   traefik:
-    image: traefik:v3.8.1
+    image: traefik:v3.8.3
     restart: unless-stopped
     command:
       - --providers.docker=true

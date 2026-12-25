@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       database:
-        image: mariadb:11.4
+        image: mariadb:11.8
         env:
           # Symfony ajoute « _test » au nom de base en environnement test : l'utilisateur doit en avoir les droits.
           MARIADB_DATABASE: postulo_test
